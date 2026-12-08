@@ -279,13 +279,26 @@ def parse_line(m):
             "failed": level == 1}
 
 
+LINE = re.compile(r"^\s*- \[([ xX])\](.*)$", re.M)
+TAG = re.compile(r"<!-- (\w):([\w\-~]+) -->")
+
+
 def read_frozen(upto):
+    """读回已经过去的天：每个标记一行记录（合并显示的几节教案共用一个勾）。"""
     days = {}
     for d in range(1, upto + 1):
         p = os.path.join(ROOT, "days", f"D{d:02d}.md")
-        if os.path.exists(p):
-            text = open(p, encoding="utf-8").read()
-            days[d] = {"text": text, "rows": [parse_line(m) for m in MARK.finditer(text)]}
+        if not os.path.exists(p):
+            continue
+        text = open(p, encoding="utf-8").read()
+        rows = []
+        for m in LINE.finditer(text):
+            done = m.group(1).lower() == "x"
+            lv = re.search(r"\bL([1-4])\b", re.sub(r"\(.*?\)|<!--.*?-->", "", m.group(2)))
+            level = int(lv.group(1)) if lv else None
+            for kind, key in TAG.findall(m.group(2)):
+                rows.append({"done": done, "kind": kind, "key": key, "level": level, "failed": level == 1})
+        days[d] = {"text": text, "rows": rows}
     return days
 
 
@@ -578,77 +591,104 @@ def day_date(n):
     return f"{dt.month} 月 {dt.day} 日 周{WEEK[dt.weekday()]}"
 
 
+TOPIC_EN = ["Hash Table", "Hash Table", "Two Pointers", "Binary Search", "Prefix Sum & Sliding Window",
+            "Sorting & Intervals", "String", "Linked List", "Linked List", "Stack & Queue", "Heap",
+            "Greedy & Bit Manipulation", "Binary Tree", "Binary Tree", "Binary Tree", "Backtracking", "Backtracking",
+            "Graph", "Dynamic Programming", "Dynamic Programming", "Dynamic Programming", "Dynamic Programming"]
+GROUP_EN = ["Array & String", "Linked List", "Stack, Queue, Heap & Greedy", "Binary Tree", "Backtracking & Graph",
+            "Dynamic Programming"]
+
+
+def section_name(s):
+    """教案小节名：去掉编号；「关联算法（本单元用到的部分）」这类泛称换成这个单元讲的内容。"""
+    t = re.sub(r"^\d+(\.\d+)?\.?\s*", "", lesson_title(s["item"]))
+    u = UNITS[s["unit"]]["name"]
+    if "关联算法" in t or "本单元用到的部分" in t:
+        t = u.split("：", 1)[1] if "：" in u else "常用方法"
+    if s.get("part"):
+        t += "（前半）" if s["part"] == (1, 2) else "（后半）" if s["part"] == (2, 2) else f"（第 {s['part'][0]} 段）"
+    return t
+
+
 def short_title(day):
-    """日历格子里的主题：当天学的方法；没有新内容时说明是复习/混合/模拟。"""
+    """日历格子标题：当天新学的知识点（英文）。"""
     names = []
     for k, s in day["seq"]:
-        if k in "LEDPA" and "unit" in s:
-            n = UNITS[s["unit"]]["name"].split("：")[0]
-            if n not in names:
-                names.append(n)
+        if k in "LE" and TOPIC_EN[s["unit"]] not in names:
+            names.append(TOPIC_EN[s["unit"]])
+        if k == "S" and GROUP_EN[s["group"]] not in names:
+            names.append(GROUP_EN[s["group"]])
+    if names:
+        return " · ".join(names)
     if day["mock"]:
         return "模拟面试"
     if day["mixed"]:
-        return "混合练习"
-    if any(k == "S" for k, _ in day["seq"]) or day["ge"]:
-        g = UNITS[(day["summary"] + day["ge"] + day["assess"])[0]["unit"]]["group"]
-        return f"{GROUPS[g]['name']} · 综合"
-    return "、".join(names) if names else "复习"
+        return "混合复习"
+    news = [s for k, s in day["seq"] if k in "DPA"]
+    return f"{TOPIC_EN[news[0]['unit']]} 练习" if news else "复习"
 
 
-def item_line(k, s):
-    """一行一项：名字就是链接。"""
-    if k == "L":
-        it = s["item"]
-        part = f"（{s['part'][0]}/{s['part'][1]}）" if s.get("part") else ""
-        unit = UNITS[s["unit"]]["name"].split("：")[0]
-        return f"- [ ] [{unit} · {lesson_title(it)}{part}]({LESSON}#{it['anchor']}) <!-- L:{s['key']} -->"
-    if k == "E":
-        e = EPI[int(s["key"])]
-        return (f"- [ ] [{e['videoTitle']}]({LESSON}#course-lesson-{int(s['key']):02d}) · [B 站]({e['video']})"
-                f" <!-- E:{s['key']} -->")
-    if k == "S":
-        g = GROUPS[s["group"]]
-        return f"- [ ] [{g['name']} · 本章小结]({LESSON}#{g['chapter']}) <!-- S:{s['key']} -->"
-    if k == "R":
-        p = s["pid"]
-        return f"- [ ] [{ptitle(p)}]({LOCAL}{LC[p]['slug']}) <!-- R:{p}-{s['round']} -->"
-    p = int(s["key"]) if "key" in s else s["pid"]
-    return f"- [ ] [{ptitle(p)}]({LOCAL}{LC[p]['slug']}) <!-- {k}:{p} -->"
+def topic_of(pid, s=None):
+    if s is not None and s.get("group_end"):
+        return GROUP_EN[UNITS[s["unit"]]["group"]]
+    if s is not None and s.get("kind") == "A":
+        return GROUP_EN[UNITS[s["unit"]]["group"]]
+    ui = s["unit"] if s is not None and "unit" in s else UNIT_OF.get(pid)
+    return TOPIC_EN[ui] if ui is not None else "综合"
+
+
+def day_blocks(day):
+    """两层结构：复习 / 新内容 → 知识点（英文）→ 条目。
+    复习在前（先回忆），新内容里按「学一段知识点，马上做它的题」的顺序。"""
+    blocks = {"复习": {}, "新内容": {}}
+
+    def add(sec, topic, line):
+        blocks[sec].setdefault(topic, []).append(line)
+
+    seq = day["seq"]
+    i = 0
+    while i < len(seq):
+        k, s = seq[i]
+        if k == "L":
+            grp = [s]           # 同一单元连续几节教案合成一行：从哪儿学到哪儿
+            while i + 1 < len(seq) and seq[i + 1][0] == "L" and seq[i + 1][1]["unit"] == s["unit"]:
+                i += 1
+                grp.append(seq[i][1])
+            names = [section_name(x) for x in grp]
+            span = names[0] if len(names) == 1 else f"{names[0]} → {names[-1]}"
+            tags = " ".join(f"<!-- L:{x['key']} -->" for x in grp)
+            add("新内容", TOPIC_EN[s["unit"]], f"- [ ] [知识点：{span}]({LESSON}#{s['item']['anchor']}) {tags}")
+        elif k == "E":
+            e = EPI[int(s["key"])]
+            name = " · ".join(e["videoTitle"].split(" · ")[1:]).replace(" · ", "：", 1)
+            add("新内容", TOPIC_EN[s["unit"]], f"- [ ] [视频：{name}]({e['video']}) <!-- E:{s['key']} -->")
+        elif k == "S":
+            g = s["group"]
+            add("新内容", GROUP_EN[g], f"- [ ] [知识点：本章小结]({LESSON}#{GROUPS[g]['chapter']}) <!-- S:{s['key']} -->")
+        elif k in "DPA":
+            p = int(s["key"])
+            add("新内容", topic_of(p, s), f"- [ ] [题]({LOCAL}{LC[p]['slug']}) <!-- {k}:{p} -->")
+        elif k == "R":
+            p = s["pid"]
+            add("复习", topic_of(p), f"- [ ] [题]({LOCAL}{LC[p]['slug']}) <!-- R:{p}-{s['round']} -->")
+        elif k in "MI":
+            p = s["pid"]
+            add("复习", topic_of(p), f"- [ ] [题]({LOCAL}{LC[p]['slug']}) <!-- {k}:{p} -->")
+        i += 1
+    return blocks
 
 
 def write_day(day):
     d = day["n"]
     L = [f"# {day_date(d)} · 第 {d} 天 · {short_title(day)}", ""]
-    L += [item_line(k, s) for k, s in day["seq"]]
-    L.append("")
+    for sec, topics in day_blocks(day).items():
+        if not topics:
+            continue
+        L += [f"## {sec}", ""]
+        for topic, lines in topics.items():
+            L += [f"### {topic}", ""] + lines + [""]
     with open(os.path.join(ROOT, "days", f"D{d:02d}.md"), "w", encoding="utf-8") as f:
         f.write("\n".join(L))
-
-
-def write_notes(pl):
-    os.makedirs(os.path.join(ROOT, "notes", "patterns"), exist_ok=True)
-    os.makedirs(os.path.join(ROOT, "notes", "compare"), exist_ok=True)
-    for ui, u in enumerate(UNITS):
-        path = os.path.join(ROOT, "notes", "patterns", note_name(ui))
-        if os.path.exists(path):
-            continue                    # 你写过的笔记不覆盖
-        reps = ([u["demo"]] if u["demo"] else []) + [c["pid"] for c in pl.core[ui]]
-        L = [f"# {u['name']}", "", "## 识别信号（看到这些，想到这个方法）", ""]
-        L += [f"- {s}" for s in u["signals"]]
-        L += ["", "## 适用场景（用自己的话）", "", "- ", "", "## 模板（凭记忆写，不要复制）", "", "```python", "", "```", "",
-              "## 常见陷阱", "", "- ", "", "## 代表题（每题一句关键）", ""]
-        L += [f"- {ptitle(p)}：" for p in reps]
-        L += ["", "## 容易和谁混淆、怎么区分", "", "- ", ""]
-        open(path, "w", encoding="utf-8").write("\n".join(L))
-    for gi, g in enumerate(GROUPS):
-        path = os.path.join(ROOT, "notes", "compare", f"{gi + 1}-{g['name']}.md")
-        if os.path.exists(path):
-            continue
-        L = [f"# 对比笔记：{g['name']}", "", "组末综合那天，读完本章小结后回答。每题都举你做过的题为例。", ""]
-        for q in g["compare"]:
-            L += [f"## {q}", "", "", ""]
-        open(path, "w", encoding="utf-8").write("\n".join(L))
 
 
 def write_readme(days):

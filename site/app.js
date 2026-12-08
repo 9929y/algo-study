@@ -1,5 +1,6 @@
-/* 算法学习计划 · 日历打卡
- * 每天的清单就是仓库里的 days/DNN.md。勾选后点「提交」：写回这个文件，再触发 GitHub Actions 重排后面的天。
+/* 算法学习计划 · 日历
+ * 每天的内容就是仓库里的 days/DNN.md：## 复习 / ## 新内容 → ### 知识点 → 勾选项。
+ * 在日历格子里直接勾选，点这一天的「提交」：写回文件，再触发 GitHub Actions 重排后面的天。
  */
 (() => {
   "use strict";
@@ -10,19 +11,20 @@
   const API = `https://api.github.com/repos/${CFG.owner}/${CFG.repo}`;
   const MOCK = new URLSearchParams(location.search).has("mock"); // 本地测试：提交只存在浏览器里
   const TOKEN_KEY = `algo-study:token:${CFG.owner}/${CFG.repo}`;
-  const MARK = /^(\s*)- \[([ xX])\](.*?)<!-- (\w):([\w-]+) -->(.*)$/;
+  const ITEM = /^\s*- \[([ xX])\](.*)$/;
+  const TAGS = /<!-- \w:[\w~-]+ -->/g;
   const WEEK = "日一二三四五六";
 
   let token = localStorage.getItem(TOKEN_KEY) || "";
   let index = null;
-  let current = null;
-  let file = null; // {n, path, text, sha}
-  let checks = {}; // "K:key" -> bool（还没提交的勾选）
+  const texts = {}; // n -> md 文本
+  const pending = {}; // n -> {tagKey: bool}
 
-  const $ = (s) => document.querySelector(s);
+  const $ = (s, el = document) => el.querySelector(s);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const pad = (n) => String(n).padStart(2, "0");
   const canWrite = () => MOCK || !!token;
+  const pathOf = (n) => `days/D${pad(n)}.md`;
 
   // ---------- GitHub 读写 ----------
   const b64enc = (str) => {
@@ -34,7 +36,7 @@
   const b64dec = (b) => new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\s/g, "")), (c) => c.charCodeAt(0)));
 
   async function gh(path, opts = {}) {
-    const r = await fetch(API + path, {
+    const r = await fetch(path.startsWith("http") ? path : API + path, {
       cache: "no-store",
       ...opts,
       headers: { Accept: "application/vnd.github+json", Authorization: `Bearer ${token}`, "X-GitHub-Api-Version": "2022-11-28" },
@@ -54,6 +56,22 @@
     return { text: await r.text(), sha: null };
   }
 
+  // 连上 GitHub 时一次取回 days/ 下所有文件（GraphQL 一个请求）；没连时从网页上逐个读
+  async function loadAllDays() {
+    if (token && !MOCK) {
+      const q = `query{repository(owner:"${CFG.owner}",name:"${CFG.repo}"){object(expression:"${CFG.branch}:days"){...on Tree{entries{name object{...on Blob{text}}}}}}}`;
+      const j = await gh("https://api.github.com/graphql", { method: "POST", body: JSON.stringify({ query: q }) });
+      for (const e of j.data.repository.object.entries) {
+        const m = e.name.match(/^D(\d+)\.md$/);
+        if (m) texts[+m[1]] = e.object.text;
+        if (e.name === "index.json") index = JSON.parse(e.object.text);
+      }
+      return;
+    }
+    index = JSON.parse((await readFile("days/index.json")).text);
+    await Promise.all(index.days.map(async (d) => (texts[d.n] = (await readFile(pathOf(d.n))).text)));
+  }
+
   async function writeFile(path, text, sha, message) {
     if (MOCK) return void localStorage.setItem(`mock:${path}`, text);
     await gh(`/contents/${path}`, { method: "PUT", body: JSON.stringify({ message, content: b64enc(text), sha, branch: CFG.branch }) });
@@ -65,6 +83,37 @@
     el.dataset.kind = kind;
   }
 
+  // ---------- 解析一天：## 段 → ### 知识点 → 条目 ----------
+  function parseDay(text) {
+    const secs = [];
+    let sec = null;
+    let topic = null;
+    for (const ln of text.split("\n")) {
+      if (ln.startsWith("## ")) {
+        sec = { name: ln.slice(3).trim(), topics: [] };
+        secs.push(sec);
+        topic = null;
+      } else if (ln.startsWith("### ") && sec) {
+        topic = { name: ln.slice(4).trim(), items: [] };
+        sec.topics.push(topic);
+      } else if (topic) {
+        const m = ln.match(ITEM);
+        if (!m) continue;
+        const link = m[2].match(/\[([^\]]+)\]\(([^)]+)\)/);
+        topic.items.push({
+          key: (m[2].match(TAGS) || []).join(""),
+          done: m[1].toLowerCase() === "x",
+          label: link ? link[1] : "",
+          href: link ? link[2] : "",
+        });
+      }
+    }
+    return secs;
+  }
+
+  const resolve = (href) => (/^https?:/.test(href) ? href : new URL(href, new URL("days/", location.href)).href);
+  const isOn = (n, it) => (pending[n] && it.key in pending[n] ? pending[n][it.key] : it.done);
+
   // ---------- 日历 ----------
   const parseDate = (s) => {
     const [y, m, d] = s.split("-").map(Number);
@@ -73,169 +122,149 @@
   const iso = (dt) => `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())}`;
   const todayISO = iso(new Date());
 
+  function dayHTML(d) {
+    const dt = parseDate(d.date);
+    const n = d.n;
+    const secs = parseDay(texts[n] || "");
+    const all = secs.flatMap((s) => s.topics.flatMap((t) => t.items));
+    const doneN = all.filter((it) => isOn(n, it)).length;
+    const body = secs
+      .map(
+        (s) => `<section class="sec ${s.name === "复习" ? "review" : "new"}">
+          <h3>${esc(s.name)}</h3>
+          ${s.topics
+            .map((t) => {
+              const lines = t.items.filter((it) => it.label !== "题");
+              const probs = t.items.filter((it) => it.label === "题");
+              return `<div class="topic"><h4>${esc(t.name)}</h4>
+                ${lines.map((it) => itemHTML(n, it)).join("")}
+                ${probs.length ? `<div class="probs">${probs.map((it, i) => probHTML(n, it, i)).join("")}</div>` : ""}
+              </div>`;
+            })
+            .join("")}
+        </section>`
+      )
+      .join("");
+    const dirty = pending[n] && Object.keys(pending[n]).length;
+    const cls = [
+      "day",
+      d.date === todayISO ? "today" : "",
+      d.date < todayISO ? "past" : "",
+      all.length && doneN === all.length ? "complete" : "",
+    ].join(" ");
+    return `<article class="${cls}" data-n="${n}" id="d${n}" aria-label="${dt.getMonth() + 1} 月 ${dt.getDate()} 日 周${WEEK[dt.getDay()]}">
+      <header class="day-head">
+        <span class="date"><b>${dt.getDate()}</b><span class="wk">${dt.getDate() === 1 || n === 1 ? `${dt.getMonth() + 1} 月 · ` : ""}周${WEEK[dt.getDay()]}</span></span>
+        <span class="prog">${doneN}/${all.length}</span>
+      </header>
+      ${body}
+      <div class="day-foot">
+        ${
+          canWrite()
+            ? `<button type="button" class="btn submit${dirty ? " ready" : ""}" data-submit="${n}">提交</button>`
+            : `<button type="button" class="btn submit" data-open-token>连接后提交</button>`
+        }
+      </div>
+    </article>`;
+  }
+
+  function itemHTML(n, it) {
+    const on = isOn(n, it);
+    const kind = it.label.startsWith("视频") ? "video" : "lesson";
+    return `<label class="item ${kind}${on ? " on" : ""}">
+      <input type="checkbox" data-n="${n}" data-key="${esc(it.key)}" ${on ? "checked" : ""}>
+      <a href="${esc(resolve(it.href))}" target="_blank" rel="noopener">${esc(it.label)}</a>
+    </label>`;
+  }
+
+  function probHTML(n, it, i) {
+    const on = isOn(n, it);
+    return `<span class="prob${on ? " on" : ""}">
+      <input type="checkbox" data-n="${n}" data-key="${esc(it.key)}" ${on ? "checked" : ""} aria-label="题 ${i + 1} 完成">
+      <a href="${esc(resolve(it.href))}" target="_blank" rel="noopener" aria-label="打开题 ${i + 1}">题</a>
+    </span>`;
+  }
+
   function renderCalendar() {
     const byDate = Object.fromEntries(index.days.map((d) => [d.date, d]));
     const first = parseDate(index.days[0].date);
     const last = parseDate(index.days[index.days.length - 1].date);
     const start = new Date(first);
     start.setDate(start.getDate() - ((start.getDay() + 6) % 7)); // 回到周一
-    const out = [];
-    let month = -1;
+    const weeks = [];
     for (const wk = new Date(start); wk <= last; wk.setDate(wk.getDate() + 7)) {
       const cells = [];
       for (let i = 0; i < 7; i++) {
         const dt = new Date(wk);
         dt.setDate(dt.getDate() + i);
-        if (dt.getMonth() !== month && dt >= first && dt <= last) {
-          if (cells.length) {
-            out.push(`<div class="week">${cells.join("")}${'<div class="cell empty"></div>'.repeat(7 - cells.length)}</div>`);
-            cells.length = 0;
-            for (let j = 0; j < i; j++) cells.push('<div class="cell empty"></div>');
-          }
-          month = dt.getMonth();
-          out.push(`<h2 class="month">${dt.getFullYear()} 年 ${month + 1} 月</h2>`);
-        }
         const d = byDate[iso(dt)];
-        if (!d) {
-          cells.push('<div class="cell empty"></div>');
-          continue;
-        }
-        const st = d.status === "✅" ? "done" : d.status ? "part" : "";
-        const label = `${dt.getMonth() + 1} 月 ${dt.getDate()} 日 周${WEEK[dt.getDay()]}，${d.title}${
-          st === "done" ? "，已完成" : st === "part" ? "，部分完成" : ""
-        }`;
-        cells.push(`<button type="button" class="cell ${st}${d.date === todayISO ? " today" : ""}" data-n="${d.n}" aria-label="${esc(label)}">
-          <span class="date">${dt.getDate()}</span>
-          <span class="title">${esc(d.title)}</span>
-          ${st ? `<span class="mark ${st}" aria-hidden="true"></span>` : ""}
-        </button>`);
+        cells.push(d ? dayHTML(d) : '<div class="day blank" aria-hidden="true"></div>');
       }
-      out.push(`<div class="week">${cells.join("")}</div>`);
+      weeks.push(`<div class="week">${cells.join("")}</div>`);
     }
-    $("#cal-body").innerHTML = out.join("");
+    $("#cal-body").innerHTML = weeks.join("");
   }
 
-  // ---------- 当天清单 ----------
-  function parseItems(text) {
-    const items = [];
-    for (const ln of text.split("\n")) {
-      const m = ln.match(MARK);
-      if (!m) continue;
-      const links = [...m[3].matchAll(/\[([^\]]+)\]\(([^)]+)\)/g)];
-      const link = links[0];
-      items.push({
-        extra: links.slice(1).map((l) => ({ name: l[1], href: l[2] })),
-        id: `${m[4]}:${m[5]}`,
-        kind: m[4],
-        done: m[2].toLowerCase() === "x",
-        name: link ? link[1] : m[3].trim(),
-        href: link ? link[2] : "",
-      });
-    }
-    return items;
+  function rerenderDay(n) {
+    const old = document.getElementById(`d${n}`);
+    if (!old) return;
+    const tmp = document.createElement("div");
+    tmp.innerHTML = dayHTML(index.days.find((d) => d.n === n));
+    old.replaceWith(tmp.firstElementChild);
   }
 
-  const resolve = (href) => (/^https?:/.test(href) ? href : new URL(href, new URL("days/", location.href)).href);
-  const isOn = (it) => (it.id in checks ? checks[it.id] : it.done);
-
-  function renderPanel() {
-    const info = index.days.find((d) => d.n === current);
-    const dt = parseDate(info.date);
-    const items = parseItems(file.text);
-    const rows = items
-      .map(
-        (it, i) => `<li class="${isOn(it) ? "on" : ""}">
-          <label class="check"><input type="checkbox" id="c${i}" data-id="${esc(it.id)}" ${isOn(it) ? "checked" : ""}><span class="box" aria-hidden="true"></span><span class="visually-hidden">完成：${esc(it.name)}</span></label>
-          <a class="${"LES".includes(it.kind) ? "lesson" : "problem"}" href="${esc(resolve(it.href))}" target="_blank" rel="noopener">${esc(it.name)}</a>${it.extra
-          .map((x) => `<a class="extra" href="${esc(resolve(x.href))}" target="_blank" rel="noopener">${esc(x.name)}</a>`)
-          .join("")}
-        </li>`
-      )
-      .join("");
-    $("#panel").innerHTML = `
-      <header class="panel-head">
-        <h2>${dt.getMonth() + 1} 月 ${dt.getDate()} 日 周${WEEK[dt.getDay()]}</h2>
-        <p class="sub">${esc(info.title)}<span class="count" id="count"></span></p>
-      </header>
-      <ol class="list">${rows}</ol>
-      <div class="submit">
-        ${
-          canWrite()
-            ? `<button class="btn primary" type="button" id="submit">提交</button>`
-            : `<button class="btn primary" type="button" data-open-token>连接 GitHub 后提交</button>`
-        }
-        <span class="hint" id="hint"></span>
-      </div>`;
-    updateCount();
+  function scrollToToday(smooth) {
+    const el = $(".day.today") || document.getElementById(`d${index.today}`);
+    if (!el) return;
+    const top = el.closest(".week").getBoundingClientRect().top + window.scrollY - 100;
+    window.scrollTo({ top, behavior: smooth ? "smooth" : "auto" });
   }
 
-  function updateCount() {
-    const items = parseItems(file.text);
-    $("#count").textContent = ` · ${items.filter(isOn).length}/${items.length}`;
-    $("#hint").textContent = Object.keys(checks).length ? "有勾选还没提交" : "";
-  }
-
-  async function open(n) {
-    if (Object.keys(checks).length && n !== current && !confirm("这一天的勾选还没提交，确定离开？")) return;
-    current = n;
-    checks = {};
-    document.querySelectorAll(".cell[aria-current]").forEach((c) => c.removeAttribute("aria-current"));
-    document.querySelector(`.cell[data-n="${n}"]`)?.setAttribute("aria-current", "date");
-    $("#panel").innerHTML = '<p class="muted">正在读取…</p>';
-    try {
-      const path = `days/D${pad(n)}.md`;
-      file = { n, path, ...(await readFile(path)) };
-      renderPanel();
-    } catch (e) {
-      $("#panel").innerHTML = `<p class="muted">读不到这一天（${esc(e.message)}）。</p>`;
-    }
-    if (location.hash !== `#d${n}`) history.replaceState(null, "", `#d${n}`);
-  }
-
-  $("#cal-body").addEventListener("click", async (e) => {
-    const c = e.target.closest(".cell[data-n]");
-    if (!c) return;
-    await open(+c.dataset.n);
-    if (matchMedia("(max-width: 900px)").matches) $("#panel").scrollIntoView({ block: "start" });
-  });
-
-  $("#panel").addEventListener("change", (e) => {
+  // ---------- 交互 ----------
+  $("#cal-body").addEventListener("change", (e) => {
     const cb = e.target.closest('input[type="checkbox"]');
     if (!cb) return;
-    const it = parseItems(file.text).find((x) => x.id === cb.dataset.id);
-    if (cb.checked === it.done) delete checks[it.id];
-    else checks[it.id] = cb.checked;
-    cb.closest("li").classList.toggle("on", cb.checked);
-    updateCount();
+    const n = +cb.dataset.n;
+    const key = cb.dataset.key;
+    const it = parseDay(texts[n])
+      .flatMap((s) => s.topics.flatMap((t) => t.items))
+      .find((x) => x.key === key);
+    pending[n] = pending[n] || {};
+    if (cb.checked === it.done) delete pending[n][key];
+    else pending[n][key] = cb.checked;
+    rerenderDay(n);
+    document.querySelector(`#d${n} input[data-key="${CSS.escape(key)}"]`)?.focus();
   });
 
-  $("#panel").addEventListener("click", async (e) => {
+  $("#cal-body").addEventListener("click", async (e) => {
     if (e.target.closest("[data-open-token]")) return openToken();
-    if (e.target.id !== "submit") return;
-    const btn = e.target;
+    const btn = e.target.closest("[data-submit]");
+    if (!btn) return;
+    const n = +btn.dataset.submit;
     btn.disabled = true;
     try {
-      // 1. 勾选写回当天文件（先取最新内容再改）
-      const fresh = await readFile(file.path);
+      const path = pathOf(n);
+      const fresh = await readFile(path);
+      const changes = pending[n] || {};
       const text = fresh.text
         .split("\n")
         .map((ln) => {
-          const m = ln.match(MARK);
+          const m = ln.match(ITEM);
           if (!m) return ln;
-          const id = `${m[4]}:${m[5]}`;
-          return id in checks ? `${m[1]}- [${checks[id] ? "x" : " "}]${m[3]}<!-- ${id} -->${m[6]}` : ln;
+          const key = (m[2].match(TAGS) || []).join("");
+          return key in changes ? ln.replace(/\[[ xX]\]/, `[${changes[key] ? "x" : " "}]`) : ln;
         })
         .join("\n");
       setState("正在保存…");
-      if (text !== fresh.text) await writeFile(file.path, text, fresh.sha, `${current} 天打卡`);
-      checks = {};
-      // 2. 重排：这一天及以前按勾选算，后面的天重新排
+      if (text !== fresh.text) await writeFile(path, text, fresh.sha, `${n} 天打卡`);
+      delete pending[n];
       setState("正在更新后面的计划，约 1 分钟…");
-      if (!MOCK) await replan(Math.max(index.today, current + 1));
-      await loadIndex();
+      if (!MOCK) await replan(Math.max(index.today, n + 1));
+      await loadAllDays();
+      if (MOCK) texts[n] = text;
       renderCalendar();
       setState("已提交，计划已更新", "ok");
-      await open(current);
+      document.getElementById(`d${n}`)?.scrollIntoView({ block: "nearest" });
     } catch (err) {
       setState(err.status === 401 || err.status === 403 ? "令牌无效或没有权限" : err.message || "提交失败", "error");
       btn.disabled = false;
@@ -261,11 +290,12 @@
   }
 
   window.addEventListener("beforeunload", (e) => {
-    if (Object.keys(checks).length) {
+    if (Object.values(pending).some((p) => Object.keys(p).length)) {
       e.preventDefault();
       e.returnValue = "";
     }
   });
+  $("#jump-today").addEventListener("click", () => scrollToToday(true));
 
   // ---------- 令牌 ----------
   const dlg = $("#token-dialog");
@@ -293,7 +323,8 @@
       localStorage.setItem(TOKEN_KEY, v);
       dlg.close();
       syncTokenBtn();
-      if (current) open(current);
+      await loadAllDays();
+      renderCalendar();
     } catch (e) {
       token = prev;
       msg.textContent =
@@ -305,29 +336,23 @@
     token = "";
     dlg.close();
     syncTokenBtn();
-    if (current) open(current);
+    renderCalendar();
   });
 
   // ---------- 启动 ----------
-  async function loadIndex() {
-    index = JSON.parse((await readFile("days/index.json")).text);
-  }
-
   (async () => {
     syncTokenBtn();
     try {
-      await loadIndex();
+      await loadAllDays();
     } catch (e) {
       if (token && (e.status === 401 || e.status === 403)) {
         token = "";
         localStorage.removeItem(TOKEN_KEY);
         syncTokenBtn();
-        await loadIndex();
+        await loadAllDays();
       } else return void ($("#cal-body").innerHTML = `<p class="muted">读不到计划（${esc(e.message)}）。</p>`);
     }
     renderCalendar();
-    const m = location.hash.match(/^#d(\d+)$/);
-    const byToday = index.days.find((d) => d.date === todayISO);
-    open(m ? +m[1] : byToday ? byToday.n : index.today);
+    scrollToToday(false);
   })();
 })();
