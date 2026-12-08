@@ -26,6 +26,13 @@ from units import EXTRA_TOPICS, FAMILIES, GROUPS, KNOWN, UNITS  # noqa: E402
 WORK = 300              # 每天专注 5 小时；每 50 分钟休息 10 分钟，合计 6 小时
 FIRST_WORK = 180        # 第 1 天（2026-12-07）只有约 3.5 小时
 START = datetime.date(2026, 12, 7)   # 第 1 天的日期
+LONG_WORK = 450                       # 9 小时（含休息）= 专注 450 分钟
+LONG_UNTIL = datetime.date(2027, 1, 17)   # 12/8 到这天每天 9 小时，之后回到 6 小时
+FREE_DAYS = {datetime.date(2027, 1, 19): "搬家 · 休息"}   # 这几天什么都不排
+# 刚开始每道题要慢慢啃：按已经做过的题数放宽新题和复习的时间
+RAMP = [(15, 1.6), (40, 1.3), (70, 1.15)]   # 前 15 道 ×1.6，到第 40 道 ×1.3，到第 70 道 ×1.15，之后 ×1
+PACE_DAYS = 3           # 按最近 3 天实际勾掉的比例，调整后面每天排多少（最低 60%）
+PACE_MIN = 0.6
 WEEK = "一二三四五六日"
 LEARN_CAP = 150         # 一天新学内容（教案 + 视频）最多 2.5 小时
 NEW_CAP = 6             # 一天新题最多 6 道
@@ -68,6 +75,20 @@ def fmt(m):
         return m
     h, mm = divmod(int(m), 60)
     return f"{h} 小时 {mm} 分" if h and mm else (f"{h} 小时" if h else f"{mm} 分钟")
+
+
+def day_of(d):
+    return START + datetime.timedelta(days=d - 1)
+
+
+def base_work(d):
+    """这一天计划的专注分钟数（不含休息）。"""
+    dt = day_of(d)
+    if dt in FREE_DAYS:
+        return 0
+    if d == 1:
+        return FIRST_WORK
+    return LONG_WORK if dt <= LONG_UNTIL else WORK
 
 
 def with_breaks(work):
@@ -371,8 +392,16 @@ class Planner:
                "summary": [], "ge": [], "assess": [], "mixed": [], "mock": [], "extras": [], "kind": "learn",
                "today_q": []}
         used = 0
-        self.cap = FIRST_WORK if d == 1 else WORK
+        self.cap = int(base_work(d) * getattr(self, "pace", 1.0))
         day["seq"] = []
+        if day_of(d) in FREE_DAYS:
+            day["free"] = FREE_DAYS[day_of(d)]
+            day["work"], day["used"] = 0, 0
+            self.days.append(day)
+            return
+        scale = self.cap / WORK
+        self.no_ramp = d == 1           # 第 1 天已经开始做了，不改
+        ramp = self.ramp()
         consolidating = not any(s["kind"] != "|" for s in self.stream)
         mixed_day = consolidating or (d % 7 == 0 and d >= 14 and len(self.units_done()) >= 3)
         if consolidating:
@@ -381,12 +410,13 @@ class Planner:
             day["kind"] = "mixed"
 
         # 1. 先复习到期的题
-        cap = REVIEW_CAP + (30 if mixed_day else 0)
+        cap = int(REVIEW_CAP * scale) + (30 if mixed_day else 0)
         rv = 0
         for pid in self.due(d):
             st = self.rev[pid]
             t = REVIEW[diff(pid)] if st["extra"] else r5(REVIEW[diff(pid)] * REVIEW_DECAY[min(st["r"], 4)])
-            if rv + t > cap or len(day["reviews"]) >= REVIEW_N:
+            t = r5(t * ramp)
+            if rv + t > cap or len(day["reviews"]) >= int(REVIEW_N * max(1.0, scale)):
                 break
             day["reviews"].append({"pid": pid, "round": st["r"] + 1, "extra": st["extra"], "min": t})
             rv += t
@@ -407,6 +437,7 @@ class Planner:
 
     def _learn(self, day, d, used):
         learn_min, new_n, took = 0, 0, False
+        new_cap = max(2, round(NEW_CAP * self.cap / WORK))
         while self.stream:
             s = self.stream[0]
             if s["kind"] == "|":
@@ -414,10 +445,12 @@ class Planner:
                 continue
             if s["kind"] in "LE" and learn_min + s["min"] > LEARN_CAP * self.cap // WORK and learn_min > 0:
                 break
-            if s["kind"] in "DPA" and new_n >= NEW_CAP:
+            if s["kind"] in "DPA" and new_n >= new_cap:
                 break
-            if used + s["min"] > self.cap:
+            t = r5(s["min"] * self.ramp()) if s["kind"] in "DPA" else s["min"]
+            if used + t > self.cap:
                 break
+            s = dict(s, min=t)
             self.stream.pop(0)
             day["seq"].append((s["kind"], s))
             self.done.add((s["kind"], s["key"]))
@@ -503,7 +536,19 @@ class Planner:
                 return s
         return None
 
+    def ramp(self):
+        if getattr(self, "no_ramp", False):
+            return 1.0
+        n = len(self.rev)
+        return next((f for upto, f in RAMP if n < upto), 1.0)
+
     def replay(self, frozen):
+        # 最近几天实际完成的比例：做得比计划慢，后面每天就少排一点
+        recent = [frozen[d]["rows"] for d in sorted(frozen)[-PACE_DAYS:] if frozen[d]["rows"]]
+        tot = sum(len(r) for r in recent)
+        if tot:
+            done = sum(1 for r in recent for x in r if x["done"] or x["failed"])
+            self.pace = max(PACE_MIN, min(1.0, done / tot / 0.9))
         for d in sorted(frozen):
             rows = frozen[d]["rows"]
             for r in rows:
@@ -680,6 +725,8 @@ def section_name(s):
 
 def short_title(day):
     """日历格子标题：当天新学的知识点（英文）。"""
+    if day.get("free"):
+        return day["free"]
     names = []
     for k, s in day["seq"]:
         if k in "LE" and TOPIC_EN[s["unit"]] not in names:
@@ -764,6 +811,7 @@ def write_readme(days):
     L = ["# 算法学习计划", "",
          "打卡页：**https://9929y.github.io/algo-study/**", "",
          "每天从上往下做：先复习，再学知识点、做新题。勾一下就自动保存；每天凌晨 3 点（洛杉矶时间）按勾选自动重排后面的天。", "",
+         "时间：12/8 到 1/17 每天 9 小时（含休息），1/19 搬家不排，其余每天 6 小时。前几十道题按更慢的速度排；最近 3 天没做完的多，后面每天就自动少排一些。", "",
          "刷题链接要先在 Mac 上启动 LocalCode（双击 `~/Developer/leetcode-offline/start.command`）。", "",
          "| 日期 | 第几天 | 内容 | 完成 |", "|---|---|---|---|"]
     for d in days:

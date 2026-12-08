@@ -214,8 +214,9 @@
         ? `${mock}${reviews.length ? `<div class="grp">${reviews.map((x) => eventHTML(d.n, x)).join("")}</div>` : ""}
            ${news.length ? `<div class="grp">${news.map((x) => eventHTML(d.n, x)).join("")}</div>` : ""}`
         : '<p class="off">不在计划内</p>';
+      const rest = d && !items.length ? `<p class="off">${esc(d.title)}</p>` : "";
       return `<section class="col${isToday ? " today" : ""}${iso(dt) < todayISO ? " past" : ""}${i === selDay ? " sel" : ""}" aria-label="${dt.getMonth() + 1} 月 ${dt.getDate()} 日 ${WEEK[dt.getDay()]}">
-        ${head}<div class="col-body">${body}</div></section>`;
+        ${head}<div class="col-body">${body}${rest}</div></section>`;
     });
     $("#week").innerHTML = cols.join("");
     const first = mondayOf(parseDate(index.days[0].date));
