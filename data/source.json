@@ -23915,6 +23915,22 @@
   }
  ],
  "lessons": {
+  "learn-hash-intro": {
+   "anchor": "learn-hash-intro",
+   "title": "核心定义（Core Definition）",
+   "chars": 3544,
+   "code": 31,
+   "checks": [
+    {
+     "q": "如果再执行 table[\"apple\"] = 10，会多出一条苹果记录吗？",
+     "a": "不会。同一个键仍只有一条记录，赋值只更新它的值。"
+    },
+    {
+     "q": "table.get(\"pear\", 0) 返回 0，能证明字典里已经有 pear 吗？",
+     "a": "单看 0 还不能确定，它可能只是默认值。用\"pear\" in table 可以查清字典里有没有梨。读到默认值时，字典里也不会新增这个键。"
+    }
+   ]
+  },
   "learn-hash-choose": {
    "anchor": "learn-hash-choose",
    "title": "1. 频次统计（Frequency Counting）",
@@ -23965,6 +23981,22 @@
    "chars": 1775,
    "code": 24,
    "checks": []
+  },
+  "learn-array-intro": {
+   "anchor": "learn-array-intro",
+   "title": "核心定义（Core Definition）",
+   "chars": 3279,
+   "code": 47,
+   "checks": [
+    {
+     "q": "此时 arr[2] 是多少？再把它设成 20，列表会变长吗？",
+     "a": "值是 7。设成 20 只是换掉同一格里的值，列表仍有五项。"
+    },
+    {
+     "q": "arr.pop(2) 会删掉值为 2 的项吗？",
+     "a": "它按位置删第三项。要找值为 2 的第一项并删除，可以用 arr.remove(2)。值不存在时，remove 会报错。"
+    }
+   ]
   },
   "learn-linear-search": {
    "anchor": "learn-linear-search",
@@ -24080,6 +24112,22 @@
    "code": 31,
    "checks": []
   },
+  "learn-string-intro": {
+   "anchor": "learn-string-intro",
+   "title": "核心定义（Core Definition）",
+   "chars": 2703,
+   "code": 57,
+   "checks": [
+    {
+     "q": "hello 的 s[1:4] 包含索引 4 吗？结果是 ello 还是 ell？",
+     "a": "切片会在索引 4 前停下，所以只取索引 1、2、3，得到 ell。后面算窗口长度时，如果左右两端都算进去，就要把右端也算上。"
+    },
+    {
+     "q": "执行 s2 = s[:1] + \"a\" + s[2:] 后，s 自己会变成 hallo 吗？",
+     "a": "不会。s2 指向新字符串 hallo，s 仍指向 hello。再执行 s = s2，s 才会指向 hallo。原来的字符串 hello 没有变。"
+    }
+   ]
+  },
   "learn-string-palindrome": {
    "anchor": "learn-string-palindrome",
    "title": "1. 双指针判断回文（Two Pointers for Palindrome）",
@@ -24122,6 +24170,26 @@
    "chars": 2108,
    "code": 13,
    "checks": []
+  },
+  "learn-linked-intro": {
+   "anchor": "learn-linked-intro",
+   "title": "核心定义（Core Definition）",
+   "chars": 5009,
+   "code": 165,
+   "checks": [
+    {
+     "q": "current = current.next 执行后，原来的第一个节点消失了吗？",
+     "a": "没有。移动的是 current，head 仍指向 8，节点之间的连接也没变。读取链和修改链是两个不同的动作。"
+    },
+    {
+     "q": "把 5 插入 8 和 3 之间时，为什么先让 5 指向 3，再让 8 指向 5？",
+     "a": "因为 8 的原 next 指向 3。先让 5 指向 3，再让 8 改为指向 5。要是一上来就改掉 8 的连接，又没有别的变量指着 3，后面那一段就找不到了。"
+    },
+    {
+     "q": "：调用 createLinkedList([1, 2, 3])，循环结束时 head 和 current 各指向哪个节点？把 return head 改成 return current，还能从返回值读到 1 → 2 → 3 吗？",
+     "a": "答案：head 仍指向第一个节点 1，current 已经走到最后一个节点 3。返回 head，可以从 1 沿 next 读到 2 和 3。要是返回 current，就只能读到 3，因为它的 next 是 None。"
+    }
+   ]
   },
   "learn-linked-methods-linked-merge-linked-arithmetic-linked-intersection": {
    "anchor": "learn-linked-methods",
@@ -24177,6 +24245,13 @@
    "title": "双向链表（Doubly Linked List）",
    "chars": 716,
    "code": 34,
+   "checks": []
+  },
+  "learn-stack-intro": {
+   "anchor": "learn-stack-intro",
+   "title": "核心定义（Core Definition）",
+   "chars": 3053,
+   "code": 49,
    "checks": []
   },
   "learn-stack-methods": {

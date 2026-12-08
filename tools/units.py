@@ -59,7 +59,7 @@ GROUPS = [
 UNITS = [
     # ---- 第 1 组：数组与字符串的方法 ----
     {"group": 0, "name": "哈希：频次、配对与分组",
-     "lessons": [{"anchor": "learn-hash-choose"}, {"anchor": "hash-pair-lookup"}, {"anchor": "hash-grouping"}],
+     "lessons": [{"anchor": "learn-hash-intro"}, {"anchor": "learn-hash-choose"}, {"anchor": "hash-pair-lookup"}, {"anchor": "hash-grouping"}],
      "episodes": [], "demo": 1, "home": [1, 49], "teaches": ["learn-hash"],
      "signals": ["要反复查「某个值出现过没有、出现几次、在哪」", "两数凑成目标：一边走一边查「另一半」",
                  "要把「本质相同」的东西归到一组（排序后的字母、特征值当键）"]},
@@ -69,7 +69,7 @@ UNITS = [
      "signals": ["只问「有没有出现过」，不需要次数或位置 → 集合", "找连续整数、去重 → 先放进集合再查",
                  "连续一段里的字符次数 → 窗口 + 频次表"]},
     {"group": 0, "name": "线性查找与双指针",
-     "lessons": [{"anchor": "learn-linear-search"}, {"anchor": "learn-array-two-pointers"}],
+     "lessons": [{"anchor": "learn-array-intro"}, {"anchor": "learn-linear-search"}, {"anchor": "learn-array-two-pointers"}],
      "episodes": [1, 2], "demo": 167, "home": [283, 11, 15, 42], "teaches": ["learn-twoptr"],
      "signals": ["数组有序，找一对或一组数凑成目标 → 两端相向移动", "原地删除、移动、压缩 → 读写两个指针",
                  "比较两端、每次能排除一端 → 相向双指针"]},
@@ -89,14 +89,14 @@ UNITS = [
      "signals": ["题目把步骤说得很清楚，照做就行 → 模拟（重点在下标和边界）", "一堆区间要合并、求重叠 → 先按起点排序",
                  "矩阵旋转、螺旋读取 → 一层一层处理"]},
     {"group": 0, "name": "字符串的关联算法",
-     "lessons": [{"anchor": "learn-string-palindrome"}, {"anchor": "string-center-expansion"},
+     "lessons": [{"anchor": "learn-string-intro"}, {"anchor": "learn-string-palindrome"}, {"anchor": "string-center-expansion"},
                  {"anchor": "learn-string-counting"}, {"anchor": "heading-learn-stringalgo"}],
      "episodes": [], "demo": 125, "home": [5, 208], "teaches": ["learn-stringalgo"],
      "signals": ["判断回文 → 两端往中间比", "找最长回文子串 → 以每个位置为中心往外扩",
                  "大量单词查前缀 → 前缀树（Trie）"]},
     # ---- 第 2 组：链表 ----
     {"group": 1, "name": "链表：反转与快慢指针",
-     "lessons": [{"anchor": "learn-linked-methods", "exclude": ["linked-merge", "linked-arithmetic", "linked-intersection"]}],
+     "lessons": [{"anchor": "learn-linked-intro"}, {"anchor": "learn-linked-methods", "exclude": ["linked-merge", "linked-arithmetic", "linked-intersection"]}],
      "episodes": [6, 7], "demo": 206, "home": [206, 141, 234, 19, 142, 25], "teaches": ["learn-linked"],
      "signals": ["要把链表（或其中一段）倒过来 → 三个指针 prev / cur / next", "找中点、判断有没有环 → 快慢指针",
                  "删倒数第 k 个 → 前后指针隔开 k 步", "可能删掉头节点 → 虚拟头节点"]},
@@ -108,7 +108,7 @@ UNITS = [
                  "两条链的交点 → 两个指针走完自己再走对方", "要 O(1) 删除任意节点 → 双向链表"]},
     # ---- 第 3 组：栈、队列、堆与贪心 ----
     {"group": 2, "name": "栈与队列：括号、单调栈、单调队列",
-     "lessons": [{"anchor": "learn-stack-methods"}], "episodes": [26, 27], "demo": 20,
+     "lessons": [{"anchor": "learn-stack-intro"}, {"anchor": "learn-stack-methods"}], "episodes": [26, 27], "demo": 20,
      "home": [20, 155, 394, 739, 84, 239], "teaches": ["learn-stack", "learn-queue", "learn-monotonic"],
      "signals": ["括号配对、嵌套结构、「最近的一个」→ 栈", "下一个更大/更小的元素 → 单调栈",
                  "窗口里的最大/最小值 → 单调队列"]},
