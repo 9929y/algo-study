@@ -2,7 +2,7 @@
 
 打卡页：**https://9929y.github.io/algo-study/**
 
-点开某一天，从上往下做，做完一项勾一项，最后点「提交」。后面的天会按完成情况自动重排。
+每天从上往下做：先复习，再学知识点、做新题。勾一下就自动保存；每天凌晨 3 点（洛杉矶时间）按勾选自动重排后面的天。
 
 刷题链接要先在 Mac 上启动 LocalCode（双击 `~/Developer/leetcode-offline/start.command`）。
 

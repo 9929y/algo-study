@@ -1,11 +1,15 @@
-# 网页上点「结束今天」时触发：按已打的勾和等级，重排后面的天
+# 每天凌晨 3 点（洛杉矶时间）自动重排：按已打的勾，把没做完的顺延，做过的题排进复习。
+# 也可以在 Actions 页手动运行，today 留空 = 按今天的日期算。
 name: 重排计划
 on:
+  schedule:
+    - cron: "0 11 * * *"
   workflow_dispatch:
     inputs:
       today:
-        description: 接下来要做第几天
-        required: true
+        description: 接下来要做第几天（留空 = 按今天的日期算）
+        required: false
+        default: auto
 concurrency: replan
 permissions:
   contents: write
@@ -19,16 +23,16 @@ jobs:
           python-version: "3.12"
       - name: 重排
         env:
-          TODAY: ${{ inputs.today }}
+          TODAY: ${{ inputs.today || 'auto' }}
+          TZ: America/Los_Angeles
         run: |
-          case "$TODAY" in (*[!0-9]*|'') echo "today 必须是数字"; exit 1;; esac
+          case "$TODAY" in (auto|[0-9]|[0-9][0-9]|[0-9][0-9][0-9]) ;; (*) echo "today 必须是数字或 auto"; exit 1;; esac
           python3 tools/plan.py --today "$TODAY"
       - name: 提交
-        env:
-          TODAY: ${{ inputs.today }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git diff --cached --quiet || git commit -m "重排：从第 ${TODAY} 天开始"
+          git diff --cached --quiet || git commit -m "每日重排 $(TZ=America/Los_Angeles date +%F)"
+          git pull --rebase -q || true
           git push

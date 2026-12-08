@@ -4,42 +4,51 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>算法学习计划</title>
-<link rel="stylesheet" href="site/style.css?v=3">
+<link rel="stylesheet" href="site/style.css?v=5">
 </head>
 <body>
 <header class="bar">
   <h1>算法学习计划</h1>
-  <button class="btn ghost" type="button" id="jump-today">今天</button>
+  <button class="btn" type="button" id="today-btn">今天</button>
+  <div class="nav">
+    <button class="icon" type="button" id="prev" aria-label="上一周"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5"/></svg></button>
+    <button class="icon" type="button" id="next" aria-label="下一周"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5"/></svg></button>
+  </div>
+  <h2 id="range"></h2>
   <span class="save-state" id="save-state" role="status" aria-live="polite"></span>
-  <button class="btn ghost" type="button" id="token-btn">连接 GitHub</button>
+  <button class="btn quiet" type="button" id="token-btn">连接 GitHub</button>
 </header>
 
-<main class="cal">
-  <div class="cal-head" aria-hidden="true"><span>周一</span><span>周二</span><span>周三</span><span>周四</span><span>周五</span><span>周六</span><span>周日</span></div>
-  <div id="cal-body"><p class="muted">正在读取计划…</p></div>
-</main>
+<div class="legend" aria-label="颜色说明">
+  <span><i class="dot review"></i>复习</span>
+  <span><i class="dot lesson"></i>知识点</span>
+  <span><i class="dot video"></i>视频</span>
+  <span><i class="dot problem"></i>新题</span>
+</div>
+
+<main id="week" class="week"><p class="muted">正在读取计划…</p></main>
 
 <dialog id="token-dialog" aria-labelledby="token-title">
   <form method="dialog" class="dialog-body">
-    <h2 id="token-title">连接 GitHub</h2>
-    <p>连上之后才能提交勾选。令牌只存在这台浏览器里。</p>
+    <h2 id="token-title">连接 GitHub（每个浏览器只需一次）</h2>
+    <p>连上之后，勾一下就自动保存；每天凌晨自动更新后面的计划。</p>
     <ol class="steps">
       <li>打开 <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">新建细粒度令牌</a>。</li>
       <li>Repository access 选 <b>Only select repositories</b> → <b id="token-repo">algo-study</b>。</li>
-      <li>Permissions 里 <b>Contents</b> 和 <b>Actions</b> 都选 <b>Read and write</b>。</li>
+      <li>Permissions 里 <b>Contents</b> 选 <b>Read and write</b>。</li>
       <li>生成后复制，粘贴到下面。</li>
     </ol>
     <label for="token-input">令牌</label>
     <input id="token-input" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…">
     <p class="field-msg" id="token-msg" role="alert"></p>
     <div class="dialog-actions">
-      <button class="btn ghost" type="button" id="token-clear">断开</button>
-      <button class="btn ghost" value="cancel" formnovalidate>取消</button>
+      <button class="btn quiet" type="button" id="token-clear">断开</button>
+      <button class="btn quiet" value="cancel" formnovalidate>取消</button>
       <button class="btn primary" type="button" id="token-save">连接</button>
     </div>
   </form>
 </dialog>
 
-<script src="site/app.js?v=3"></script>
+<script src="site/app.js?v=5"></script>
 </body>
 </html>

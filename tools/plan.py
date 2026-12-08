@@ -628,23 +628,26 @@ def short_title(day):
     return f"{TOPIC_EN[news[0]['unit']]} 练习" if news else "复习"
 
 
-def topic_of(pid, s=None):
-    if s is not None and s.get("group_end"):
-        return GROUP_EN[UNITS[s["unit"]]["group"]]
-    if s is not None and s.get("kind") == "A":
-        return GROUP_EN[UNITS[s["unit"]]["group"]]
-    ui = s["unit"] if s is not None and "unit" in s else UNIT_OF.get(pid)
-    return TOPIC_EN[ui] if ui is not None else "综合"
+DIFF_NAME = {"简单": "简单题", "中等": "中等题", "困难": "难题"}
+FAMILY_EN = {"哈希": "Hash Table", "链表": "Linked List", "栈队列": "Stack & Queue", "堆": "Heap", "树": "Binary Tree",
+             "图": "Graph"}
+PROB_INFO = {}   # pid -> (单元, 层级)，main 里从排程里填
+
+
+def problem_label(pid):
+    """Hash Table · 简单题；组末那种跨两种数据结构的题写成 综合题 · A + B。"""
+    unit, tier = PROB_INFO.get(pid, (UNIT_OF.get(pid), None))
+    if tier == "T3":
+        fam = [FAMILY_EN[f] for f in FAMILY_EN if f in families(EX[pid]["topics"])]
+        if len(fam) >= 2:
+            return f"综合题 · {' + '.join(fam)}"
+    topic = TOPIC_EN[unit] if unit is not None else "综合"
+    return f"{topic} · {DIFF_NAME[diff(pid)]}"
 
 
 def day_blocks(day):
-    """两层结构：复习 / 新内容 → 知识点（英文）→ 条目。
-    复习在前（先回忆），新内容里按「学一段知识点，马上做它的题」的顺序。"""
-    blocks = {"复习": {}, "新内容": {}}
-
-    def add(sec, topic, line):
-        blocks[sec].setdefault(topic, []).append(line)
-
+    """复习在前（先回忆），新内容在后（学一段知识点，马上做它的题）。每行一件事，写清知识点和类型。"""
+    review, new = [], []
     seq = day["seq"]
     i = 0
     while i < len(seq):
@@ -657,36 +660,31 @@ def day_blocks(day):
             names = [section_name(x) for x in grp]
             span = names[0] if len(names) == 1 else f"{names[0]} → {names[-1]}"
             tags = " ".join(f"<!-- L:{x['key']} -->" for x in grp)
-            add("新内容", TOPIC_EN[s["unit"]], f"- [ ] [知识点：{span}]({LESSON}#{s['item']['anchor']}) {tags}")
+            new.append(f"- [ ] [{TOPIC_EN[s['unit']]} · {span}]({LESSON}#{s['item']['anchor']}) {tags}")
         elif k == "E":
             e = EPI[int(s["key"])]
-            name = " · ".join(e["videoTitle"].split(" · ")[1:]).replace(" · ", "：", 1)
-            add("新内容", TOPIC_EN[s["unit"]], f"- [ ] [视频：{name}]({e['video']}) <!-- E:{s['key']} -->")
+            name = e["videoTitle"].split(" · ")[1]
+            new.append(f"- [ ] [{TOPIC_EN[s['unit']]} · 视频：{name}]({e['video']}) <!-- E:{s['key']} -->")
         elif k == "S":
             g = s["group"]
-            add("新内容", GROUP_EN[g], f"- [ ] [知识点：本章小结]({LESSON}#{GROUPS[g]['chapter']}) <!-- S:{s['key']} -->")
+            new.append(f"- [ ] [{GROUP_EN[g]} · 本章小结]({LESSON}#{GROUPS[g]['chapter']}) <!-- S:{s['key']} -->")
         elif k in "DPA":
             p = int(s["key"])
-            add("新内容", topic_of(p, s), f"- [ ] [题]({LOCAL}{LC[p]['slug']}) <!-- {k}:{p} -->")
-        elif k == "R":
+            new.append(f"- [ ] [{problem_label(p)}]({LOCAL}{LC[p]['slug']}) <!-- {k}:{p} -->")
+        elif k in "RMI":
             p = s["pid"]
-            add("复习", topic_of(p), f"- [ ] [题]({LOCAL}{LC[p]['slug']}) <!-- R:{p}-{s['round']} -->")
-        elif k in "MI":
-            p = s["pid"]
-            add("复习", topic_of(p), f"- [ ] [题]({LOCAL}{LC[p]['slug']}) <!-- {k}:{p} -->")
+            tag = f"R:{p}-{s['round']}" if k == "R" else f"{k}:{p}"
+            review.append(f"- [ ] [复习 · {problem_label(p)}]({LOCAL}{LC[p]['slug']}) <!-- {tag} -->")
         i += 1
-    return blocks
+    return {"复习": review, "新内容": new}
 
 
 def write_day(day):
     d = day["n"]
     L = [f"# {day_date(d)} · 第 {d} 天 · {short_title(day)}", ""]
-    for sec, topics in day_blocks(day).items():
-        if not topics:
-            continue
-        L += [f"## {sec}", ""]
-        for topic, lines in topics.items():
-            L += [f"### {topic}", ""] + lines + [""]
+    for sec, lines in day_blocks(day).items():
+        if lines:
+            L += [f"## {sec}", ""] + lines + [""]
     with open(os.path.join(ROOT, "days", f"D{d:02d}.md"), "w", encoding="utf-8") as f:
         f.write("\n".join(L))
 
@@ -694,7 +692,7 @@ def write_day(day):
 def write_readme(days):
     L = ["# 算法学习计划", "",
          "打卡页：**https://9929y.github.io/algo-study/**", "",
-         "点开某一天，从上往下做，做完一项勾一项，最后点「提交」。后面的天会按完成情况自动重排。", "",
+         "每天从上往下做：先复习，再学知识点、做新题。勾一下就自动保存；每天凌晨 3 点（洛杉矶时间）按勾选自动重排后面的天。", "",
          "刷题链接要先在 Mac 上启动 LocalCode（双击 `~/Developer/leetcode-offline/start.command`）。", "",
          "| 日期 | 第几天 | 内容 | 完成 |", "|---|---|---|---|"]
     for d in days:
@@ -755,12 +753,21 @@ def write_index(all_days, today):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--today", type=int, default=1, help="接下来要做第几天；之前的天按文件里的勾和等级读回")
+    ap.add_argument("--today", default="1", help="接下来要做第几天；auto = 按今天的日期算。之前的天按文件里的勾读回")
     a = ap.parse_args()
+    if a.today == "auto":
+        os.environ.setdefault("TZ", "America/Los_Angeles")
+        if hasattr(__import__("time"), "tzset"):
+            __import__("time").tzset()
+        a.today = max(1, (datetime.date.today() - START).days + 1)
+    a.today = int(a.today)
     frozen = read_frozen(a.today - 1) if a.today > 1 else {}
     pl = Planner()
     days = pl.run(a.today, frozen)
     UNIT_OF.update(pl.unit_of)
+    for it in pl.full_stream:
+        if it["kind"] in "DPA":
+            PROB_INFO[int(it["key"])] = (it["unit"], it.get("tier"))
     os.makedirs(os.path.join(ROOT, "days"), exist_ok=True)
     for p in glob.glob(os.path.join(ROOT, "days", "D*.md")):
         if int(re.search(r"D(\d+)", p).group(1)) >= a.today:
