@@ -35,12 +35,13 @@ FREE_DAYS = {datetime.date(2027, 1, 19): "搬家 · 休息"}   # 这几天什么
 RAMP = [(15, 1.6), (40, 1.3), (70, 1.15)]   # 前 15 道 ×1.6，到第 40 道 ×1.3，到第 70 道 ×1.15，之后 ×1
 PACE_DAYS = 3           # 按最近 3 天实际勾掉的比例，调整后面每天排多少（最低 60%）
 PACE_MIN = 0.6
-SIDE_SHARE = 0.3        # 已学章节的题每天占约三成时间
-SIDE_N = 3              # 按 6 小时算每天约 3 道，9 小时约 4–5 道
+# 两个阶段：先学（新知识为主、复习为辅），全部学完后刷题（新题为主）
+LEARN_SHARE = 0.7       # 学的阶段：新知识最多占一天的七成，剩下的时间做复习和已学内容的题
+REVIEW_SHARE = {"learn": 0.25, "drill": 0.35}   # 复习每天的上限；到期的题超出就顺延
+TOPIC_MIN = 8           # 每个知识点（Hash Table、Binary Tree……）至少 8 道题，从刷题台已有的题里补
+EASY_ROUNDS = 3         # 简单题只复习 3 轮（第 1、3、7 天），中等和困难题 5 轮
 WEEK = "一二三四五六日"
-LEARN_CAP = 150         # 一天新学内容（教案 + 视频）最多 2.5 小时
 NEW_CAP = 6             # 一天新题最多 6 道
-REVIEW_CAP = 150        # 一天复习最多 2.5 小时，超出的顺延
 REVIEW_N = 20           # 一天复习最多 20 道，清单不至于太长
 READ_SPEED = 180        # 教案每分钟读 180 字（边读边在纸上画）
 CODE_MIN = 0.5          # 每行代码 0.5 分钟
@@ -62,7 +63,6 @@ MOCK_MIN = 45
 GAPS = [1, 2, 4, 7, 16]     # 复习间隔：做完后第 1、3、7、14、30 天
 EXTRA_GAPS = [3, 11]        # 选做题只复习两次：第 3、14 天
 TAIL_DAYS = 10              # 新内容学完后的巩固天数
-SUPPLEMENT_TO = 4           # 每个方法至少 4 道正式题（含示范题），热题不够才补
 SPLIT_MIN = 80              # 教案一节超过 80 分钟就拆成几次读，避免一次读太久
 
 LOCAL = "http://127.0.0.1:8100/problems/"
@@ -227,11 +227,12 @@ def select(cat):
         cands = sorted([c for p, c in cat.items() if p not in used and c["unit"] == ui and c["tier"] in ("T1", "T2")],
                        key=lambda c: (c["tier"], src_rank(c), c["pid"]))
         need_easy = not any(c["tier"] == "T1" for c in have) and not (u["demo"] and diff(u["demo"]) == "简单")
+        target = -(-TOPIC_MIN // TOPIC_EN.count(TOPIC_EN[ui]))     # 一个知识点分几个单元时平摊
         for c in cands:
             total = len(have) + (1 if u["demo"] else 0)
-            if total >= 8 or (total >= SUPPLEMENT_TO and not need_easy):
+            if total >= target and not need_easy:
                 break
-            if need_easy and c["tier"] != "T1" and total >= SUPPLEMENT_TO:
+            if need_easy and c["tier"] != "T1" and total >= target:
                 continue
             have.append(c)
             used.add(c["pid"])
@@ -262,8 +263,12 @@ def select(cat):
 
 # ---------- 学习流 ----------
 def build_stream(core, group_end, assess):
-    st = []
+    """两条队列。
+    学：没学过的单元的教案、视频、典型题型（每个单元 1 道，学完当场确认看懂）。
+    刷：所有其余的题，按单元顺序一类一类集中做，同一类里先简单后中等，困难题和综合题放在这一组最后。"""
+    learn, drill = [], []
     for g, uis in GROUP_UNITS.items():
+        side = GROUPS[g].get("side")
         for ui in uis:
             u = UNITS[ui]
             for it in u["lessons"]:
@@ -271,27 +276,27 @@ def build_stream(core, group_end, assess):
                 parts = max(1, math.ceil(total / SPLIT_MIN))
                 for i in range(parts):
                     key = lesson_key(it) + (f"~{i + 1}" if parts > 1 else "")
-                    st.append({"kind": "L", "key": key, "unit": ui, "min": r5(total / parts), "item": it,
-                               "part": (i + 1, parts) if parts > 1 else None})
+                    learn.append({"kind": "L", "key": key, "unit": ui, "min": r5(total / parts), "item": it,
+                                  "part": (i + 1, parts) if parts > 1 else None})
             for n in u["episodes"]:
-                st.append({"kind": "E", "key": str(n), "unit": ui,
-                           "min": VIDEO_MIN + SKILL_MIN * len(EPI[n].get("skills", []))})
+                learn.append({"kind": "E", "key": str(n), "unit": ui,
+                              "min": VIDEO_MIN + SKILL_MIN * len(EPI[n].get("skills", []))})
             if u["demo"]:
-                st.append({"kind": "D", "key": str(u["demo"]), "unit": ui, "min": DEMO_MIN + NOTE_MIN, "tier": "D"})
+                (drill if side else learn).append({"kind": "D", "key": str(u["demo"]), "unit": ui,
+                                                   "min": DEMO_MIN + NOTE_MIN, "tier": "D"})
+            core[ui].sort(key=lambda c: ({"简单": 0, "中等": 1, "困难": 2}[diff(c["pid"])], c["tier"], src_rank(c), c["pid"]))
             for c in core[ui]:
-                st.append({"kind": "P", "key": str(c["pid"]), "unit": ui, "tier": c["tier"],
-                           "min": SOLVE[diff(c["pid"])] + NOTE_MIN, "src": c["src"]})
+                drill.append({"kind": "P", "key": str(c["pid"]), "unit": ui, "tier": c["tier"],
+                              "min": SOLVE[diff(c["pid"])] + NOTE_MIN, "src": c["src"]})
         last = uis[-1]
-        st.append({"kind": "|", "key": f"start{g}", "unit": last, "min": 0})      # 组末综合日从新的一天开始
         if GROUPS[g].get("summary", True):
-            st.append({"kind": "S", "key": str(g), "unit": last, "min": SUMMARY_MIN, "group": g})
+            learn.append({"kind": "S", "key": str(g), "unit": last, "min": SUMMARY_MIN, "group": g})
         for c in group_end[g]:
-            st.append({"kind": "P", "key": str(c["pid"]), "unit": last, "tier": c["tier"],
-                       "min": SOLVE[diff(c["pid"])] + NOTE_MIN, "src": c["src"], "group_end": True})
+            drill.append({"kind": "P", "key": str(c["pid"]), "unit": last, "tier": c["tier"],
+                          "min": SOLVE[diff(c["pid"])] + NOTE_MIN, "src": c["src"], "group_end": True})
         for c in assess[g]:
-            st.append({"kind": "A", "key": str(c["pid"]), "unit": last, "min": ASSESS_MIN})
-        st.append({"kind": "|", "key": f"end{g}", "unit": last, "min": 0})
-    return st
+            drill.append({"kind": "A", "key": str(c["pid"]), "unit": last, "min": ASSESS_MIN})
+    return learn, drill
 
 
 # ---------- 读回已完成的天 ----------
@@ -336,11 +341,9 @@ class Planner:
     def __init__(self):
         self.cat = build_catalog()
         self.core, self.group_end, self.assess, self.extras = select(self.cat)
-        self.full_stream = build_stream(self.core, self.group_end, self.assess)
-        side_groups = {g for g, x in enumerate(GROUPS) if x.get("side")}
-        # 已学章节的题单独一条队列，每天穿插一部分，新知识照常往前走
-        self.side = [x for x in self.full_stream if UNITS[x["unit"]]["group"] in side_groups]
-        self.stream = [x for x in self.full_stream if UNITS[x["unit"]]["group"] not in side_groups]
+        self.stream, self.side = build_stream(self.core, self.group_end, self.assess)   # 学、刷两条队列
+        self.full_stream = self.stream + self.side
+        self.drill_total = len(self.side)
         self.done = set()           # (kind, key)
         self.rev = {}               # pid -> {"next", "r", "extra"}
         self.last_seen = {}
@@ -355,6 +358,10 @@ class Planner:
         if not need:                    # 已学章节只排题：做完示范题（典型题型）就算这一章回到手上
             need = [("D", str(u["demo"]))] if u["demo"] else []
         return all(k in self.done for k in need)
+
+    def taught(self, ui):
+        """这个单元的教案和视频都学完了（已学章节没有，直接算学过）。"""
+        return all((x["kind"], x["key"]) in self.done for x in self.full_stream if x["unit"] == ui and x["kind"] in "LE")
 
     def units_done(self):
         return [ui for ui in range(len(UNITS)) if self.unit_learned(ui)]
@@ -377,7 +384,8 @@ class Planner:
             st["next"] = d + gaps[min(st["r"], len(gaps) - 1)]
         else:
             st["r"] += 2 if level == 4 else 1
-            st["next"] = d + gaps[st["r"]] if st["r"] < len(gaps) else None
+            rounds = EASY_ROUNDS if diff(pid) == "简单" and not st["extra"] else len(gaps)
+            st["next"] = d + gaps[st["r"]] if st["r"] < min(rounds, len(gaps)) else None
         self.last_seen[pid] = d
 
     def due(self, d):
@@ -415,14 +423,16 @@ class Planner:
         self.no_ramp = d == 1           # 第 1 天已经开始做了，不改
         ramp = self.ramp()
         consolidating = not any(s["kind"] != "|" for s in self.stream + self.side)
-        mixed_day = consolidating or (d % 7 == 0 and d >= 14 and len(self.units_done()) >= 3)
+        mixed_day = consolidating          # 混合练习就在复习里：到期的题本来就是各类混在一起的
         if consolidating:
             day["kind"] = "mock" if d % 2 == 0 else "mixed"
-        elif mixed_day:
-            day["kind"] = "mixed"
+        phase = "learn" if self.stream else "drill"
+        day["phase"] = phase
+        # 刷题阶段过半以后，复习只给题名，不给知识点名：自己判断用什么方法
+        day["blind"] = phase == "drill" and len(self.side) <= self.drill_total / 2
 
         # 1. 先复习到期的题
-        cap = int(REVIEW_CAP * scale) + (30 if mixed_day else 0)
+        cap = int(self.cap * REVIEW_SHARE[phase])
         rv = 0
         for pid in self.due(d):
             st = self.rev[pid]
@@ -448,27 +458,22 @@ class Planner:
         self.days.append(day)
 
     def _learn(self, day, d, used):
-        real = lambda q: any(x["kind"] != "|" for x in q)
         new_cap = max(2, round(NEW_CAP * self.cap / WORK))
-        side_on = real(self.side) and not getattr(self, "no_ramp", False)
-        main_cap = self.cap - int(self.cap * SIDE_SHARE) if side_on and real(self.stream) else self.cap
         cnt = {"learn": 0, "new": 0}
-        used = self._take(self.stream, day, d, used, main_cap, new_cap, cnt)
-        if side_on:
-            cnt["new"] = 0
-            side_n = max(2, round(SIDE_N * self.cap / WORK)) if real(self.stream) else new_cap
-            used = self._take(self.side, day, d, used, self.cap, side_n, cnt)
+        if self.stream:
+            used = self._take(self.stream, day, d, used, self.cap, new_cap, cnt, int(self.cap * LEARN_SHARE))
+        if not getattr(self, "no_ramp", False):
+            used = self._take(self.side, day, d, used, self.cap, new_cap, cnt, 0, gate=True)
         if day["ge"] or day["assess"] or day["summary"]:
             day["kind"] = "group"
         return used
 
-    def _take(self, queue, day, d, used, cap, new_cap, cnt):
+    def _take(self, queue, day, d, used, cap, new_cap, cnt, learn_limit, gate=False):
         while queue:
             s = queue[0]
-            if s["kind"] == "|":
-                queue.pop(0)                    # 组的分界只用来标记，不再强制另起一天
-                continue
-            if s["kind"] in "LE" and cnt["learn"] + s["min"] > LEARN_CAP * self.cap // WORK and cnt["learn"] > 0:
+            if gate and not self.taught(s["unit"]):
+                break                           # 刷题按顺序一类一类来：这一类还没学，就先不往后跳
+            if s["kind"] in "LES" and cnt["learn"] + s["min"] > learn_limit and cnt["learn"] > 0:
                 break
             if s["kind"] in "DPA" and cnt["new"] >= new_cap:
                 break
@@ -481,6 +486,8 @@ class Planner:
             self.done.add((s["kind"], s["key"]))
             used += s["min"]
             k = s["kind"]
+            if k == "S":
+                cnt["learn"] += s["min"]
             if k in "LE":
                 cnt["learn"] += s["min"]
                 day["learn"].append(s)
@@ -860,7 +867,10 @@ def day_blocks(day):
         elif k in "RMI":
             p = s["pid"]
             tag = f"R:{p}-{s['round']}" if k == "R" else f"{k}:{p}"
-            review.append(f"- [ ] [复习 · {problem_label(p)}]({LOCAL}{LC[p]['slug']}){video_suffix(p, UNIT_OF.get(p))} <!-- {tag} -->")
+            if day.get("blind"):        # 不写知识点、不附视频：看题名自己判断用什么方法
+                review.append(f"- [ ] [复习 · {LC[p]['title']} · {DIFF_NAME[diff(p)]}]({LOCAL}{LC[p]['slug']}) <!-- {tag} -->")
+            else:
+                review.append(f"- [ ] [复习 · {problem_label(p)}]({LOCAL}{LC[p]['slug']}){video_suffix(p, UNIT_OF.get(p))} <!-- {tag} -->")
         i += 1
     return {"复习": review, "新内容": new}
 
@@ -879,6 +889,7 @@ def write_readme(days):
     L = ["# 算法学习计划", "",
          "打卡页：**https://9929y.github.io/algo-study/**", "",
          "每天从上往下做：先复习，再学知识点、做新题。勾一下就自动保存；每天凌晨 3 点（洛杉矶时间）按勾选自动重排后面的天。", "",
+         "分两个阶段：先学（新知识为主，每个知识点学完做 1 道典型题型，复习为辅），全部学完后刷题（一类一类集中做，同一类先简单后中等；复习按第 1、3、7、14、30 天到期才做，简单题只到第 7 天）。刷题阶段过半后，复习只写题名，自己判断用什么方法。", "",
          "时间：12/8 到 1/17 每天 9 小时（含休息），1/18 6 小时，1/19 搬家不排，1/20 起每天 8 小时。前几十道题按更慢的速度排；最近 3 天没做完的多，后面每天就自动少排一些。", "",
          "刷题链接要先在 Mac 上启动 LocalCode（双击 `~/Developer/leetcode-offline/start.command`）。", "",
          "| 日期 | 第几天 | 内容 | 完成 |", "|---|---|---|---|"]
@@ -986,8 +997,15 @@ def main():
         a.today = max(1, (datetime.date.today() - START).days + 1)
     a.today = int(a.today)
     frozen = read_frozen(a.today - 1) if a.today > 1 else {}
+    start, plan_frozen = a.today, frozen
+    d01 = os.path.join(ROOT, "days", "D01.md")
+    if a.today == 1 and os.path.exists(d01):
+        # 第 1 天已经开始做了：内容不动，后面按「第 1 天全部做完」接着排；当晚重排时再按实际勾选修正
+        frozen = read_frozen(1)
+        plan_frozen = {1: dict(frozen[1], rows=[dict(r, done=True) for r in frozen[1]["rows"]])}
+        start = 2
     pl = Planner()
-    days = pl.run(a.today, frozen)
+    days = pl.run(start, plan_frozen)
     UNIT_OF.update(pl.unit_of)
     TYPICAL.update(_typical())
     for it in pl.full_stream:
@@ -995,7 +1013,7 @@ def main():
             PROB_INFO[int(it["key"])] = (it["unit"], it.get("tier"))
     os.makedirs(os.path.join(ROOT, "days"), exist_ok=True)
     for p in glob.glob(os.path.join(ROOT, "days", "D*.md")):
-        if int(re.search(r"D(\d+)", p).group(1)) >= a.today:
+        if int(re.search(r"D(\d+)", p).group(1)) >= start:
             os.remove(p)
     for day in days:
         write_day(day)
@@ -1004,7 +1022,8 @@ def main():
     write_review(all_days)
     write_index(all_days, a.today)
     learn_end = max((d["n"] for d in days if d["learn"] or d["practice"] or d["ge"]), default=0)
-    print(f"已生成第 {a.today}–{days[-1]['n']} 天；第 {learn_end} 天学完全部方法")
+    learn_done = max((d["n"] for d in days if d["learn"]), default=0)
+    print(f"已生成第 {start}–{days[-1]['n']} 天；第 {learn_done} 天学完全部知识点，第 {learn_end} 天刷完全部新题")
 
 
 if __name__ == "__main__":
