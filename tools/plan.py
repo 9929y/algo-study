@@ -747,11 +747,14 @@ def write_readme(days):
          f"**主线**：热题 100（{len(allp & HOT)} 道）。某个方法的入门题不够时，从面试经典 150 和 27 集例题里补，"
          f"正式题共 {len(allp)} 道。第 {learn_end} 天学完全部方法，之后 {TAIL_DAYS} 天巩固。", "",
          "## 每天怎么用", "",
-         "1. 打开 `days/` 里今天的文件，从上往下做：回忆热身 → 学 → 示范题 → 练习 → 笔记 → 单元整理。",
-         "2. 做完一项把 `[ ]` 改成 `[x]`；做题和复习的行末写掌握等级 `L1`–`L4`。",
-         "3. 提交：`git add -A && git commit -m \"第 N 天\" && git push`。",
-         "4. 进度和计划对不上时（落后、提前、很多 L1），运行一次重排：`python3 tools/plan.py --today 下一天`。"
-         "已做的天不动，后面按你标的等级重新安排。", "",
+         "打开打卡页：**https://9929y.github.io/algo-study/** 。第一次点右上角「连接 GitHub」，填一个只能访问本仓库的细粒度令牌"
+         "（Contents、Actions 两项设为 Read and write），之后这台浏览器就记住了。", "",
+         "1. 页面默认打开今天，从上往下做：回忆热身 → 学 → 示范题 → 练习 → 单元整理。",
+         "2. 做完一项就打勾；做题和复习点 `L1`–`L4`（会顺便打勾）。每道题下面「写笔记」填 4 个问题、关键和改一个条件。",
+         "3. 所有改动自动存回 `days/` 里当天的文件，不用手动提交。",
+         "4. 今天结束时点页面底部的「结束今天」：GitHub Actions 会按你打的勾和等级重排后面的天（约 1 分钟），"
+         "没做完的顺延，复习按等级重新安排，已做的天不动。", "",
+         "也可以在本机直接改 md 文件，再运行 `python3 tools/plan.py --today 下一天` 重排。", "",
          "## 为什么这样排", "",
          "| 规则 | 依据 |", "|---|---|",
          "| 每个方法：先学（教案 + 视频）→ 合上教案回答问题、默写模板 → 跟着做示范题 → 入门题 → 巩固题 | 先看完整样例再独立做，提示逐步减少（样例效应）；学完马上回忆（测试效应） |",
@@ -829,6 +832,17 @@ def frozen_summary(n, fz):
     return day
 
 
+def write_index(all_days, today):
+    """给网页用：每天的标题、时长、完成状态，以及接下来该做第几天。"""
+    rows = []
+    for d in all_days:
+        used = d["used"] if isinstance(d["used"], str) else fmt(d["used"])
+        rows.append({"n": d["n"], "title": d.get("title") or day_title(d), "used": used,
+                     "status": d.get("status", "")})
+    with open(os.path.join(ROOT, "days", "index.json"), "w", encoding="utf-8") as f:
+        json.dump({"today": today, "days": rows}, f, ensure_ascii=False, indent=1)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--today", type=int, default=1, help="接下来要做第几天；之前的天按文件里的勾和等级读回")
@@ -847,6 +861,7 @@ def main():
     all_days = [frozen_summary(d, frozen[d]) for d in sorted(frozen)] + days
     write_readme(all_days)
     write_review(all_days)
+    write_index(all_days, a.today)
     learn_end = max((d["n"] for d in days if d["learn"] or d["practice"] or d["ge"]), default=0)
     print(f"已生成第 {a.today}–{days[-1]['n']} 天；第 {learn_end} 天学完全部方法")
 

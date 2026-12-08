@@ -1,0 +1,34 @@
+# 网页上点「结束今天」时触发：按已打的勾和等级，重排后面的天
+name: 重排计划
+on:
+  workflow_dispatch:
+    inputs:
+      today:
+        description: 接下来要做第几天
+        required: true
+concurrency: replan
+permissions:
+  contents: write
+jobs:
+  replan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 重排
+        env:
+          TODAY: ${{ inputs.today }}
+        run: |
+          case "$TODAY" in (*[!0-9]*|'') echo "today 必须是数字"; exit 1;; esac
+          python3 tools/plan.py --today "$TODAY"
+      - name: 提交
+        env:
+          TODAY: ${{ inputs.today }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit -m "重排：从第 ${TODAY} 天开始"
+          git push
