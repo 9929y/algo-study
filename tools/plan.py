@@ -28,6 +28,8 @@ FIRST_WORK = 180        # 第 1 天（2026-12-07）只有约 3.5 小时
 START = datetime.date(2026, 12, 7)   # 第 1 天的日期
 LONG_WORK = 450                       # 9 小时（含休息）= 专注 450 分钟
 LONG_UNTIL = datetime.date(2027, 1, 17)   # 12/8 到这天每天 9 小时，之后回到 6 小时
+AFTER_MOVE_FROM = datetime.date(2027, 1, 20)   # 搬家后每天 8 小时（专注 400 分钟）
+AFTER_MOVE_WORK = 400
 FREE_DAYS = {datetime.date(2027, 1, 19): "搬家 · 休息"}   # 这几天什么都不排
 # 刚开始每道题要慢慢啃：按已经做过的题数放宽新题和复习的时间
 RAMP = [(15, 1.6), (40, 1.3), (70, 1.15)]   # 前 15 道 ×1.6，到第 40 道 ×1.3，到第 70 道 ×1.15，之后 ×1
@@ -88,7 +90,9 @@ def base_work(d):
         return 0
     if d == 1:
         return FIRST_WORK
-    return LONG_WORK if dt <= LONG_UNTIL else WORK
+    if dt <= LONG_UNTIL:
+        return LONG_WORK
+    return AFTER_MOVE_WORK if dt >= AFTER_MOVE_FROM else WORK
 
 
 def with_breaks(work):
@@ -811,7 +815,7 @@ def write_readme(days):
     L = ["# 算法学习计划", "",
          "打卡页：**https://9929y.github.io/algo-study/**", "",
          "每天从上往下做：先复习，再学知识点、做新题。勾一下就自动保存；每天凌晨 3 点（洛杉矶时间）按勾选自动重排后面的天。", "",
-         "时间：12/8 到 1/17 每天 9 小时（含休息），1/19 搬家不排，其余每天 6 小时。前几十道题按更慢的速度排；最近 3 天没做完的多，后面每天就自动少排一些。", "",
+         "时间：12/8 到 1/17 每天 9 小时（含休息），1/18 6 小时，1/19 搬家不排，1/20 起每天 8 小时。前几十道题按更慢的速度排；最近 3 天没做完的多，后面每天就自动少排一些。", "",
          "刷题链接要先在 Mac 上启动 LocalCode（双击 `~/Developer/leetcode-offline/start.command`）。", "",
          "| 日期 | 第几天 | 内容 | 完成 |", "|---|---|---|---|"]
     for d in days:
