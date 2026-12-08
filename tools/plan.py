@@ -10,6 +10,7 @@
 """
 import argparse
 import datetime
+import html
 import glob
 import json
 import math
@@ -600,6 +601,72 @@ GROUP_EN = ["Array & String", "Linked List", "Stack, Queue, Heap & Greedy", "Bin
             "Dynamic Programming"]
 
 
+_HEADS = None
+
+
+def _heads():
+    """教案里所有标题：(级别, 锚点, 原文标题)，按出现顺序。"""
+    global _HEADS
+    if _HEADS is None:
+        raw = open(os.path.join(ROOT, "lessons", "算法知识.html"), encoding="utf-8", errors="ignore").read()
+        raw = re.sub(r"<script.*?</script>|<style.*?</style>", "", raw, flags=re.S)
+        heads = []
+        for m in re.finditer(r"<h([2-6])([^>]*)>(.*?)</h\1>", raw, re.S):
+            a = re.search(r'id="([^"]+)"', m.group(2))
+            t = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", "", m.group(3)))).strip()
+            heads.append([int(m.group(1)), a.group(1) if a else "", t, m.start()])
+        # 有的锚点挂在外层 section 上：算到紧跟着的那个标题
+        _HEADS = [tuple(h[:3]) for h in heads]
+        _AT.clear()
+        for i, h in enumerate(heads):          # 标题自己的 id
+            if h[1]:
+                _AT[h[1]] = i
+        for m in re.finditer(r'id="([^"]+)"', raw):   # 挂在外层 section 上的 id：算到后面第一个标题
+            if m.group(1) not in _AT:
+                k = next((i for i, h in enumerate(heads) if h[3] > m.start()), None)
+                if k is not None:
+                    _AT[m.group(1)] = k
+    return _HEADS
+
+
+_AT = {}    # 锚点 → 它所在（或紧跟着）的标题序号
+
+
+def _clean(t):
+    t = re.sub(r"^[\d.]+\s*", "", t)
+    return re.sub(r"（[^）]*[A-Za-z][^）]*）$", "", t).strip()
+
+
+def lesson_range(s):
+    """这一行教案从哪个小标题学到哪个小标题：返回 [(原文标题, 干净标题), ...]。"""
+    H = _heads()
+    item = s["item"]
+    k = _AT[item["anchor"]]
+    lv = H[k][0]
+    drop = {_AT[a] for a in item.get("exclude", ())}
+    kids = []
+    for j in range(k + 1, len(H)):
+        if H[j][0] <= lv:
+            break
+        if H[j][0] == lv + 1 and j not in drop:
+            kids.append(H[j])
+    if not kids:
+        kids = [H[k]]
+    if s.get("part"):
+        i, n = s["part"]
+        size = -(-len(kids) // n)
+        kids = kids[(i - 1) * size:i * size] or kids[-1:]
+    return [(h[2], _clean(h[2])) for h in kids], H[k][2]
+
+
+def lesson_link(first_raw, anchor_raw, anchor):
+    """链接直接跳到这一行开始的那个小标题。"""
+    if first_raw == anchor_raw:
+        return f"{LESSON}#{anchor}"
+    from urllib.parse import quote
+    return f"{LESSON}#{anchor}:~:text={quote(first_raw, safe='')}"
+
+
 def section_name(s):
     """教案小节名：去掉编号；「关联算法（本单元用到的部分）」这类泛称换成这个单元讲的内容。"""
     t = re.sub(r"^\d+(\.\d+)?\.?\s*", "", lesson_title(s["item"]))
@@ -658,10 +725,13 @@ def day_blocks(day):
             while i + 1 < len(seq) and seq[i + 1][0] == "L" and seq[i + 1][1]["unit"] == s["unit"]:
                 i += 1
                 grp.append(seq[i][1])
-            names = [section_name(x) for x in grp]
-            span = names[0] if len(names) == 1 else f"{names[0]} → {names[-1]}"
+            first, anchor_raw = lesson_range(grp[0])
+            last, _ = lesson_range(grp[-1])
+            a, b = first[0][1], last[-1][1]
+            span = f"从「{a}」学到「{b}」" if a != b else f"学「{a}」"
             tags = " ".join(f"<!-- L:{x['key']} -->" for x in grp)
-            new.append(f"- [ ] [{TOPIC_EN[s['unit']]} · {span}]({LESSON}#{s['item']['anchor']}) {tags}")
+            href = lesson_link(first[0][0], anchor_raw, s["item"]["anchor"])
+            new.append(f"- [ ] [知识点：{TOPIC_EN[s['unit']]} · {span}]({href}) {tags}")
         elif k == "E":
             e = EPI[int(s["key"])]
             name = e["videoTitle"].split(" · ")[1]
