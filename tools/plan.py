@@ -740,13 +740,51 @@ def frozen_summary(n, fz):
     return day
 
 
+# 连在一起的知识点一起约 mock：这组的简单题、中等题都做完了第 7 天那次复习，第二天就可以约
+MOCK_SETS = [["Hash Table", "Two Pointers"], ["Binary Search", "Prefix Sum & Sliding Window"],
+             ["Sorting & Intervals", "String"], ["Linked List"],
+             ["Stack & Queue", "Heap", "Greedy & Bit Manipulation"], ["Binary Tree"],
+             ["Backtracking", "Graph"], ["Dynamic Programming"]]
+MOCK_ROUND = 3      # 复习的第 3 轮 = 做完后第 7 天
+
+
+def mock_days():
+    """从已经写好的每天文件里找：每组的题第 7 天复习排在哪天，取最晚的一天，后一天标「可约 mock」。"""
+    topic, hard, last = {}, set(), {}
+    for f in sorted(glob.glob(os.path.join(ROOT, "days", "D*.md"))):
+        n = int(re.search(r"D(\d+)", f).group(1))
+        for line in open(f, encoding="utf-8"):
+            m = re.search(r"\[(?:复习 · )?([^\]·]+?) · ([^\]]+)\]", line)
+            if not m:
+                continue
+            for k, key in re.findall(r"<!-- (\w):([\w\-~]+) -->", line):
+                if k in "DP":
+                    topic[key] = m.group(1).strip()
+                    if "难" in m.group(2):
+                        hard.add(key)
+                elif k == "R":
+                    pid, r = key.split("-")
+                    if int(r) == MOCK_ROUND:
+                        last[pid] = max(last.get(pid, 0), n)
+    out = {}
+    for names in MOCK_SETS:
+        pids = [p for p, t in topic.items() if t in names and p not in hard]
+        if pids and all(p in last for p in pids):
+            out.setdefault(max(last[p] for p in pids) + 1, []).append(" + ".join(names))
+    return out
+
+
 def write_index(all_days, today):
     """给网页用：每天的日期、主题、完成状态，以及接下来该做第几天。"""
     rows = []
+    mocks = mock_days()
     for d in all_days:
         dt = START + datetime.timedelta(days=d["n"] - 1)
-        rows.append({"n": d["n"], "date": dt.isoformat(), "title": d.get("title") or short_title(d),
-                     "status": d.get("status", "")})
+        row = {"n": d["n"], "date": dt.isoformat(), "title": d.get("title") or short_title(d),
+               "status": d.get("status", "")}
+        if d["n"] in mocks:
+            row["mock"] = mocks[d["n"]]
+        rows.append(row)
     with open(os.path.join(ROOT, "days", "index.json"), "w", encoding="utf-8") as f:
         json.dump({"today": today, "days": rows}, f, ensure_ascii=False, indent=1)
 

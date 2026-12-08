@@ -12,6 +12,7 @@
   --lesson-bg: #c6dafc;  --lesson-ink: #0b3d91;
   --video-bg: #e1d1f5;   --video-ink: #4a1b7a;
   --problem-bg: #ceead6; --problem-ink: #0d4a22;
+  --mock-bg: #d93025;    --mock-ink: #ffffff;
   --done-bg: #f1f3f4;    --done-ink: #80868b;
   --red: #c5221f;
   --ok: #188038;
@@ -31,6 +32,7 @@
     --lesson-bg: #1c3a6b;  --lesson-ink: #d2e3fc;
     --video-bg: #43305e;   --video-ink: #e9d8fd;
     --problem-bg: #1e4d2b; --problem-ink: #ceead6;
+    --mock-bg: #f28b82;    --mock-ink: #3c0b07;
     --done-bg: #2d2e31;    --done-ink: #9aa0a6;
     --red: #f28b82;
     --ok: #81c995;
@@ -81,6 +83,7 @@ button { font: inherit; color: inherit; }
 .dot.lesson { background: var(--lesson-bg); }
 .dot.video { background: var(--video-bg); }
 .dot.problem { background: var(--problem-bg); }
+.dot.mock { background: var(--mock-bg); }
 
 /* 一周七列 */
 .week { flex: 1; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); align-items: stretch; }
@@ -125,6 +128,14 @@ button { font: inherit; color: inherit; }
 .ev b { font-weight: 600; }
 .ev span { opacity: 0.9; }
 
+/* 可约 mock：像日历里的全天事件，实心色块放在当天最上面 */
+.mock {
+  display: flex; flex-direction: column; padding: 5px 8px 6px; border-radius: 6px;
+  background: var(--mock-bg); color: var(--mock-ink); font-size: 12px; line-height: 1.3;
+}
+.mock span { font-size: 11px; font-weight: 500; opacity: 0.9; }
+.mock b { font-weight: 600; overflow-wrap: anywhere; }
+
 /* 对话框 */
 dialog {
   width: min(460px, calc(100vw - 32px)); padding: 0; border: 0; border-radius: 8px;
@@ -162,5 +173,6 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.4); }
   .col.sel .col-body { display: flex; }
   .ev { font-size: 14px; padding: 10px 12px; }
   .ev input { width: 20px; height: 20px; }
+  .mock { font-size: 14px; padding: 10px 12px; }
 }
 @media (prefers-reduced-motion: reduce) { .ev { transition: none; } }

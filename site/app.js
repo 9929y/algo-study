@@ -209,8 +209,9 @@
         </button>`;
       const reviews = items.filter((x) => x.kind === "review");
       const news = items.filter((x) => x.kind !== "review");
+      const mock = d && d.mock ? d.mock.map((m) => `<div class="mock"><span>可约 mock</span><b>${esc(m)}</b></div>`).join("") : "";
       const body = d
-        ? `${reviews.length ? `<div class="grp">${reviews.map((x) => eventHTML(d.n, x)).join("")}</div>` : ""}
+        ? `${mock}${reviews.length ? `<div class="grp">${reviews.map((x) => eventHTML(d.n, x)).join("")}</div>` : ""}
            ${news.length ? `<div class="grp">${news.map((x) => eventHTML(d.n, x)).join("")}</div>` : ""}`
         : '<p class="off">不在计划内</p>';
       return `<section class="col${isToday ? " today" : ""}${iso(dt) < todayISO ? " past" : ""}${i === selDay ? " sel" : ""}" aria-label="${dt.getMonth() + 1} 月 ${dt.getDate()} 日 ${WEEK[dt.getDay()]}">
