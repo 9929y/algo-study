@@ -9,6 +9,7 @@
 把没做完的内容和该复习的题重新排进第 9 天以后。
 """
 import argparse
+import datetime
 import glob
 import json
 import math
@@ -22,9 +23,13 @@ from units import EXTRA_TOPICS, FAMILIES, GROUPS, KNOWN, UNITS  # noqa: E402
 
 # ---------- 时间模型（分钟）----------
 WORK = 300              # 每天专注 5 小时；每 50 分钟休息 10 分钟，合计 6 小时
+FIRST_WORK = 180        # 第 1 天（2026-12-07）只有约 3.5 小时
+START = datetime.date(2026, 12, 7)   # 第 1 天的日期
+WEEK = "一二三四五六日"
 LEARN_CAP = 150         # 一天新学内容（教案 + 视频）最多 2.5 小时
 NEW_CAP = 6             # 一天新题最多 6 道
 REVIEW_CAP = 150        # 一天复习最多 2.5 小时，超出的顺延
+REVIEW_N = 20           # 一天复习最多 20 道，清单不至于太长
 READ_SPEED = 180        # 教案每分钟读 180 字（边读边在纸上画）
 CODE_MIN = 0.5          # 每行代码 0.5 分钟
 TRACE_MIN = 10          # 每节加 10 分钟：手算示例 + 合上教案默写模板
@@ -40,7 +45,7 @@ WRAP_MIN = 15           # 单元整理（填方法笔记）
 SUMMARY_MIN = 40        # 组末：读本章小结 + 写对比笔记
 ASSESS_MIN = 45         # 阶段检测每题限时 45 分钟
 MIXED_MIN = 25          # 混合练习每题
-MIXED_N = 6
+MIXED_N = 8
 MOCK_MIN = 45
 GAPS = [1, 2, 4, 7, 16]     # 复习间隔：做完后第 1、3、7、14、30 天
 EXTRA_GAPS = [3, 11]        # 选做题只复习两次：第 3、14 天
@@ -248,7 +253,6 @@ def build_stream(core, group_end, assess):
             for c in core[ui]:
                 st.append({"kind": "P", "key": str(c["pid"]), "unit": ui, "tier": c["tier"],
                            "min": SOLVE[diff(c["pid"])] + NOTE_MIN, "src": c["src"]})
-            st.append({"kind": "W", "key": str(ui), "unit": ui, "min": WRAP_MIN})
         last = uis[-1]
         st.append({"kind": "|", "key": f"start{g}", "unit": last, "min": 0})      # 组末综合日从新的一天开始
         st.append({"kind": "S", "key": str(g), "unit": last, "min": SUMMARY_MIN, "group": g})
@@ -353,6 +357,8 @@ class Planner:
                "summary": [], "ge": [], "assess": [], "mixed": [], "mock": [], "extras": [], "kind": "learn",
                "today_q": []}
         used = 0
+        self.cap = FIRST_WORK if d == 1 else WORK
+        day["seq"] = []
         consolidating = not any(s["kind"] != "|" for s in self.stream)
         mixed_day = consolidating or (d % 7 == 0 and d >= 14 and len(self.units_done()) >= 3)
         if consolidating:
@@ -360,36 +366,26 @@ class Planner:
         elif mixed_day:
             day["kind"] = "mixed"
 
-        # 1. 回忆热身：前一天学的内容 + 到期复习
-        if d == 1:
-            day["recall"] = [{"q": "不看资料，写出列表、字典、集合各自怎样创建、读取、添加、修改、删除和遍历。",
-                              "where": "教案五章的「核心定义」", "min": 10}]
-            used += 10
-        else:
-            for q in self.recall_queue[:5]:
-                day["recall"].append({**q, "min": RECALL_MIN})
-                used += RECALL_MIN
-        self.recall_queue = []
+        # 1. 先复习到期的题
         cap = REVIEW_CAP + (30 if mixed_day else 0)
         rv = 0
         for pid in self.due(d):
             st = self.rev[pid]
             t = REVIEW[diff(pid)] if st["extra"] else r5(REVIEW[diff(pid)] * REVIEW_DECAY[min(st["r"], 4)])
-            if rv + t > cap:
+            if rv + t > cap or len(day["reviews"]) >= REVIEW_N:
                 break
             day["reviews"].append({"pid": pid, "round": st["r"] + 1, "extra": st["extra"], "min": t})
             rv += t
         used += rv
         for r in day["reviews"]:
             self.reviewed(r["pid"], d, 3)
+            day["seq"].append(("R", r))
 
         # 2. 当天主体
         if mixed_day:
             used = self._mixed(day, d, used, mock=(day["kind"] == "mock"))
         else:
             used = self._learn(day, d, used)
-        if not day["ge"] and not day["assess"]:
-            used = self._extras(day, d, used)
         day["work"] = used
         day["used"] = with_breaks(used)
         self.days.append(day)
@@ -399,19 +395,16 @@ class Planner:
         while self.stream:
             s = self.stream[0]
             if s["kind"] == "|":
-                if s["key"].startswith("start") and took:
-                    break                       # 组末综合日另起一天
-                self.stream.pop(0)
-                if s["key"].startswith("end") and took:
-                    break                       # 组末之后，下一个单元也另起一天
+                self.stream.pop(0)              # 组的分界只用来标记，不再强制另起一天
                 continue
-            if s["kind"] in "LE" and learn_min + s["min"] > LEARN_CAP and learn_min > 0:
+            if s["kind"] in "LE" and learn_min + s["min"] > LEARN_CAP * self.cap // WORK and learn_min > 0:
                 break
             if s["kind"] in "DPA" and new_n >= NEW_CAP:
                 break
-            if used + s["min"] > WORK:
+            if used + s["min"] > self.cap:
                 break
             self.stream.pop(0)
+            day["seq"].append((s["kind"], s))
             self.done.add((s["kind"], s["key"]))
             used += s["min"]
             k = s["kind"]
@@ -451,6 +444,7 @@ class Planner:
             hards = [p for p in pool if diff(p) == "困难"]
             for p in meds[:1] + hards[:1]:
                 day["mock"].append({"pid": p, "min": MOCK_MIN})
+                day["seq"].append(("I", day["mock"][-1]))
                 used += MOCK_MIN
                 self.last_seen[p] = d
             used += 15
@@ -458,7 +452,7 @@ class Planner:
         picked, units = [], set()
         n_units = len(set(self.unit_of.values()))
         for p in pool:
-            if len(picked) >= MIXED_N or used + MIXED_MIN > WORK:
+            if len(picked) >= MIXED_N or used + MIXED_MIN > self.cap:
                 break
             u = self.unit_of.get(p)
             if u in units and len(units) < n_units:
@@ -469,6 +463,7 @@ class Planner:
         for p in picked:
             self.last_seen[p] = d
             day["mixed"].append({"pid": p, "min": MIXED_MIN})
+            day["seq"].append(("M", day["mixed"][-1]))
         return used
 
     def _extras(self, day, d, used):
@@ -578,133 +573,55 @@ def problem_line(pid, s, tier):
             f"[去做]({LOCAL}{LC[pid]['slug']}){ex} <!-- {'D' if tier == 'D' else 'P'}:{pid} -->")
 
 
+def day_date(n):
+    dt = START + datetime.timedelta(days=n - 1)
+    return f"{dt.month} 月 {dt.day} 日 周{WEEK[dt.weekday()]}"
+
+
+def short_title(day):
+    """日历格子里的主题：当天学的方法；没有新内容时说明是复习/混合/模拟。"""
+    names = []
+    for k, s in day["seq"]:
+        if k in "LEDPA" and "unit" in s:
+            n = UNITS[s["unit"]]["name"].split("：")[0]
+            if n not in names:
+                names.append(n)
+    if day["mock"]:
+        return "模拟面试"
+    if day["mixed"]:
+        return "混合练习"
+    if any(k == "S" for k, _ in day["seq"]) or day["ge"]:
+        g = UNITS[(day["summary"] + day["ge"] + day["assess"])[0]["unit"]]["group"]
+        return f"{GROUPS[g]['name']} · 综合"
+    return "、".join(names) if names else "复习"
+
+
+def item_line(k, s):
+    """一行一项：名字就是链接。"""
+    if k == "L":
+        it = s["item"]
+        part = f"（{s['part'][0]}/{s['part'][1]}）" if s.get("part") else ""
+        unit = UNITS[s["unit"]]["name"].split("：")[0]
+        return f"- [ ] [{unit} · {lesson_title(it)}{part}]({LESSON}#{it['anchor']}) <!-- L:{s['key']} -->"
+    if k == "E":
+        e = EPI[int(s["key"])]
+        return (f"- [ ] [{e['videoTitle']}]({LESSON}#course-lesson-{int(s['key']):02d}) · [B 站]({e['video']})"
+                f" <!-- E:{s['key']} -->")
+    if k == "S":
+        g = GROUPS[s["group"]]
+        return f"- [ ] [{g['name']} · 本章小结]({LESSON}#{g['chapter']}) <!-- S:{s['key']} -->"
+    if k == "R":
+        p = s["pid"]
+        return f"- [ ] [{ptitle(p)}]({LOCAL}{LC[p]['slug']}) <!-- R:{p}-{s['round']} -->"
+    p = int(s["key"]) if "key" in s else s["pid"]
+    return f"- [ ] [{ptitle(p)}]({LOCAL}{LC[p]['slug']}) <!-- {k}:{p} -->"
+
+
 def write_day(day):
     d = day["n"]
-    L = [f"# 第 {d} 天 · {day_title(day)}", ""]
-    blocks = [("回忆", sum(q["min"] for q in day["recall"])), ("复习", sum(r["min"] for r in day["reviews"])),
-              ("学习", sum(s["min"] for s in day["learn"])),
-              ("做题", sum(s["min"] for s in day["demo"] + day["practice"] + day["ge"] + day["assess"])),
-              ("混合/模拟", sum(s["min"] for s in day["mixed"] + day["mock"]) + (15 if day["mock"] else 0)),
-              ("整理", sum(s["min"] for s in day["wrap"] + day["summary"])),
-              ("选做", sum(s["min"] for s in day["extras"]))]
-    parts = [f"{label} {fmt(m)}" for label, m in blocks if m]
-    L += [f"> 预计 **{fmt(day['used'])}**（专注 {fmt(day['work'])}，每 50 分钟休息 10 分钟）：" + " · ".join(parts), ""]
-    L += ["做完一项把 `[ ]` 改成 `[x]`，做题和复习的行末再写掌握等级：`L1` 看讲解才懂 · `L2` 看提示做出 · "
-          "`L3` 独立做出并能讲清 · `L4` 在陌生题里认出来并做出。", ""]
-
-    if day["recall"] or day["reviews"]:
-        L += ["## 1. 回忆热身", "", "先不看任何资料。想不起来也先想一会儿，再去对答案：提取的过程本身就在加深记忆。", ""]
-        if day["recall"]:
-            lead = "之前学过的核心定义" if day["n"] == 1 else "昨天学的内容"
-            L += [f"**{lead}，先口头回答**（括号里是对答案的地方）：", ""]
-            L += [f"- {q['q']}（{q['where']}）" for q in day["recall"]]
-            L.append("")
-        if day["reviews"]:
-            L += ["**到期复习**：不看题解和教案。第 1、2 轮清空代码从头写到通过；第 3 轮起先口述思路，再写出核心几行，"
-                  "写不出来就完整重写并标 L1。", ""]
-            for r in day["reviews"]:
-                tag = "选做题" if r["extra"] else f"第 {r['round']} 轮"
-                L.append(f"- [ ] {ptitle(r['pid'])} · {tag} · 约 {r['min']} 分钟 · [去写]({LOCAL}{LC[r['pid']]['slug']})"
-                         f" <!-- R:{r['pid']}-{r['round']} -->")
-            L.append("")
-
-    if day["learn"]:
-        L += [f"## 2. 学（{fmt(sum(s['min'] for s in day['learn']))}）", "",
-              "读法：知识点梳理 → 示例演示（拿纸自己画出每一步）→ 结果分析。每读完一节，合上教案默写模板。", ""]
-        for s in day["learn"]:
-            if s["kind"] == "L":
-                it = s["item"]
-                part = f"（第 {s['part'][0]}/{s['part'][1]} 部分）" if s.get("part") else ""
-                L.append(f"- [ ] 教案「{lesson_title(it)}」{part} · 约 {s['min']} 分钟 · [打开]({LESSON}#{it['anchor']})"
-                         f" <!-- L:{s['key']} -->")
-            else:
-                e = EPI[int(s["key"])]
-                L.append(f"- [ ] 视频 {e['videoTitle']} · 约 {s['min']} 分钟 · [B 站]({e['video']}) · "
-                         f"[教案里的这一集]({LESSON}#course-lesson-{int(s['key']):02d}) <!-- E:{s['key']} -->")
-        L.append("")
-        if day["today_q"]:
-            L += ["**学完马上合上教案回答**（答不出就回去看，再合上重答）：", ""]
-            L += [f"- {q['q']}" for q in day["today_q"]]
-            L.append("")
-
-    if day["demo"]:
-        L += ["## 3. 示范题", "", "跟着教案练习题里的「用原例推一遍」完整推一遍，然后关掉教案，清空代码自己写到通过。", ""]
-        L += [problem_line(int(s["key"]), s, "D") for s in day["demo"]]
-        L.append("")
-
-    if day["practice"]:
-        L += ["## 4. 练习", "",
-              "入门题可以按「LocalCode 提示 1 → 提示 2 → 教案「再想一步」→ 参考思路」一级一级看；"
-              "巩固题先独立想 15 分钟再看提示。通过后对照教案的「答案检查」。", ""]
-        L += [problem_line(int(s["key"]), s, s["tier"]) for s in day["practice"]]
-        L.append("")
-
-    if day["summary"] or day["ge"] or day["assess"]:
-        L += ["## 组末综合", ""]
-        for s in day["summary"]:
-            g = GROUPS[s["group"]]
-            fn = f"{s['group'] + 1}-{g['name']}.md"
-            L.append(f"- [ ] 读[本章小结]({LESSON}#{g['chapter']})，写对比笔记 [{fn}](../notes/compare/{fn}) · "
-                     f"约 {s['min']} 分钟 <!-- S:{s['key']} -->")
-        if day["ge"]:
-            L += ["", "**组合题和挑战题**：这一组的方法都学完了，现在做用到多个知识点的题和困难题。", ""]
-            L += [problem_line(int(s["key"]), s, s["tier"]) for s in day["ge"]]
-        if day["assess"]:
-            L += ["", "**阶段检测**：没做过的题，只给换了说法的题名。不看提示，每题限时 45 分钟。"
-                  "先写下你判断的方法和理由。做不出来标 L1，第二天会再排。", ""]
-            for s in day["assess"]:
-                p = int(s["key"])
-                L.append(f"- [ ] {disguised(p)} · [开始]({LOCAL}{LC[p]['slug']}) <!-- A:{p} -->")
-            L += ["", "<details><summary>做完再看：是哪几题</summary>", ""]
-            L += [f"- {ptitle(int(s['key']))}" for s in day["assess"]]
-            L += ["", "</details>"]
-        L.append("")
-
-    if day["mock"]:
-        L += ["## 模拟面试", "", "只看题意，每题限时 45 分钟，边写边说思路。结束后花 15 分钟复盘。", ""]
-        L += [f"- [ ] {disguised(s['pid'])} · [开始]({LOCAL}{LC[s['pid']]['slug']}) <!-- I:{s['pid']} -->"
-              for s in day["mock"]]
-        L.append("")
-    if day["mixed"]:
-        L += ["## 混合练习：练识别题型", "",
-              "题名换了说法，不告诉你用什么方法。先回答 4 个问题（输入是什么结构？问的是什么？有没有单调性？"
-              "暴力解是什么、怎么优化？），写下你选的方法，再动手。认出来并做出就标 L4。", ""]
-        L += [f"- [ ] {disguised(s['pid'])} · [开始]({LOCAL}{LC[s['pid']]['slug']}) <!-- M:{s['pid']} -->"
-              for s in day["mixed"]]
-        L += ["", "<details><summary>做完再看：是哪几题</summary>", ""]
-        L += [f"- {ptitle(s['pid'])}（{UNITS[UNIT_OF[s['pid']]]['name']}）" for s in day["mixed"]]
-        L += ["", "</details>", ""]
-
-    if day["extras"]:
-        L += ["## 选做", "", "还有空余时间，就用刚学的方法再做一道同类题。累了就跳过，不影响后面的安排，也不进复习。", ""]
-        for s in day["extras"]:
-            p = s["pid"]
-            L.append(f"- [ ] {ptitle(p)} · {diff(p)} · {s['src']} · 约 {s['min']} 分钟 · [去做]({LOCAL}{LC[p]['slug']})"
-                     f" <!-- X:{p} -->")
-        L.append("")
-
-    note_pids = [int(s["key"]) for s in day["demo"] + day["practice"] + day["ge"]]
-    if note_pids:
-        L += ["## 笔记", "", "每题都写。用自己的话写出来，比重读答案记得牢。", ""]
-        for p in note_pids:
-            L += [f"### {ptitle(p)}", "",
-                  "1. 输入是什么数据结构？",
-                  "2. 问的是什么：找解 / 有没有 / 最值 / 有多少种？",
-                  "3. 有没有单调性？能不能写成状态递推？",
-                  "4. 暴力解是什么？怎么优化到现在的解法？",
-                  "- 关键（一句话）：",
-                  "- 改一个条件（改掉哪个条件，这个方法就不行了）：", ""]
-
-    if day["wrap"]:
-        L += ["## 单元整理", ""]
-        for s in day["wrap"]:
-            ui = int(s["key"])
-            L.append(f"- [ ] 填写方法笔记 [{UNITS[ui]['name']}](../notes/patterns/{note_name(ui)})："
-                     f"适用场景、模板、常见陷阱、代表题 · 约 {s['min']} 分钟 <!-- W:{ui} -->")
-        L.append("")
-
-    L += ["## 今天的卡点", "", f"卡在哪一步就写下来。需要帮忙时，用教案里的 [AI 陪练提示词]({LESSON}#heading-tutor)，"
-          "一次只要一个提示。", "", "- ", ""]
+    L = [f"# {day_date(d)} · 第 {d} 天 · {short_title(day)}", ""]
+    L += [item_line(k, s) for k, s in day["seq"]]
+    L.append("")
     with open(os.path.join(ROOT, "days", f"D{d:02d}.md"), "w", encoding="utf-8") as f:
         f.write("\n".join(L))
 
@@ -735,61 +652,14 @@ def write_notes(pl):
 
 
 def write_readme(days):
-    def pids(d):
-        return [int(s["key"]) for s in d.get("demo", []) + d.get("practice", []) + d.get("ge", [])]
-    allp = {p for d in days for p in pids(d)}
-    learn_end = max((d["n"] for d in days if d.get("learn") or d.get("practice") or d.get("ge")
-                     or (d.get("title") and "学" in d.get("title", ""))), default=0)
     L = ["# 算法学习计划", "",
-         "教案：[`lessons/算法知识.html`](lessons/算法知识.html)（用浏览器打开）。"
-         "刷题：LocalCode，先双击 `~/Developer/leetcode-offline/start.command`。", "",
-         "**起点**：数组、字符串、链表、栈与队列、哈希 5 章的核心定义已学，关联算法和刷题从零开始。  ",
-         f"**主线**：热题 100（{len(allp & HOT)} 道）。某个方法的入门题不够时，从面试经典 150 和 27 集例题里补，"
-         f"正式题共 {len(allp)} 道。第 {learn_end} 天学完全部方法，之后 {TAIL_DAYS} 天巩固。", "",
-         "## 每天怎么用", "",
-         "打开打卡页：**https://9929y.github.io/algo-study/** 。第一次点右上角「连接 GitHub」，填一个只能访问本仓库的细粒度令牌"
-         "（Contents、Actions 两项设为 Read and write），之后这台浏览器就记住了。", "",
-         "1. 页面默认打开今天，从上往下做：回忆热身 → 学 → 示范题 → 练习 → 单元整理。",
-         "2. 做完一项就打勾；做题和复习点 `L1`–`L4`（会顺便打勾）。每道题下面「写笔记」填 4 个问题、关键和改一个条件。",
-         "3. 所有改动自动存回 `days/` 里当天的文件，不用手动提交。",
-         "4. 今天结束时点页面底部的「结束今天」：GitHub Actions 会按你打的勾和等级重排后面的天（约 1 分钟），"
-         "没做完的顺延，复习按等级重新安排，已做的天不动。", "",
-         "也可以在本机直接改 md 文件，再运行 `python3 tools/plan.py --today 下一天` 重排。", "",
-         "## 为什么这样排", "",
-         "| 规则 | 依据 |", "|---|---|",
-         "| 每个方法：先学（教案 + 视频）→ 合上教案回答问题、默写模板 → 跟着做示范题 → 入门题 → 巩固题 | 先看完整样例再独立做，提示逐步减少（样例效应）；学完马上回忆（测试效应） |",
-         "| 一道题用到的知识点全部学过才排；只用一个知识点的简单题先做，中等题其次 | 控制认知负荷，循序渐进 |",
-         "| 困难题、用到两种以上数据结构的组合题（如链表 + 哈希），放到这一组都学完后的「组末综合」 | 先把单个方法练熟，再练组合 |",
-         "| 每天第一件事：回答昨天学的问题，再空白重写到期的题 | 睡眠后回忆巩固效果最好；主动回忆比重读有效 |",
-         "| 每道题在第 1、3、7、14、30 天复习，间隔按你标的等级调整 | 间隔重复 |",
-         "| 第 2 周起每 7 天一次混合练习：只给换了说法的题名，自己判断方法 | 交错练习，训练识别题型；要先学过几种方法才有得比 |",
-         "| 每题回答 4 个问题、写一句关键和「改一个条件」；每个单元填方法笔记；每组写对比笔记 | 自我解释和精细加工，最后形成自己的题型分类 |",
-         f"| 每天专注 {WORK // 60} 小时，每 50 分钟休息 10 分钟；一天新学内容不超过 {fmt(LEARN_CAP)}，新题不超过 {NEW_CAP} 道 | 注意力和工作记忆有限 |",
-         "", "## 掌握等级", "",
-         "| 等级 | 含义 | 下次复习 |", "|---|---|---|",
-         "| L1 | 看了讲解才懂（或复习没写出来） | 第二天从头再来 |",
-         "| L2 | 看了提示才做出来 | 间隔不变，再练一次 |",
-         "| L3 | 独立做出来，并能讲清为什么 | 进入下一个间隔 |",
-         "| L4 | 在混合练习或阶段检测里，认出没见过的题并做出来 | 跳过一轮 |",
-         "", "只勾不写等级按 L3 算。", "",
-         "## 卡住了怎么办", "",
-         "1. 按顺序看提示：LocalCode 提示 1 → 提示 2 → 教案练习题的「再想一步」→「参考思路」。",
-         "2. 还不行，用教案里的 [AI 陪练提示词](lessons/算法知识.html#heading-tutor)：一次只要一个提示，自己写完再让它检查代码。",
-         "3. 把卡点写进当天文件最后的「今天的卡点」，这道题标 L1。", "",
-         "## 时间是怎么估的", "",
-         f"- 教案：按每节的实际字数和代码行数算，每分钟读 {READ_SPEED} 字，每行代码 {CODE_MIN} 分钟，每节加 {TRACE_MIN} 分钟手算和默写。",
-         f"- 视频：每集 {VIDEO_MIN} 分钟，每张方法卡片加 {SKILL_MIN} 分钟。",
-         f"- 示范题 {DEMO_MIN} 分钟；新题：简单 {SOLVE['简单']}、中等 {SOLVE['中等']}、困难 {SOLVE['困难']} 分钟；每题笔记 {NOTE_MIN} 分钟。",
-         f"- 复习：简单 {REVIEW['简单']}、中等 {REVIEW['中等']}、困难 {REVIEW['困难']} 分钟（第 1、2 轮完整重写）；第 3 轮起只口述思路 + 写核心几行，时间约为一半到三分之一。",
-         "", "## 文件", "",
-         "- `days/`：每天一个文件", "- `notes/patterns/`：每个方法一份笔记（你来填）", "- `notes/compare/`：每组的对比笔记",
-         "- `review.md`：每道题的复习安排", "- `tools/`：排计划的脚本；`data/source.json` 是从教案和 LocalCode 抽出的数据", "",
-         f"## 总表（{len(days)} 天）", "",
-         "| 天 | 内容 | 预计 | 复习 | 新题 | 完成 |", "|---|---|---|---|---|---|"]
+         "打卡页：**https://9929y.github.io/algo-study/**", "",
+         "点开某一天，从上往下做，做完一项勾一项，最后点「提交」。后面的天会按完成情况自动重排。", "",
+         "刷题链接要先在 Mac 上启动 LocalCode（双击 `~/Developer/leetcode-offline/start.command`）。", "",
+         "| 日期 | 第几天 | 内容 | 完成 |", "|---|---|---|---|"]
     for d in days:
-        n_new = len(d.get("demo", []) + d.get("practice", []) + d.get("ge", []) + d.get("assess", []))
-        L.append(f"| [第 {d['n']} 天](days/D{d['n']:02d}.md) | {day_title(d)} | {fmt(d['used'])} | {len(d['reviews'])} | "
-                 f"{n_new} | {d.get('status', '')} |")
+        t = d.get("title") or short_title(d)
+        L.append(f"| {day_date(d['n'])} | [第 {d['n']} 天](days/D{d['n']:02d}.md) | {t} | {d.get('status', '')} |")
     L.append("")
     open(os.path.join(ROOT, "README.md"), "w", encoding="utf-8").write("\n".join(L))
 
@@ -814,7 +684,7 @@ def write_review(days):
 
 def frozen_summary(n, fz):
     text, rows = fz["text"], fz["rows"]
-    title = re.search(r"^# 第 \d+ 天 · (.*)$", text, re.M).group(1)
+    title = re.search(r"第 \d+ 天 · (.*)$", text, re.M).group(1)
     used = re.search(r"预计 \*\*(.*?)\*\*", text)
     day = {"n": n, "title": title, "used": used.group(1) if used else "", "reviews": [], "demo": [], "practice": [],
            "ge": [], "assess": []}
@@ -833,11 +703,11 @@ def frozen_summary(n, fz):
 
 
 def write_index(all_days, today):
-    """给网页用：每天的标题、时长、完成状态，以及接下来该做第几天。"""
+    """给网页用：每天的日期、主题、完成状态，以及接下来该做第几天。"""
     rows = []
     for d in all_days:
-        used = d["used"] if isinstance(d["used"], str) else fmt(d["used"])
-        rows.append({"n": d["n"], "title": d.get("title") or day_title(d), "used": used,
+        dt = START + datetime.timedelta(days=d["n"] - 1)
+        rows.append({"n": d["n"], "date": dt.isoformat(), "title": d.get("title") or short_title(d),
                      "status": d.get("status", "")})
     with open(os.path.join(ROOT, "days", "index.json"), "w", encoding="utf-8") as f:
         json.dump({"today": today, "days": rows}, f, ensure_ascii=False, indent=1)
@@ -857,7 +727,6 @@ def main():
             os.remove(p)
     for day in days:
         write_day(day)
-    write_notes(pl)
     all_days = [frozen_summary(d, frozen[d]) for d in sorted(frozen)] + days
     write_readme(all_days)
     write_review(all_days)

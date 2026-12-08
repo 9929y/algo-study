@@ -8,37 +8,28 @@
 </head>
 <body>
 <header class="bar">
-  <button class="icon-btn rail-toggle" type="button" aria-label="打开全部天" aria-controls="rail" aria-expanded="false">
-    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/></svg>
-  </button>
-  <div class="bar-day">
-    <button class="icon-btn" type="button" id="prev" aria-label="前一天"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4l-6 6 6 6"/></svg></button>
-    <span id="bar-label">算法学习计划</span>
-    <button class="icon-btn" type="button" id="next" aria-label="后一天"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4l6 6-6 6"/></svg></button>
-  </div>
+  <h1>算法学习计划</h1>
   <span class="save-state" id="save-state" role="status" aria-live="polite"></span>
   <button class="btn ghost" type="button" id="token-btn">连接 GitHub</button>
 </header>
 
 <div class="layout">
-  <nav class="rail" id="rail" aria-label="全部天">
-    <ol id="day-list"></ol>
-  </nav>
-  <div class="scrim" id="scrim" hidden></div>
+  <section class="cal" aria-label="日历">
+    <div class="cal-head" aria-hidden="true"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+    <div id="cal-body"><p class="muted">正在读取计划…</p></div>
+  </section>
 
-  <main id="main" tabindex="-1">
-    <p class="loading">正在读取计划…</p>
-  </main>
+  <section class="panel" id="panel" aria-live="polite" tabindex="-1"></section>
 </div>
 
 <dialog id="token-dialog" aria-labelledby="token-title">
   <form method="dialog" class="dialog-body">
-    <h2 id="token-title">连接 GitHub 才能打卡</h2>
-    <p>打勾、等级和笔记会直接写回仓库里当天的文件。令牌只存在这台浏览器里，不会发到 GitHub 以外的地方。</p>
+    <h2 id="token-title">连接 GitHub</h2>
+    <p>连上之后，勾选才能提交保存。令牌只存在这台浏览器里。</p>
     <ol class="steps">
       <li>打开 <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">新建细粒度令牌</a>。</li>
       <li>Repository access 选 <b>Only select repositories</b> → <b id="token-repo">algo-study</b>。</li>
-      <li>Permissions 里把 <b>Contents</b> 和 <b>Actions</b> 都设成 <b>Read and write</b>。</li>
+      <li>Permissions 里 <b>Contents</b> 和 <b>Actions</b> 都选 <b>Read and write</b>。</li>
       <li>生成后复制，粘贴到下面。</li>
     </ol>
     <label for="token-input">令牌</label>
@@ -48,17 +39,6 @@
       <button class="btn ghost" type="button" id="token-clear">断开</button>
       <button class="btn ghost" value="cancel" formnovalidate>取消</button>
       <button class="btn primary" type="button" id="token-save">连接</button>
-    </div>
-  </form>
-</dialog>
-
-<dialog id="end-dialog" aria-labelledby="end-title">
-  <form method="dialog" class="dialog-body">
-    <h2 id="end-title">结束今天</h2>
-    <p id="end-text"></p>
-    <div class="dialog-actions">
-      <button class="btn ghost" value="cancel">再做一会儿</button>
-      <button class="btn primary" value="ok" id="end-ok">结束并重排</button>
     </div>
   </form>
 </dialog>
