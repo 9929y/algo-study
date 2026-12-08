@@ -48,9 +48,9 @@
     return r.status === 204 ? null : r.json();
   }
 
-  async function readFile(path) {
+  async function readFile(path, pub = false) {
     if (MOCK && localStorage.getItem(`mock:${path}`) != null) return { text: localStorage.getItem(`mock:${path}`), sha: "mock" };
-    if (token && !MOCK) {
+    if (token && !MOCK && !pub) {
       const j = await gh(`/contents/${path}?ref=${CFG.branch}`);
       return { text: b64dec(j.content), sha: j.sha };
     }
@@ -61,6 +61,19 @@
 
   async function loadAll() {
     if (token && !MOCK) {
+      try {
+        await loadFromApi();
+        return;
+      } catch (e) {
+        // API 读不到时改读网页副本；令牌照样留着，保存时再用
+      }
+    }
+    index = JSON.parse((await readFile("days/index.json", true)).text);
+    await Promise.all(index.days.map(async (d) => (texts[d.n] = (await readFile(pathOf(d.n), true)).text)));
+  }
+
+  async function loadFromApi() {
+    {
       // 一个 GraphQL 请求取回 days/ 下全部文件，拿到的是最新内容（网页副本会晚一两分钟）
       const q = `query{repository(owner:"${CFG.owner}",name:"${CFG.repo}"){object(expression:"${CFG.branch}:days"){...on Tree{entries{name object{...on Blob{text}}}}}}}`;
       const j = await gh("https://api.github.com/graphql", { method: "POST", body: JSON.stringify({ query: q }) });
@@ -69,10 +82,7 @@
         if (m) texts[+m[1]] = e.object.text;
         if (e.name === "index.json") index = JSON.parse(e.object.text);
       }
-      return;
     }
-    index = JSON.parse((await readFile("days/index.json")).text);
-    await Promise.all(index.days.map(async (d) => (texts[d.n] = (await readFile(pathOf(d.n))).text)));
   }
 
   function setState(msg, kind = "") {
@@ -307,12 +317,7 @@
     try {
       await loadAll();
     } catch (e) {
-      if (token && (e.status === 401 || e.status === 403)) {
-        token = "";
-        localStorage.removeItem(TOKEN_KEY);
-        syncTokenBtn();
-        await loadAll();
-      } else return void ($("#week").innerHTML = `<p class="muted">读不到计划（${esc(e.message)}）。</p>`);
+      return void ($("#week").innerHTML = `<p class="muted">读不到计划（${esc(e.message)}），刷新一下再试。</p>`);
     }
     const first = parseDate(index.days[0].date);
     const last = parseDate(index.days[index.days.length - 1].date);
