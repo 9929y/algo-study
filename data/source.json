@@ -23915,233 +23915,426 @@
   }
  ],
  "lessons": {
-  "learn-hash-methods": {
+  "learn-hash-choose": {
+   "anchor": "learn-hash-choose",
+   "title": "1. 频次统计（Frequency Counting）",
+   "chars": 756,
+   "code": 6,
+   "checks": [
+    {
+     "q": "如果再来一个 apple，这一轮应该从 0 加到 1，还是从 2 加到 3？",
+     "a": "从 2 加到 3。如果每次都把次数写成 1，就数不出一共来了几次。清单是空的，循环一次也不会执行，结果是 {}。"
+    }
+   ]
+  },
+  "hash-pair-lookup": {
+   "anchor": "hash-pair-lookup",
+   "title": "2. 两数之和的配对查询（Two Sum）",
+   "chars": 1048,
+   "code": 15,
+   "checks": [
+    {
+     "q": "走到数字 7 时，seen 中保存的是 2 → 0，为什么不保存 0 → 2？",
+     "a": "因为要查的是「数字 2 在哪儿」，就用 2 当键。如果反过来存成「位置 → 数字」，还得一个个位置找过去，才知道 2 在哪儿。"
+    },
+    {
+     "q": "只有一个数字 [3]，目标是 6，能返回 [0, 0] 吗？",
+     "a": "一个位置不能用两次。先查时 seen 还是空的，单个 3 找不到搭档，最后返回 None。如果先存再查，就会误把同一个位置当成一对，得到 [0, 0]。"
+    },
+    {
+     "q": "输入 [3, 3]、目标 6 时，字典不能保存重复键，会不会漏掉答案？",
+     "a": "不会。第一次存下 3 → 0。读到第二个 3 时，先查到第一个 3 在下标 0，于是返回 [0, 1]。两个值都是 3，用的是不同的位置。输入为空时返回 None。"
+    }
+   ]
+  },
+  "hash-grouping": {
+   "anchor": "hash-grouping",
+   "title": "3. 按键分组（Grouping by Key）",
+   "chars": 660,
+   "code": 9,
+   "checks": [
+    {
+     "q": "只需要判断一个数字有没有出现过，不需要次数和位置，字典还是集合更直接？",
+     "a": "集合只记录有没有；需要附带次数或位置时，再用字典。"
+    }
+   ]
+  },
+  "learn-hash-methods-learn-hash-choose-hash-pair-lookup-hash-grouping": {
    "anchor": "learn-hash-methods",
    "title": "关联算法（Algorithms & Patterns）",
-   "chars": 4239,
-   "code": 54
+   "chars": 1775,
+   "code": 24,
+   "checks": []
   },
   "learn-linear-search": {
    "anchor": "learn-linear-search",
    "title": "1. 线性查找（Linear Search）",
    "chars": 955,
-   "code": 20
+   "code": 20,
+   "checks": [
+    {
+     "q": "把输入换成 [8, 2, 6, 2, 9]，会找到哪个 2？",
+     "a": "会在下标 1 停下。如果保留给 result 赋值的步骤，去掉 break，最后会留下下标 3。"
+    },
+    {
+     "q": "：把函数里的 return index 换成 break，仍然查找 [8, 3, 6, 2, 9] 中的 2，print 会显示 3 吗？",
+     "a": "答案：会显示 None。break 只会结束 for 循环，函数接下来还会执行末尾的 return None。原来的 return index 会直接结束函数，返回找到的下标 3。"
+    },
+    {
+     "q": "如果把 return None 放进循环里，紧跟在 if 这一块后面，会怎样？",
+     "a": "第一项不匹配就可能直接返回，根本没机会看后面的项。"
+    },
+    {
+     "q": "目标在下标 9，要比较多少次？在末尾加 900 项后呢？",
+     "a": "仍然比较 10 次，因为会在同一格停下。找不到目标时才得看完加长后的列表。"
+    }
+   ]
   },
   "learn-array-two-pointers": {
    "anchor": "learn-array-two-pointers",
    "title": "4. 双指针（Two Pointers）",
    "chars": 2035,
-   "code": 31
+   "code": 31,
+   "checks": [
+    {
+     "q": "目标变成 10。2 + 9 = 11 太大，要动哪一边？",
+     "a": "让 right 从 4 移到 3，用 8 替换 9。2 + 8 就是 10。"
+    }
+   ]
   },
   "learn-array-binary": {
    "anchor": "learn-array-binary",
    "title": "3. 二分查找（Binary Search）",
    "chars": 2310,
-   "code": 36
+   "code": 36,
+   "checks": [
+    {
+     "q": "还是这组数，目标换成 9。看到 6 后从哪里接着找？",
+     "a": "把 left 移到下标 3。6 和它左边都小于 9。"
+    },
+    {
+     "q": "无序列表只查一次 9，要先排序吗？",
+     "a": "直接逐项找最多扫一遍。一般比较排序约要 O(n log n) 的工作。已经排好序，或要用同一份有序列表查很多次时，二分更划算。"
+    }
+   ]
   },
   "learn-array-prefix": {
    "anchor": "learn-array-prefix",
    "title": "5. 前缀和（Prefix Sum）",
    "chars": 3738,
-   "code": 24
+   "code": 24,
+   "checks": [
+    {
+     "q": "要算下标 2 到 4 的 1 + 3 + 5，取哪两个累计值？",
+     "a": "前五项的和减去前两项的和，15 - 6 = 9。"
+    },
+    {
+     "q": "从开头算前三个数，要减什么？",
+     "a": "前面没有多算，减掉 prefix[0]。prefix[3] - prefix[0] = 7 - 0。"
+    }
+   ]
   },
   "learn-array-window": {
    "anchor": "learn-array-window",
    "title": "6. 滑动窗口（Sliding Window）",
    "chars": 2106,
-   "code": 24
+   "code": 24,
+   "checks": [
+    {
+     "q": "：输入 nums = [2, 7]、target = 9，处理数字 7 时，right 和 number 各是多少？窗口长度能改写成 number - left + 1 吗？",
+     "a": "答案：right 是索引 1，number 是该位置的值 7。这时 left 是 0，窗口长度就是 1 - 0 + 1 = 2。要是把 right 换成 number，就会算出 7 - 0 + 1 = 8。enumerate 同时给出索引和值，只有索引能用来数窗口的长度。"
+    },
+    {
+     "q": "nums = [2, 7]，目标是 9。看到 7 时，right 和 number 各是多少？",
+     "a": "right 是下标 1，number 是值 7。窗口长度用下标算，1 - 0 + 1 = 2。"
+    },
+    {
+     "q": "为什么 for 里面还有 while，工作量还是 O(n)？",
+     "a": "左边界一直向右走，整次运行最多走 n 步，右边界也一样。每次加减做的事一样多，所以数组越长，总工作量就按同样的比例增加。"
+    }
+   ]
   },
   "learn-string-window": {
    "anchor": "learn-string-window",
    "title": "4. 滑动窗口（Sliding Window）",
    "chars": 778,
-   "code": 19
+   "code": 19,
+   "checks": [
+    {
+     "q": "为什么看到 hello 的第二个 l 时，只把左边移一次不够？",
+     "a": "只移走 h，剩下的 ell 里还有两个 l。这里要反复检查，直到没有重复字符，所以用 while。只写一条 if，这一轮就只能移走一个字符。"
+    }
+   ]
   },
   "learn-array-sort": {
    "anchor": "learn-array-sort",
    "title": "2. 排序（Sorting）",
    "chars": 2878,
-   "code": 39
+   "code": 39,
+   "checks": []
   },
   "heading-learn-interval": {
    "anchor": "heading-learn-interval",
    "title": "8. 区间问题（Interval Problems）",
    "chars": 1889,
-   "code": 31
+   "code": 31,
+   "checks": []
   },
   "learn-string-palindrome": {
    "anchor": "learn-string-palindrome",
    "title": "1. 双指针判断回文（Two Pointers for Palindrome）",
    "chars": 786,
-   "code": 15
+   "code": 15,
+   "checks": [
+    {
+     "q": "回文比较为什么在 left == right 时就能停止？",
+     "a": "奇数长度的字符串会剩下正中间一个字符，它和自己当然相同。偶数长度的字符串里，两端的指针会交错，这时也已经比完了所有成对的字符。二分查找的停止条件要看用的是闭区间还是半开区间，不能都写成 <=。"
+    }
+   ]
   },
   "string-center-expansion": {
    "anchor": "string-center-expansion",
    "title": "2. 中心扩展（Expand Around Center）",
    "chars": 781,
-   "code": 10
+   "code": 10,
+   "checks": [
+    {
+     "q": "expand(\"abba\", 1, 2) 停下时 left = -1、right = 4，为什么返回 4 - (-1) - 1 = 4？",
+     "a": "循环停下时，左右指针各多走了一格。真正的回文是 left+1 到 right-1，长度就是 right-left-1。这里得到 4，正好是 abba 的长度。"
+    }
+   ]
   },
   "learn-string-counting": {
    "anchor": "learn-string-counting",
    "title": "3. 字符频次表（Character Frequency Table）",
    "chars": 693,
-   "code": 10
+   "code": 10,
+   "checks": [
+    {
+     "q": "处理完 hello 后，freq[\"l\"] 和 len(freq) 分别是多少？",
+     "a": "freq[\"l\"] 是 2，表示 l 出现两次；len(freq) 是 4，表示 h、e、l、o 四种不同字符。种类数、出现次数、字符串总长度是三件事。"
+    }
+   ]
   },
   "heading-learn-stringalgo": {
    "anchor": "heading-learn-stringalgo",
    "title": "5. 字符串算法（String Algorithms）",
    "chars": 2108,
-   "code": 13
+   "code": 13,
+   "checks": []
   },
   "learn-linked-methods-linked-merge-linked-arithmetic-linked-intersection": {
    "anchor": "learn-linked-methods",
    "title": "关联算法（Algorithms & Patterns）",
    "chars": 3388,
-   "code": 139
+   "code": 139,
+   "checks": [
+    {
+     "q": "第一轮把 8 的 next 改成 None 后，3 和 6 靠谁找回来？",
+     "a": "靠 following。它必须在改连接前保存 3；若先改 current.next，再去读它，得到的就是新连接，不再是原来的下一站。"
+    },
+    {
+     "q": "空链表 head = None 或只有一个节点时，需要另外写一套反转逻辑吗？",
+     "a": "不需要。空链表不进入循环，返回 None；单节点只处理一轮，仍指向 None。同一个循环就能覆盖这两种边界。"
+    },
+    {
+     "q": "只有一个节点 8 时，while fast and fast.next 会进入循环吗？",
+     "a": "不会。单节点的 fast.next 是 None，slow 保持在 8。空链表的两个变量都是 None，也不会进入循环。"
+    },
+    {
+     "q": "要的是偶数长度链表靠前的中点，能直接照用同一个循环条件吗？",
+     "a": "链表有四个节点时，这段代码返回 3。如果题目要前一个中点，就应该返回 2。可以改起点或停止条件，再用长度为 0、1、2、4 的链表分别试一遍。"
+    },
+    {
+     "q": "要频繁读取“第 100 个、第 500 个”元素，数组还是单链表更合适？",
+     "a": "通常选数组，因为知道索引就能直接读到元素。链表要沿着连接一个节点一个节点找。链表方便的地方，是找到相关节点之后，改它们的连接很快。"
+    }
+   ]
   },
   "linked-merge": {
    "anchor": "linked-merge",
    "title": "4. 有序链表合并（Merge Sorted Lists）",
    "chars": 993,
-   "code": 70
+   "code": 70,
+   "checks": []
   },
   "linked-arithmetic": {
    "anchor": "linked-arithmetic",
    "title": "5. 逐节点处理进位（Carry Propagation）",
    "chars": 231,
-   "code": 0
+   "code": 0,
+   "checks": []
   },
   "linked-intersection": {
    "anchor": "linked-intersection",
    "title": "6. 找两条链的公共节点（Linked List Intersection）",
    "chars": 239,
-   "code": 0
+   "code": 0,
+   "checks": []
   },
   "linked-doubly": {
    "anchor": "linked-doubly",
    "title": "双向链表（Doubly Linked List）",
    "chars": 716,
-   "code": 34
+   "code": 34,
+   "checks": []
   },
   "learn-stack-methods": {
    "anchor": "learn-stack-methods",
    "title": "关联算法（Algorithms & Patterns）",
    "chars": 4976,
-   "code": 79
+   "code": 79,
+   "checks": []
   },
   "learn-heap-intro": {
    "anchor": "learn-heap-intro",
    "title": "核心定义（Core Definition）",
    "chars": 3190,
-   "code": 37
+   "code": 37,
+   "checks": []
   },
   "learn-heap-methods": {
    "anchor": "learn-heap-methods",
    "title": "关联算法（Algorithms & Patterns）",
    "chars": 2455,
-   "code": 96
+   "code": 96,
+   "checks": [
+    {
+     "q": "：tasks = [(2, \"写报告\"), (5, \"回电话\"), (2, \"整理资料\")]。读到第二项时，order、priority、task 分别是什么？order 会取到里面的数字 5 吗？",
+     "a": "答案：order 是 1，priority 是 5，task 是“回电话”。enumerate 给列表里的每一项编一个号，从 0 开始，所以第二项的编号是 1。第二项本身是 (5, \"回电话\")，其中的 5 和“回电话”分别交给 priority 和 task。"
+    }
+   ]
   },
   "heading-learn-greedy": {
    "anchor": "heading-learn-greedy",
    "title": "10. 贪心算法（Greedy Algorithm）",
    "chars": 2252,
-   "code": 37
+   "code": 37,
+   "checks": []
   },
   "heading-learn-bit": {
    "anchor": "heading-learn-bit",
    "title": "11. 位运算与掩码（Bit Operations and Masks）",
    "chars": 1794,
-   "code": 8
+   "code": 8,
+   "checks": []
   },
   "heading-learn-math": {
    "anchor": "heading-learn-math",
    "title": "12. 数论、计数与随机方法（Number Theory, Counting and Randomization）",
    "chars": 2451,
-   "code": 9
+   "code": 9,
+   "checks": []
   },
   "learn-tree-intro": {
    "anchor": "learn-tree-intro",
    "title": "核心定义（Core Definition）",
    "chars": 5490,
-   "code": 121
+   "code": 121,
+   "checks": []
   },
   "learn-tree-methods-tree-level-order-tree-divide-conquer-tree-backtrack-video-tree-dp-heading-learn-treesadvanced": {
    "anchor": "learn-tree-methods",
    "title": "关联算法（Algorithms & Patterns）",
    "chars": 2457,
-   "code": 135
+   "code": 135,
+   "checks": []
   },
   "tree-level-order": {
    "anchor": "tree-level-order",
    "title": "4. 层序遍历（Level-Order Traversal）",
    "chars": 906,
-   "code": 41
+   "code": 41,
+   "checks": []
   },
   "tree-divide-conquer": {
    "anchor": "tree-divide-conquer",
    "title": "5. 树上分治（Divide and Conquer）",
    "chars": 449,
-   "code": 24
+   "code": 24,
+   "checks": []
   },
   "heading-learn-treesadvanced": {
    "anchor": "heading-learn-treesadvanced",
    "title": "8. 树的直径与最近公共祖先（Tree Diameter and LCA）",
    "chars": 1745,
-   "code": 17
+   "code": 17,
+   "checks": []
   },
   "heading-learn-backtrack": {
    "anchor": "heading-learn-backtrack",
    "title": "9. 回溯（Backtracking）",
    "chars": 2345,
-   "code": 56
+   "code": 56,
+   "checks": []
   },
   "tree-backtrack": {
    "anchor": "tree-backtrack",
    "title": "6. 树上回溯（Backtracking on Trees）",
    "chars": 531,
-   "code": 31
+   "code": 31,
+   "checks": []
   },
   "learn-graph-intro": {
    "anchor": "learn-graph-intro",
    "title": "核心定义（Core Definition）",
    "chars": 6340,
-   "code": 71
+   "code": 71,
+   "checks": []
   },
   "heading-learn-bfsdfs": {
    "anchor": "heading-learn-bfsdfs",
    "title": "1. 广度优先与深度优先搜索（BFS and DFS）",
    "chars": 6522,
-   "code": 238
+   "code": 238,
+   "checks": []
   },
   "graph-topological": {
    "anchor": "graph-topological",
    "title": "2. 拓扑排序（Topological Sort）",
    "chars": 1626,
-   "code": 40
+   "code": 40,
+   "checks": []
+  },
+  "learn-ranges": {
+   "anchor": "learn-ranges",
+   "title": "4. 并查集（Disjoint Set Union）",
+   "chars": 591,
+   "code": 22,
+   "checks": []
   },
   "learn-array-dp-learn-knapsack-learn-dpadvanced": {
    "anchor": "learn-array-dp",
    "title": "7. 动态规划（Dynamic Programming）",
    "chars": 4664,
-   "code": 105
+   "code": 105,
+   "checks": [
+    {
+     "q": "ways[0] 为什么是 1？",
+     "a": "从第 0 级一步跨到第 2 级本来就是一种走法。把起点记成 1，算第二级时才会把这条路计进去。"
+    }
+   ]
   },
   "learn-knapsack": {
    "anchor": "learn-knapsack",
    "title": "7.2 背包与区间动态规划（Knapsack and Interval DP）",
    "chars": 2045,
-   "code": 10
+   "code": 10,
+   "checks": []
   },
   "learn-dpadvanced": {
    "anchor": "learn-dpadvanced",
    "title": "7.3 进阶动态规划（Advanced Dynamic Programming）",
    "chars": 1411,
-   "code": 11
+   "code": 11,
+   "checks": []
   },
   "video-tree-dp": {
    "anchor": "video-tree-dp",
    "title": "7. 树形动态规划（Tree DP）",
    "chars": 394,
-   "code": 0
+   "code": 0,
+   "checks": []
   }
  },
  "localcode": {

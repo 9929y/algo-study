@@ -81,13 +81,29 @@ class Sections:
         txt = re.sub(r"\s+", "", html.unescape(re.sub(r"<[^>]+>", "", txt)))
         return len(txt), code
 
+    @staticmethod
+    def _checks(seg):
+        """教案里的「想一想」：第一段是问题，第二段是答案。"""
+        out = []
+        for block in re.findall(r'<div class="understanding-check">(.*?)</div>', seg, re.S):
+            paras = [re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", "", p))).strip()
+                     for p in re.findall(r"<p>(.*?)</p>", block, re.S)]
+            if paras:
+                q = re.sub(r"^想一想\s*", "", paras[0])
+                out.append({"q": q, "a": " ".join(paras[1:])})
+        return out
+
     def measure(self, anchor, exclude=()):
         title, seg = self._span(anchor)
         chars, code = self._measure(seg)
+        checks = self._checks(seg)
         for ex in exclude:
-            c2, k2 = self._measure(self._span(ex)[1])
+            ex_seg = self._span(ex)[1]
+            c2, k2 = self._measure(ex_seg)
             chars, code = chars - c2, code - k2
-        return {"anchor": anchor, "title": title, "chars": chars, "code": code}
+            drop = {c["q"] for c in self._checks(ex_seg)}
+            checks = [c for c in checks if c["q"] not in drop]
+        return {"anchor": anchor, "title": title, "chars": chars, "code": code, "checks": checks}
 
 
 def localcode_problems():
