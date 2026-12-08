@@ -35,6 +35,8 @@ FREE_DAYS = {datetime.date(2027, 1, 19): "搬家 · 休息"}   # 这几天什么
 RAMP = [(15, 1.6), (40, 1.3), (70, 1.15)]   # 前 15 道 ×1.6，到第 40 道 ×1.3，到第 70 道 ×1.15，之后 ×1
 PACE_DAYS = 3           # 按最近 3 天实际勾掉的比例，调整后面每天排多少（最低 60%）
 PACE_MIN = 0.6
+SIDE_SHARE = 0.3        # 已学章节的题每天占约三成时间
+SIDE_N = 3              # 按 6 小时算每天约 3 道，9 小时约 4–5 道
 WEEK = "一二三四五六日"
 LEARN_CAP = 150         # 一天新学内容（教案 + 视频）最多 2.5 小时
 NEW_CAP = 6             # 一天新题最多 6 道
@@ -113,7 +115,7 @@ for _ui, _u in enumerate(UNITS):
     for _t in _u["teaches"]:
         TEACH.setdefault(_t, _ui)
 HOME = {pid: ui for ui, u in enumerate(UNITS) for pid in u["home"]}
-EPI_UNIT = {n: ui for ui, u in enumerate(UNITS) for n in u["episodes"]}
+EPI_UNIT = {n: ui for ui, u in enumerate(UNITS) for n in u["episodes"] + u.get("ref_episodes", [])}
 GROUP_UNITS = {g: [ui for ui, u in enumerate(UNITS) if u["group"] == g] for g in range(len(GROUPS))}
 
 
@@ -281,7 +283,8 @@ def build_stream(core, group_end, assess):
                            "min": SOLVE[diff(c["pid"])] + NOTE_MIN, "src": c["src"]})
         last = uis[-1]
         st.append({"kind": "|", "key": f"start{g}", "unit": last, "min": 0})      # 组末综合日从新的一天开始
-        st.append({"kind": "S", "key": str(g), "unit": last, "min": SUMMARY_MIN, "group": g})
+        if GROUPS[g].get("summary", True):
+            st.append({"kind": "S", "key": str(g), "unit": last, "min": SUMMARY_MIN, "group": g})
         for c in group_end[g]:
             st.append({"kind": "P", "key": str(c["pid"]), "unit": last, "tier": c["tier"],
                        "min": SOLVE[diff(c["pid"])] + NOTE_MIN, "src": c["src"], "group_end": True})
@@ -334,7 +337,10 @@ class Planner:
         self.cat = build_catalog()
         self.core, self.group_end, self.assess, self.extras = select(self.cat)
         self.full_stream = build_stream(self.core, self.group_end, self.assess)
-        self.stream = list(self.full_stream)
+        side_groups = {g for g, x in enumerate(GROUPS) if x.get("side")}
+        # 已学章节的题单独一条队列，每天穿插一部分，新知识照常往前走
+        self.side = [x for x in self.full_stream if UNITS[x["unit"]]["group"] in side_groups]
+        self.stream = [x for x in self.full_stream if UNITS[x["unit"]]["group"] not in side_groups]
         self.done = set()           # (kind, key)
         self.rev = {}               # pid -> {"next", "r", "extra"}
         self.last_seen = {}
@@ -346,7 +352,9 @@ class Planner:
     def unit_learned(self, ui):
         u = UNITS[ui]
         need = [("L", lesson_key(i)) for i in u["lessons"]] + [("E", str(n)) for n in u["episodes"]]
-        return bool(need) and all(k in self.done for k in need)
+        if not need:                    # 已学章节只排题：做完示范题（典型题型）就算这一章回到手上
+            need = [("D", str(u["demo"]))] if u["demo"] else []
+        return all(k in self.done for k in need)
 
     def units_done(self):
         return [ui for ui in range(len(UNITS)) if self.unit_learned(ui)]
@@ -406,7 +414,7 @@ class Planner:
         scale = self.cap / WORK
         self.no_ramp = d == 1           # 第 1 天已经开始做了，不改
         ramp = self.ramp()
-        consolidating = not any(s["kind"] != "|" for s in self.stream)
+        consolidating = not any(s["kind"] != "|" for s in self.stream + self.side)
         mixed_day = consolidating or (d % 7 == 0 and d >= 14 and len(self.units_done()) >= 3)
         if consolidating:
             day["kind"] = "mock" if d % 2 == 0 else "mixed"
@@ -440,51 +448,61 @@ class Planner:
         self.days.append(day)
 
     def _learn(self, day, d, used):
-        learn_min, new_n, took = 0, 0, False
+        real = lambda q: any(x["kind"] != "|" for x in q)
         new_cap = max(2, round(NEW_CAP * self.cap / WORK))
-        while self.stream:
-            s = self.stream[0]
+        side_on = real(self.side) and not getattr(self, "no_ramp", False)
+        main_cap = self.cap - int(self.cap * SIDE_SHARE) if side_on and real(self.stream) else self.cap
+        cnt = {"learn": 0, "new": 0}
+        used = self._take(self.stream, day, d, used, main_cap, new_cap, cnt)
+        if side_on:
+            cnt["new"] = 0
+            side_n = max(2, round(SIDE_N * self.cap / WORK)) if real(self.stream) else new_cap
+            used = self._take(self.side, day, d, used, self.cap, side_n, cnt)
+        if day["ge"] or day["assess"] or day["summary"]:
+            day["kind"] = "group"
+        return used
+
+    def _take(self, queue, day, d, used, cap, new_cap, cnt):
+        while queue:
+            s = queue[0]
             if s["kind"] == "|":
-                self.stream.pop(0)              # 组的分界只用来标记，不再强制另起一天
+                queue.pop(0)                    # 组的分界只用来标记，不再强制另起一天
                 continue
-            if s["kind"] in "LE" and learn_min + s["min"] > LEARN_CAP * self.cap // WORK and learn_min > 0:
+            if s["kind"] in "LE" and cnt["learn"] + s["min"] > LEARN_CAP * self.cap // WORK and cnt["learn"] > 0:
                 break
-            if s["kind"] in "DPA" and new_n >= new_cap:
+            if s["kind"] in "DPA" and cnt["new"] >= new_cap:
                 break
             t = r5(s["min"] * self.ramp()) if s["kind"] in "DPA" else s["min"]
-            if used + t > self.cap:
+            if used + t > cap:
                 break
             s = dict(s, min=t)
-            self.stream.pop(0)
+            queue.pop(0)
             day["seq"].append((s["kind"], s))
             self.done.add((s["kind"], s["key"]))
             used += s["min"]
             k = s["kind"]
-            took = took or k in "LEDPA"
             if k in "LE":
-                learn_min += s["min"]
+                cnt["learn"] += s["min"]
                 day["learn"].append(s)
                 qs = self.questions_for(s)
                 day["today_q"] += qs
                 self.recall_queue += qs
             elif k == "D":
-                new_n += 1
+                cnt["new"] += 1
                 day["demo"].append(s)
                 self.solved(int(s["key"]), d, s["unit"])
             elif k == "P":
-                new_n += 1
+                cnt["new"] += 1
                 (day["ge"] if s.get("group_end") else day["practice"]).append(s)
                 self.solved(int(s["key"]), d, s["unit"])
             elif k == "A":
-                new_n += 1
+                cnt["new"] += 1
                 day["assess"].append(s)
                 self.solved(int(s["key"]), d, s["unit"])
             elif k == "W":
                 day["wrap"].append(s)
             elif k == "S":
                 day["summary"].append(s)
-        if day["ge"] or day["assess"] or day["summary"]:
-            day["kind"] = "group"
         return used
 
     def _mixed(self, day, d, used, mock):
@@ -562,6 +580,7 @@ class Planner:
                         continue
                     self.done.add((k, key))
                     self.stream = [s for s in self.stream if not (s["kind"] == k and s["key"] == key)]
+                    self.side = [s for s in self.side if not (s["kind"] == k and s["key"] == key)]
                     if k in "DPA":
                         pid = int(key)
                         s = self._item(k, key)
@@ -593,7 +612,7 @@ class Planner:
         d, end = today, None
         while True:
             self.plan_day(d)
-            if not any(s["kind"] != "|" for s in self.stream) and end is None:
+            if not any(s["kind"] != "|" for s in self.stream + self.side) and end is None:
                 end = d + TAIL_DAYS
             if end is not None and d >= end:
                 break
@@ -643,11 +662,12 @@ def day_date(n):
 
 
 TOPIC_EN = ["Hash Table", "Hash Table", "Two Pointers", "Binary Search", "Prefix Sum & Sliding Window",
-            "Sorting & Intervals", "String", "Linked List", "Linked List", "Stack & Queue", "Heap",
-            "Greedy & Bit Manipulation", "Binary Tree", "Binary Tree", "Binary Tree", "Backtracking", "Backtracking",
-            "Graph", "Dynamic Programming", "Dynamic Programming", "Dynamic Programming", "Dynamic Programming"]
-GROUP_EN = ["Array & String", "Linked List", "Stack, Queue, Heap & Greedy", "Binary Tree", "Backtracking & Graph",
-            "Dynamic Programming"]
+            "Sorting & Simulation", "String", "Linked List", "Linked List", "Stack & Queue",
+            "Binary Tree", "Binary Tree", "Binary Tree", "Heap", "Graph", "Backtracking", "Backtracking",
+            "Dynamic Programming", "Dynamic Programming", "Dynamic Programming", "Dynamic Programming",
+            "Greedy", "Intervals", "Bit & Math"]
+GROUP_EN = ["Hash Table", "Array & String", "Linked List, Stack & Queue", "Binary Tree", "Heap", "Graph",
+            "Backtracking", "Dynamic Programming", "Greedy, Intervals, Bit & Math"]
 
 
 _HEADS = None
@@ -753,6 +773,46 @@ FAMILY_EN = {"哈希": "Hash Table", "链表": "Linked List", "栈队列": "Stac
 PROB_INFO = {}   # pid -> (单元, 层级)，main 里从排程里填
 
 
+def _typical():
+    """教案「典型题型」里每道例题的标题原文：示范题直接链到这里看推演。"""
+    out = {}
+    by_title = {LC[p]["title"].replace(" ", ""): p for p in LC}
+    by_slug = {LC[p]["slug"]: p for p in LC}
+    for lv, anchor, t in _heads():
+        m = re.match(r"^\d+\.\s*(.+)（([^（）]*[A-Za-z][^（）]*)）$", t)
+        if not m or lv != 4:
+            continue
+        slug = re.sub(r"-+", "-", re.sub(r"[^a-z0-9]+", "-", m.group(2).lower())).strip("-")
+        pid = by_slug.get(slug) or by_title.get(m.group(1).replace(" ", ""))
+        if pid and pid not in out:
+            out[pid] = t
+    return out
+
+
+TYPICAL = {}
+
+
+def typical_link(pid):
+    from urllib.parse import quote
+    return f"{LESSON}#:~:text={quote(TYPICAL[pid], safe='')}"
+
+
+def video_of(pid, unit):
+    """题后附的 B 站视频：视频正好讲了这道题就附那一集；已学章节没讲到这题，附讲这个方法的那一集。"""
+    for n in sorted(EPI, key=int):
+        e = EPI[n]
+        if pid in e["examples"] or pid in [h["id"] for h in e["homework"]]:
+            return e
+    if unit is not None and UNITS[unit].get("ref_episodes"):
+        return EPI[UNITS[unit]["ref_episodes"][0]]
+    return None
+
+
+def video_suffix(pid, unit):
+    e = video_of(pid, unit)
+    return f" · [视频：{e['videoTitle'].split(' · ')[1]}]({e['video']})" if e else ""
+
+
 def problem_label(pid):
     """Hash Table · 简单题；组末那种跨两种数据结构的题写成 综合题 · A + B。"""
     unit, tier = PROB_INFO.get(pid, (UNIT_OF.get(pid), None))
@@ -790,13 +850,17 @@ def day_blocks(day):
         elif k == "S":
             g = s["group"]
             new.append(f"- [ ] [{GROUP_EN[g]} · 本章小结]({LESSON}#{GROUPS[g]['chapter']}) <!-- S:{s['key']} -->")
+        elif k == "D" and int(s["key"]) in TYPICAL:
+            p = int(s["key"])
+            lab = problem_label(p).replace(" · ", " · 典型题型 · ", 1)
+            new.append(f"- [ ] [{lab}]({typical_link(p)}){video_suffix(p, s['unit'])} <!-- {k}:{p} -->")
         elif k in "DPA":
             p = int(s["key"])
-            new.append(f"- [ ] [{problem_label(p)}]({LOCAL}{LC[p]['slug']}) <!-- {k}:{p} -->")
+            new.append(f"- [ ] [{problem_label(p)}]({LOCAL}{LC[p]['slug']}){video_suffix(p, s.get('unit'))} <!-- {k}:{p} -->")
         elif k in "RMI":
             p = s["pid"]
             tag = f"R:{p}-{s['round']}" if k == "R" else f"{k}:{p}"
-            review.append(f"- [ ] [复习 · {problem_label(p)}]({LOCAL}{LC[p]['slug']}) <!-- {tag} -->")
+            review.append(f"- [ ] [复习 · {problem_label(p)}]({LOCAL}{LC[p]['slug']}){video_suffix(p, UNIT_OF.get(p))} <!-- {tag} -->")
         i += 1
     return {"复习": review, "新内容": new}
 
@@ -864,10 +928,9 @@ def frozen_summary(n, fz):
 
 
 # 连在一起的知识点一起约 mock：这组的简单题、中等题都做完了第 7 天那次复习，第二天就可以约
-MOCK_SETS = [["Hash Table", "Two Pointers"], ["Binary Search", "Prefix Sum & Sliding Window"],
-             ["Sorting & Intervals", "String"], ["Linked List"],
-             ["Stack & Queue", "Heap", "Greedy & Bit Manipulation"], ["Binary Tree"],
-             ["Backtracking", "Graph"], ["Dynamic Programming"]]
+MOCK_SETS = [["Hash Table", "Two Pointers", "Binary Search"], ["Prefix Sum & Sliding Window", "Sorting & Simulation", "String"],
+             ["Linked List", "Stack & Queue"], ["Binary Tree"], ["Heap", "Graph"], ["Backtracking"],
+             ["Dynamic Programming"], ["Greedy", "Intervals", "Bit & Math"]]
 MOCK_ROUND = 3      # 复习的第 3 轮 = 做完后第 7 天
 
 
@@ -926,6 +989,7 @@ def main():
     pl = Planner()
     days = pl.run(a.today, frozen)
     UNIT_OF.update(pl.unit_of)
+    TYPICAL.update(_typical())
     for it in pl.full_stream:
         if it["kind"] in "DPA":
             PROB_INFO[int(it["key"])] = (it["unit"], it.get("tier"))

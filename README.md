@@ -12,59 +12,52 @@
 |---|---|---|---|
 | 12 月 7 日 周一 | [第 1 天](days/D01.md) | Hash Table |  |
 | 12 月 8 日 周二 | [第 2 天](days/D02.md) | Hash Table |  |
-| 12 月 9 日 周三 | [第 3 天](days/D03.md) | Two Pointers |  |
-| 12 月 10 日 周四 | [第 4 天](days/D04.md) | Two Pointers · Binary Search |  |
-| 12 月 11 日 周五 | [第 5 天](days/D05.md) | Binary Search |  |
-| 12 月 12 日 周六 | [第 6 天](days/D06.md) | Prefix Sum & Sliding Window |  |
-| 12 月 13 日 周日 | [第 7 天](days/D07.md) | Prefix Sum & Sliding Window |  |
-| 12 月 14 日 周一 | [第 8 天](days/D08.md) | Sorting & Intervals |  |
-| 12 月 15 日 周二 | [第 9 天](days/D09.md) | Sorting & Intervals 练习 |  |
-| 12 月 16 日 周三 | [第 10 天](days/D10.md) | Sorting & Intervals 练习 |  |
-| 12 月 17 日 周四 | [第 11 天](days/D11.md) | String |  |
-| 12 月 18 日 周五 | [第 12 天](days/D12.md) | Array & String |  |
-| 12 月 19 日 周六 | [第 13 天](days/D13.md) | String 练习 |  |
+| 12 月 9 日 周三 | [第 3 天](days/D03.md) | Hash Table |  |
+| 12 月 10 日 周四 | [第 4 天](days/D04.md) | Hash Table |  |
+| 12 月 11 日 周五 | [第 5 天](days/D05.md) | Binary Tree |  |
+| 12 月 12 日 周六 | [第 6 天](days/D06.md) | Binary Tree |  |
+| 12 月 13 日 周日 | [第 7 天](days/D07.md) | Binary Tree |  |
+| 12 月 14 日 周一 | [第 8 天](days/D08.md) | Binary Tree 练习 |  |
+| 12 月 15 日 周二 | [第 9 天](days/D09.md) | Binary Tree |  |
+| 12 月 16 日 周三 | [第 10 天](days/D10.md) | Binary Tree 练习 |  |
+| 12 月 17 日 周四 | [第 11 天](days/D11.md) | Binary Tree 练习 |  |
+| 12 月 18 日 周五 | [第 12 天](days/D12.md) | Binary Tree |  |
+| 12 月 19 日 周六 | [第 13 天](days/D13.md) | Binary Tree |  |
 | 12 月 20 日 周日 | [第 14 天](days/D14.md) | 混合复习 |  |
-| 12 月 21 日 周一 | [第 15 天](days/D15.md) | Linked List |  |
-| 12 月 22 日 周二 | [第 16 天](days/D16.md) | Linked List |  |
-| 12 月 23 日 周三 | [第 17 天](days/D17.md) | Linked List |  |
-| 12 月 24 日 周四 | [第 18 天](days/D18.md) | Linked List |  |
-| 12 月 25 日 周五 | [第 19 天](days/D19.md) | Linked List 练习 |  |
-| 12 月 26 日 周六 | [第 20 天](days/D20.md) | Stack & Queue |  |
+| 12 月 21 日 周一 | [第 15 天](days/D15.md) | Binary Tree |  |
+| 12 月 22 日 周二 | [第 16 天](days/D16.md) | Binary Tree 练习 |  |
+| 12 月 23 日 周三 | [第 17 天](days/D17.md) | Binary Tree 练习 |  |
+| 12 月 24 日 周四 | [第 18 天](days/D18.md) | Heap |  |
+| 12 月 25 日 周五 | [第 19 天](days/D19.md) | Heap |  |
+| 12 月 26 日 周六 | [第 20 天](days/D20.md) | Heap 练习 |  |
 | 12 月 27 日 周日 | [第 21 天](days/D21.md) | 混合复习 |  |
-| 12 月 28 日 周一 | [第 22 天](days/D22.md) | Stack & Queue · Heap |  |
-| 12 月 29 日 周二 | [第 23 天](days/D23.md) | Heap · Greedy & Bit Manipulation |  |
-| 12 月 30 日 周三 | [第 24 天](days/D24.md) | Greedy & Bit Manipulation 练习 |  |
-| 12 月 31 日 周四 | [第 25 天](days/D25.md) | Stack, Queue, Heap & Greedy |  |
-| 1 月 1 日 周五 | [第 26 天](days/D26.md) | Greedy & Bit Manipulation 练习 |  |
-| 1 月 2 日 周六 | [第 27 天](days/D27.md) | Greedy & Bit Manipulation 练习 |  |
+| 12 月 28 日 周一 | [第 22 天](days/D22.md) | Heap |  |
+| 12 月 29 日 周二 | [第 23 天](days/D23.md) | Heap 练习 |  |
+| 12 月 30 日 周三 | [第 24 天](days/D24.md) | Heap 练习 |  |
+| 12 月 31 日 周四 | [第 25 天](days/D25.md) | Graph |  |
+| 1 月 1 日 周五 | [第 26 天](days/D26.md) | Graph |  |
+| 1 月 2 日 周六 | [第 27 天](days/D27.md) | Graph |  |
 | 1 月 3 日 周日 | [第 28 天](days/D28.md) | 混合复习 |  |
-| 1 月 4 日 周一 | [第 29 天](days/D29.md) | Binary Tree |  |
-| 1 月 5 日 周二 | [第 30 天](days/D30.md) | Binary Tree |  |
-| 1 月 6 日 周三 | [第 31 天](days/D31.md) | Binary Tree |  |
-| 1 月 7 日 周四 | [第 32 天](days/D32.md) | Binary Tree |  |
-| 1 月 8 日 周五 | [第 33 天](days/D33.md) | Binary Tree |  |
-| 1 月 9 日 周六 | [第 34 天](days/D34.md) | Backtracking |  |
+| 1 月 4 日 周一 | [第 29 天](days/D29.md) | Graph · Backtracking |  |
+| 1 月 5 日 周二 | [第 30 天](days/D30.md) | Backtracking |  |
+| 1 月 6 日 周三 | [第 31 天](days/D31.md) | Backtracking · Dynamic Programming |  |
+| 1 月 7 日 周四 | [第 32 天](days/D32.md) | Dynamic Programming |  |
+| 1 月 8 日 周五 | [第 33 天](days/D33.md) | Dynamic Programming |  |
+| 1 月 9 日 周六 | [第 34 天](days/D34.md) | Dynamic Programming |  |
 | 1 月 10 日 周日 | [第 35 天](days/D35.md) | 混合复习 |  |
-| 1 月 11 日 周一 | [第 36 天](days/D36.md) | Backtracking |  |
-| 1 月 12 日 周二 | [第 37 天](days/D37.md) | Graph |  |
-| 1 月 13 日 周三 | [第 38 天](days/D38.md) | Graph |  |
-| 1 月 14 日 周四 | [第 39 天](days/D39.md) | Backtracking & Graph |  |
-| 1 月 15 日 周五 | [第 40 天](days/D40.md) | Dynamic Programming |  |
-| 1 月 16 日 周六 | [第 41 天](days/D41.md) | Dynamic Programming |  |
-| 1 月 17 日 周日 | [第 42 天](days/D42.md) | 混合复习 |  |
-| 1 月 18 日 周一 | [第 43 天](days/D43.md) | Dynamic Programming |  |
+| 1 月 11 日 周一 | [第 36 天](days/D36.md) | Dynamic Programming |  |
+| 1 月 12 日 周二 | [第 37 天](days/D37.md) | Dynamic Programming |  |
+| 1 月 13 日 周三 | [第 38 天](days/D38.md) | Greedy |  |
+| 1 月 14 日 周四 | [第 39 天](days/D39.md) | Intervals |  |
+| 1 月 15 日 周五 | [第 40 天](days/D40.md) | Bit & Math |  |
+| 1 月 16 日 周六 | [第 41 天](days/D41.md) | Bit & Math 练习 |  |
+| 1 月 17 日 周日 | [第 42 天](days/D42.md) | 模拟面试 |  |
+| 1 月 18 日 周一 | [第 43 天](days/D43.md) | 混合复习 |  |
 | 1 月 19 日 周二 | [第 44 天](days/D44.md) | 搬家 · 休息 |  |
-| 1 月 20 日 周三 | [第 45 天](days/D45.md) | Dynamic Programming |  |
-| 1 月 21 日 周四 | [第 46 天](days/D46.md) | Dynamic Programming |  |
-| 1 月 22 日 周五 | [第 47 天](days/D47.md) | Dynamic Programming |  |
-| 1 月 23 日 周六 | [第 48 天](days/D48.md) | Dynamic Programming 练习 |  |
+| 1 月 20 日 周三 | [第 45 天](days/D45.md) | 混合复习 |  |
+| 1 月 21 日 周四 | [第 46 天](days/D46.md) | 模拟面试 |  |
+| 1 月 22 日 周五 | [第 47 天](days/D47.md) | 混合复习 |  |
+| 1 月 23 日 周六 | [第 48 天](days/D48.md) | 模拟面试 |  |
 | 1 月 24 日 周日 | [第 49 天](days/D49.md) | 混合复习 |  |
 | 1 月 25 日 周一 | [第 50 天](days/D50.md) | 模拟面试 |  |
 | 1 月 26 日 周二 | [第 51 天](days/D51.md) | 混合复习 |  |
-| 1 月 27 日 周三 | [第 52 天](days/D52.md) | 模拟面试 |  |
-| 1 月 28 日 周四 | [第 53 天](days/D53.md) | 混合复习 |  |
-| 1 月 29 日 周五 | [第 54 天](days/D54.md) | 模拟面试 |  |
-| 1 月 30 日 周六 | [第 55 天](days/D55.md) | 混合复习 |  |
-| 1 月 31 日 周日 | [第 56 天](days/D56.md) | 模拟面试 |  |
-| 2 月 1 日 周一 | [第 57 天](days/D57.md) | 混合复习 |  |
-| 2 月 2 日 周二 | [第 58 天](days/D58.md) | 模拟面试 |  |

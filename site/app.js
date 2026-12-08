@@ -149,11 +149,13 @@
       if (ln.startsWith("## ")) sec = ln.slice(3).trim();
       const m = ln.match(ITEM);
       if (!m) continue;
-      const link = m[2].match(/\[([^\]]+)\]\(([^)]+)\)/);
+      const links = [...m[2].matchAll(/\[([^\]]+)\]\(([^)]+)\)/g)];
+      const link = links[0];
+      const vid = links[1] && /^视频：/.test(links[1][1]) ? { label: links[1][1].slice(3), href: links[1][2] } : null;
       const tags = m[2].match(TAGS) || [];
       const label = link ? link[1] : "";
       const kind = sec === "复习" ? "review" : /· 视频：/.test(label) ? "video" : /<!-- [LS]:/.test(tags[0] || "") ? "lesson" : "problem";
-      out.push({ tag: tags.join(""), done: m[1].toLowerCase() === "x", label, href: link ? link[2] : "", kind });
+      out.push({ tag: tags.join(""), done: m[1].toLowerCase() === "x", label, href: link ? link[2] : "", kind, vid });
     }
     return out;
   }
@@ -181,7 +183,8 @@
     const sub = (it.kind === "review" ? "复习 · " : "") + parts.slice(1).join(" · ");
     return `<label class="ev ${it.kind}${it.done ? " done" : ""}">
       <input type="checkbox" data-n="${n}" data-tag="${esc(it.tag)}" ${it.done ? "checked" : ""} aria-label="完成：${esc(it.label)}">
-      <a href="${esc(resolve(it.href))}" target="_blank" rel="noopener"><b>${esc(main)}</b>${sub ? `<span>${esc(sub)}</span>` : ""}</a>
+      <div class="txt"><a href="${esc(resolve(it.href))}" target="_blank" rel="noopener"><b>${esc(main)}</b>${sub ? `<span>${esc(sub)}</span>` : ""}</a>${
+        it.vid ? `<a class="vid" href="${esc(it.vid.href)}" target="_blank" rel="noopener">▶ ${esc(it.vid.label)}</a>` : ""}</div>
     </label>`;
   }
 
