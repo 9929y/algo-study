@@ -390,6 +390,7 @@ class Planner:
             day["reviews"].append({"pid": pid, "round": st["r"] + 1, "extra": st["extra"], "min": t})
             rv += t
         used += rv
+        day["reviews"].sort(key=lambda r: {"简单": 0, "中等": 1, "困难": 2}[diff(r["pid"])])  # 先易后难
         for r in day["reviews"]:
             self.reviewed(r["pid"], d, 3)
             day["seq"].append(("R", r))
