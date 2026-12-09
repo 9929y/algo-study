@@ -36,7 +36,8 @@ RAMP = [(15, 1.6), (40, 1.3), (70, 1.15)]   # 前 15 道 ×1.6，到第 40 道 �
 PACE_DAYS = 3           # 按最近 3 天实际勾掉的比例，调整后面每天排多少（最低 60%）
 PACE_MIN = 0.6
 # 两个阶段：先学（新知识为主、复习为辅），全部学完后刷题（新题为主）
-LEARN_SHARE = 0.7       # 学的阶段：新知识最多占一天的七成，剩下的时间做复习和已学内容的题
+LEARN_SHARE = 0.6       # 学的阶段：新知识最多占一天的六成
+OLD_SHARE = 0.25        # 学的阶段每天留约四分之一给已学内容的题（数组、字符串、链表、栈与队列……），做完按 1、3、7 天复习
 REVIEW_SHARE = {"learn": 0.25, "drill": 0.35}   # 复习每天的上限；到期的题超出就顺延
 TOPIC_MIN = 8           # 每个知识点（Hash Table、Binary Tree……）至少 8 道题，从刷题台已有的题里补
 EASY_ROUNDS = 3         # 简单题只复习 3 轮（第 1、3、7 天），中等和困难题 5 轮
@@ -296,7 +297,9 @@ def build_stream(core, group_end, assess):
                           "min": SOLVE[diff(c["pid"])] + NOTE_MIN, "src": c["src"], "group_end": True})
         for c in assess[g]:
             drill.append({"kind": "A", "key": str(c["pid"]), "unit": last, "min": ASSESS_MIN})
-    return learn, drill
+    # 已学章节（数组、字符串、链表、栈与队列）的题排在最前：学新知识的阶段每天就从这些题做起
+    side = [x for x in drill if GROUPS[UNITS[x["unit"]]["group"]].get("side")]
+    return learn, side + [x for x in drill if x not in side]
 
 
 # ---------- 读回已完成的天 ----------
@@ -461,7 +464,9 @@ class Planner:
         new_cap = max(2, round(NEW_CAP * self.cap / WORK))
         cnt = {"learn": 0, "new": 0}
         if self.stream:
-            used = self._take(self.stream, day, d, used, self.cap, new_cap, cnt, int(self.cap * LEARN_SHARE))
+            keep = int(self.cap * OLD_SHARE) if not getattr(self, "no_ramp", False) else 0
+            used = self._take(self.stream, day, d, used, self.cap - keep, new_cap, cnt, int(self.cap * LEARN_SHARE))
+            cnt["new"] = 0
         if not getattr(self, "no_ramp", False):
             used = self._take(self.side, day, d, used, self.cap, new_cap, cnt, 0, gate=True)
         if day["ge"] or day["assess"] or day["summary"]:
@@ -573,7 +578,8 @@ class Planner:
 
     def replay(self, frozen):
         # 最近几天实际完成的比例：做得比计划慢，后面每天就少排一点
-        recent = [frozen[d]["rows"] for d in sorted(frozen)[-PACE_DAYS:] if frozen[d]["rows"]]
+        # 一项都没勾的天不算（多半是没连上 GitHub、没记录），免得整个计划被误降速
+        recent = [frozen[d]["rows"] for d in sorted(frozen) if any(x["done"] or x["failed"] for x in frozen[d]["rows"])][-PACE_DAYS:]
         tot = sum(len(r) for r in recent)
         if tot:
             done = sum(1 for r in recent for x in r if x["done"] or x["failed"])
