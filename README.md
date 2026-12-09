@@ -6,7 +6,7 @@
 
 分两个阶段：先学（新知识为主，每个知识点学完做 1 道典型题型，复习为辅），全部学完后刷题（一类一类集中做，同一类先简单后中等；复习按第 1、3、7、14、30 天到期才做，简单题只在第 1、7、14 天）。每周日留 1 小时复盘这一周学完的知识点：翻笔记和本章小结，回答对比问题。刷题阶段过半后，复习只写题名，自己判断用什么方法。
 
-时间：12/8 到 1/17 每天 10 小时（含休息），1/18 6 小时，1/19 搬家不排，1/20 起每天 8 小时。前几十道新题按更慢的速度排；复习按做过的题算得更快（第二天复习按 2/3 时间），复习省下的时间自动多排新知识；最近 3 天没做完的多，后面每天就自动少排一些。
+时间：12/8 到 1/17 每天 10 小时（含休息），1/18 6 小时，1/19 搬家不排，1/20 起每天 8 小时。前几十道新题按更慢的速度排；复习按做过的题算得更快（第二天复习按 2/3 时间），复习省下的时间自动多排新知识；最近 3 天没做完的多，后面每天就自动少排一些（最低 60%）；每天都做完、或者提前做了后面几天的内容，后面每天就自动多排（最高 130%）。
 
 刷题链接要先在 Mac 上启动 LocalCode（双击 `~/Developer/leetcode-offline/start.command`）。
 
@@ -21,29 +21,29 @@
 | 12 月 13 日 周日 | [第 7 天](days/D07.md) | Graph · Backtracking · 周日复盘 |  |
 | 12 月 14 日 周一 | [第 8 天](days/D08.md) | Backtracking · Dynamic Programming |  |
 | 12 月 15 日 周二 | [第 9 天](days/D09.md) | Dynamic Programming |  |
-| 12 月 16 日 周三 | [第 10 天](days/D10.md) | Dynamic Programming · Greedy · Intervals |  |
-| 12 月 17 日 周四 | [第 11 天](days/D11.md) | Bit & Math |  |
-| 12 月 18 日 周五 | [第 12 天](days/D12.md) | Binary Search 练习 |  |
-| 12 月 19 日 周六 | [第 13 天](days/D13.md) | Prefix Sum & Sliding Window 练习 |  |
+| 12 月 16 日 周三 | [第 10 天](days/D10.md) | Greedy · Intervals · Bit & Math |  |
+| 12 月 17 日 周四 | [第 11 天](days/D11.md) | Binary Search 练习 |  |
+| 12 月 18 日 周五 | [第 12 天](days/D12.md) | Prefix Sum & Sliding Window 练习 |  |
+| 12 月 19 日 周六 | [第 13 天](days/D13.md) | Sorting & Simulation 练习 |  |
 | 12 月 20 日 周日 | [第 14 天](days/D14.md) | 周日复盘 |  |
 | 12 月 21 日 周一 | [第 15 天](days/D15.md) | String 练习 |  |
-| 12 月 22 日 周二 | [第 16 天](days/D16.md) | String 练习 |  |
+| 12 月 22 日 周二 | [第 16 天](days/D16.md) | Linked List 练习 |  |
 | 12 月 23 日 周三 | [第 17 天](days/D17.md) | Linked List 练习 |  |
-| 12 月 24 日 周四 | [第 18 天](days/D18.md) | Linked List 练习 |  |
+| 12 月 24 日 周四 | [第 18 天](days/D18.md) | Stack & Queue 练习 |  |
 | 12 月 25 日 周五 | [第 19 天](days/D19.md) | Stack & Queue 练习 |  |
-| 12 月 26 日 周六 | [第 20 天](days/D20.md) | Stack & Queue 练习 |  |
-| 12 月 27 日 周日 | [第 21 天](days/D21.md) | Stack & Queue 练习 |  |
+| 12 月 26 日 周六 | [第 20 天](days/D20.md) | Hash Table 练习 |  |
+| 12 月 27 日 周日 | [第 21 天](days/D21.md) | Binary Tree 练习 |  |
 | 12 月 28 日 周一 | [第 22 天](days/D22.md) | Binary Tree 练习 |  |
-| 12 月 29 日 周二 | [第 23 天](days/D23.md) | Binary Tree 练习 |  |
-| 12 月 30 日 周三 | [第 24 天](days/D24.md) | Heap 练习 |  |
-| 12 月 31 日 周四 | [第 25 天](days/D25.md) | Graph 练习 |  |
-| 1 月 1 日 周五 | [第 26 天](days/D26.md) | Backtracking 练习 |  |
+| 12 月 29 日 周二 | [第 23 天](days/D23.md) | Heap 练习 |  |
+| 12 月 30 日 周三 | [第 24 天](days/D24.md) | Graph 练习 |  |
+| 12 月 31 日 周四 | [第 25 天](days/D25.md) | Backtracking 练习 |  |
+| 1 月 1 日 周五 | [第 26 天](days/D26.md) | Dynamic Programming 练习 |  |
 | 1 月 2 日 周六 | [第 27 天](days/D27.md) | Dynamic Programming 练习 |  |
-| 1 月 3 日 周日 | [第 28 天](days/D28.md) | Dynamic Programming 练习 |  |
-| 1 月 4 日 周一 | [第 29 天](days/D29.md) | Dynamic Programming 练习 |  |
-| 1 月 5 日 周二 | [第 30 天](days/D30.md) | Greedy 练习 |  |
-| 1 月 6 日 周三 | [第 31 天](days/D31.md) | Intervals 练习 |  |
-| 1 月 7 日 周四 | [第 32 天](days/D32.md) | Bit & Math 练习 |  |
+| 1 月 3 日 周日 | [第 28 天](days/D28.md) | Greedy 练习 |  |
+| 1 月 4 日 周一 | [第 29 天](days/D29.md) | Intervals 练习 |  |
+| 1 月 5 日 周二 | [第 30 天](days/D30.md) | Bit & Math 练习 |  |
+| 1 月 6 日 周三 | [第 31 天](days/D31.md) | 混合复习 |  |
+| 1 月 7 日 周四 | [第 32 天](days/D32.md) | 模拟面试 |  |
 | 1 月 8 日 周五 | [第 33 天](days/D33.md) | 混合复习 |  |
 | 1 月 9 日 周六 | [第 34 天](days/D34.md) | 模拟面试 |  |
 | 1 月 10 日 周日 | [第 35 天](days/D35.md) | 混合复习 |  |
@@ -52,5 +52,3 @@
 | 1 月 13 日 周三 | [第 38 天](days/D38.md) | 模拟面试 |  |
 | 1 月 14 日 周四 | [第 39 天](days/D39.md) | 混合复习 |  |
 | 1 月 15 日 周五 | [第 40 天](days/D40.md) | 模拟面试 |  |
-| 1 月 16 日 周六 | [第 41 天](days/D41.md) | 混合复习 |  |
-| 1 月 17 日 周日 | [第 42 天](days/D42.md) | 模拟面试 |  |

@@ -33,8 +33,10 @@ AFTER_MOVE_WORK = 400
 FREE_DAYS = {datetime.date(2027, 1, 19): "搬家 · 休息"}   # 这几天什么都不排
 # 刚开始每道题要慢慢啃：按已经做过的题数放宽新题和复习的时间
 RAMP = [(15, 1.6), (40, 1.3), (70, 1.15)]   # 前 15 道 ×1.6，到第 40 道 ×1.3，到第 70 道 ×1.15，之后 ×1（只放慢新题，复习不放慢）
-PACE_DAYS = 3           # 按最近 3 天实际勾掉的比例，调整后面每天排多少（最低 60%）
+PACE_DAYS = 3           # 按最近 3 天实际勾掉的比例，调整后面每天排多少（最低 60%，最高 130%）
 PACE_MIN = 0.6
+PACE_MAX = 1.3
+PACE_STEP = 0.05        # 最近几天每全部做完一天，后面每天多排 5%；提前做了后面几天的内容，按实际多做的比例多排
 # 两个阶段：先学（新知识为主、复习为辅），全部学完后刷题（新题为主）
 LEARN_SHARE = 0.6       # 学的阶段：新知识最多占一天的六成
 OLD_SHARE = 0.25        # 学的阶段每天约四分之一给「旧内容」：复习 + 已学章节的题（数组、字符串、链表、栈与队列……）。复习省下的时间留给新知识
@@ -642,14 +644,22 @@ class Planner:
         n = len(self.rev)
         return next((f for upto, f in RAMP if n < upto), 1.0)
 
-    def replay(self, frozen):
+    def set_pace(self, frozen):
         # 最近几天实际完成的比例：做得比计划慢，后面每天就少排一点
         # 一项都没勾的天不算（多半是没连上 GitHub、没记录），免得整个计划被误降速
         recent = [frozen[d]["rows"] for d in sorted(frozen) if any(x["done"] or x["failed"] for x in frozen[d]["rows"])][-PACE_DAYS:]
-        tot = sum(len(r) for r in recent)
+        tot = sum(1 for r in recent for x in r if not x.get("ahead"))
         if tot:
             done = sum(1 for r in recent for x in r if x["done"] or x["failed"])
-            self.pace = max(PACE_MIN, min(1.0, done / tot / 0.9))
+            ratio = done / tot
+            if ratio < 0.9:
+                self.pace = max(PACE_MIN, ratio / 0.9)
+            else:
+                # 全部做完的天越多、提前做得越多，后面每天排得越多
+                full = sum(1 for r in recent if all(x["done"] or x["failed"] for x in r if not x.get("ahead")))
+                self.pace = min(PACE_MAX, max(1.0, ratio, 1.0 + PACE_STEP * full))
+
+    def replay(self, frozen):
         for d in sorted(frozen):
             rows = frozen[d]["rows"]
             for r in rows:
@@ -688,7 +698,9 @@ class Planner:
                     if s:
                         self.recall_queue += self.questions_for(s)
 
-    def run(self, today=1, frozen=None):
+    def run(self, today=1, frozen=None, pace_src=None):
+        if pace_src is not None or frozen:
+            self.set_pace(frozen if pace_src is None else pace_src)
         if frozen:
             self.replay(frozen)
         d, end = today, None
@@ -1047,7 +1059,7 @@ def write_readme(days):
          "打卡页：**https://9929y.github.io/algo-study/**", "",
          "每天从上往下做：先复习，再学知识点、做新题。勾一下就自动保存；每天凌晨 3 点（洛杉矶时间）按勾选自动重排后面的天。", "",
          "分两个阶段：先学（新知识为主，每个知识点学完做 1 道典型题型，复习为辅），全部学完后刷题（一类一类集中做，同一类先简单后中等；复习按第 1、3、7、14、30 天到期才做，简单题只在第 1、7、14 天）。每周日留 1 小时复盘这一周学完的知识点：翻笔记和本章小结，回答对比问题。刷题阶段过半后，复习只写题名，自己判断用什么方法。", "",
-         "时间：12/8 到 1/17 每天 10 小时（含休息），1/18 6 小时，1/19 搬家不排，1/20 起每天 8 小时。前几十道新题按更慢的速度排；复习按做过的题算得更快（第二天复习按 2/3 时间），复习省下的时间自动多排新知识；最近 3 天没做完的多，后面每天就自动少排一些。", "",
+         "时间：12/8 到 1/17 每天 10 小时（含休息），1/18 6 小时，1/19 搬家不排，1/20 起每天 8 小时。前几十道新题按更慢的速度排；复习按做过的题算得更快（第二天复习按 2/3 时间），复习省下的时间自动多排新知识；最近 3 天没做完的多，后面每天就自动少排一些（最低 60%）；每天都做完、或者提前做了后面几天的内容，后面每天就自动多排（最高 130%）。", "",
          "刷题链接要先在 Mac 上启动 LocalCode（双击 `~/Developer/leetcode-offline/start.command`）。", "",
          "| 日期 | 第几天 | 内容 | 完成 |", "|---|---|---|---|"]
     for d in days:
@@ -1165,8 +1177,27 @@ def main():
         plan_frozen = dict(frozen)
         plan_frozen[a.today] = dict(frozen[a.today], rows=[dict(r, done=True) for r in frozen[a.today]["rows"]])
         start = a.today + 1
+    # 提前做的：后面几天文件里已经勾掉的项（重排会重写这些文件），算作最后一个已过去的天做的
+    pace_src = {d: v for d, v in frozen.items() if d < a.today or not (a.keep_today or a.today == 1)}   # 今天还没做完，不算节奏
+    if plan_frozen:
+        last = max(plan_frozen)
+        ahead = [dict(r, ahead=True) for n, fz in read_frozen(150).items() if n > last
+                 for r in fz["rows"] if r["done"] or r["failed"]]
+        if ahead:
+            # 写回最后一个已过去的天的文件里，后面再重排时还记得这些做过了
+            lines = [m.group(0).strip() for n, fz in read_frozen(150).items() if n > last
+                     for m in LINE.finditer(fz["text"]) if m.group(1).lower() == "x"]
+            lp = os.path.join(ROOT, "days", f"D{last:02d}.md")
+            with open(lp, "a", encoding="utf-8") as f:
+                f.write("\n## 提前做的\n\n" + "\n".join(lines) + "\n")
+            plan_frozen = dict(plan_frozen)
+            plan_frozen[last] = dict(plan_frozen[last], rows=plan_frozen[last]["rows"] + ahead)
+            if pace_src:
+                pl_last = max(pace_src)
+                pace_src = dict(pace_src)
+                pace_src[pl_last] = dict(pace_src[pl_last], rows=pace_src[pl_last]["rows"] + ahead)
     pl = Planner()
-    days = pl.run(start, plan_frozen)
+    days = pl.run(start, plan_frozen, pace_src)
     UNIT_OF.update(pl.unit_of)
     TYPICAL.update(_typical())
     for it in pl.full_stream:
@@ -1184,7 +1215,7 @@ def main():
     write_index(all_days, a.today)
     learn_end = max((d["n"] for d in days if d["learn"] or d["practice"] or d["ge"]), default=0)
     learn_done = max((d["n"] for d in days if d["learn"]), default=0)
-    print(f"已生成第 {start}–{days[-1]['n']} 天；第 {learn_done} 天学完全部知识点，第 {learn_end} 天刷完全部新题")
+    print(f"节奏 {getattr(pl, 'pace', 1.0):.0%}；已生成第 {start}–{days[-1]['n']} 天；第 {learn_done} 天学完全部知识点，第 {learn_end} 天刷完全部新题")
 
 
 if __name__ == "__main__":
