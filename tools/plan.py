@@ -32,12 +32,12 @@ AFTER_MOVE_FROM = datetime.date(2027, 1, 20)   # 搬家后每天 8 小时（专�
 AFTER_MOVE_WORK = 400
 FREE_DAYS = {datetime.date(2027, 1, 19): "搬家 · 休息"}   # 这几天什么都不排
 # 刚开始每道题要慢慢啃：按已经做过的题数放宽新题和复习的时间
-RAMP = [(15, 1.6), (40, 1.3), (70, 1.15)]   # 前 15 道 ×1.6，到第 40 道 ×1.3，到第 70 道 ×1.15，之后 ×1
+RAMP = [(15, 1.6), (40, 1.3), (70, 1.15)]   # 前 15 道 ×1.6，到第 40 道 ×1.3，到第 70 道 ×1.15，之后 ×1（只放慢新题，复习不放慢）
 PACE_DAYS = 3           # 按最近 3 天实际勾掉的比例，调整后面每天排多少（最低 60%）
 PACE_MIN = 0.6
 # 两个阶段：先学（新知识为主、复习为辅），全部学完后刷题（新题为主）
 LEARN_SHARE = 0.6       # 学的阶段：新知识最多占一天的六成
-OLD_SHARE = 0.25        # 学的阶段每天留约四分之一给已学内容的题（数组、字符串、链表、栈与队列……），做完按 1、3、7 天复习
+OLD_SHARE = 0.25        # 学的阶段每天约四分之一给「旧内容」：复习 + 已学章节的题（数组、字符串、链表、栈与队列……）。复习省下的时间留给新知识
 REVIEW_SHARE = {"learn": 0.25, "drill": 0.35}   # 复习每天的上限；到期的题超出就顺延
 TOPIC_MIN = 8           # 每个知识点（Hash Table、Binary Tree……）至少 8 道题，从刷题台已有的题里补
 EASY_ROUNDS = 3         # 简单题只复习 3 轮（第 1、7、14 天），中等和困难题 5 轮
@@ -53,7 +53,7 @@ SOLVE = {"简单": 30, "中等": 45, "困难": 70}    # 新题：思考 + 提示
 DEMO_MIN = 40           # 示范题：跟着推一遍 + 空白重写
 NOTE_MIN = 5            # 每道题写笔记
 REVIEW = {"简单": 10, "中等": 15, "困难": 25}   # 复习：空白重写（做过的题比第一次快）
-REVIEW_DECAY = [1, 0.8, 0.5, 0.35, 0.35]       # 第 3 轮起只口述思路 + 写核心几行
+REVIEW_DECAY = [2 / 3, 0.8, 0.5, 0.35, 0.35]   # 第 1 轮（第二天）刚做过，按 2/3 算；第 3 轮起只口述思路 + 写核心几行
 RECALL_MIN = 2          # 回忆热身每个问题 2 分钟
 WRAP_MIN = 15           # 单元整理（填方法笔记）
 SUMMARY_MIN = 40        # 组末：读本章小结 + 写对比笔记
@@ -505,7 +505,7 @@ class Planner:
         for pid in self.due(d):
             st = self.rev[pid]
             t = REVIEW[diff(pid)] if st["extra"] else r5(REVIEW[diff(pid)] * REVIEW_DECAY[min(st["r"], 4)])
-            t = r5(t * ramp)
+            t = max(5, r5(t))
             if rv + t > cap or len(day["reviews"]) >= int(REVIEW_N * max(1.0, scale)):
                 break
             day["reviews"].append({"pid": pid, "round": st["r"] + 1, "extra": st["extra"], "min": t})
@@ -530,6 +530,7 @@ class Planner:
         cnt = {"learn": 0, "new": 0}
         if self.stream:
             keep = int(self.cap * OLD_SHARE) if not getattr(self, "no_ramp", False) else 0
+            keep = max(0, keep - sum(r["min"] for r in day["reviews"]))    # 复习也算旧内容：复习快，新知识就多排
             used = self._take(self.stream, day, d, used, self.cap - keep, new_cap, cnt, int(self.cap * LEARN_SHARE))
             cnt["new"] = 0
         if not getattr(self, "no_ramp", False):
@@ -1046,7 +1047,7 @@ def write_readme(days):
          "打卡页：**https://9929y.github.io/algo-study/**", "",
          "每天从上往下做：先复习，再学知识点、做新题。勾一下就自动保存；每天凌晨 3 点（洛杉矶时间）按勾选自动重排后面的天。", "",
          "分两个阶段：先学（新知识为主，每个知识点学完做 1 道典型题型，复习为辅），全部学完后刷题（一类一类集中做，同一类先简单后中等；复习按第 1、3、7、14、30 天到期才做，简单题只在第 1、7、14 天）。每周日留 1 小时复盘这一周学完的知识点：翻笔记和本章小结，回答对比问题。刷题阶段过半后，复习只写题名，自己判断用什么方法。", "",
-         "时间：12/8 到 1/17 每天 10 小时（含休息），1/18 6 小时，1/19 搬家不排，1/20 起每天 8 小时。前几十道题按更慢的速度排；最近 3 天没做完的多，后面每天就自动少排一些。", "",
+         "时间：12/8 到 1/17 每天 10 小时（含休息），1/18 6 小时，1/19 搬家不排，1/20 起每天 8 小时。前几十道新题按更慢的速度排；复习按做过的题算得更快（第二天复习按 2/3 时间），复习省下的时间自动多排新知识；最近 3 天没做完的多，后面每天就自动少排一些。", "",
          "刷题链接要先在 Mac 上启动 LocalCode（双击 `~/Developer/leetcode-offline/start.command`）。", "",
          "| 日期 | 第几天 | 内容 | 完成 |", "|---|---|---|---|"]
     for d in days:
