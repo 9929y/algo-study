@@ -184,6 +184,37 @@ def classify(pid, topics):
     return unit, tier
 
 
+# 每个单元在刷题台「相关标签」里对应的标签：用来给题目选一个和刷题台一致的知识点名
+UNIT_TAGS = {"Hash Table": {"哈希表"}, "Two Pointers": {"双指针"}, "Binary Search": {"二分查找"},
+             "Prefix Sum & Sliding Window": {"前缀和", "滑动窗口"}, "Sorting & Simulation": {"排序", "模拟", "矩阵"},
+             "String": {"字符串"}, "Linked List": {"链表"}, "Stack & Queue": {"栈", "队列", "单调栈", "单调队列"},
+             "Binary Tree": {"二叉树", "树", "二叉搜索树"}, "Heap": {"堆（优先队列）"},
+             "Graph": {"图", "广度优先搜索", "深度优先搜索", "并查集", "拓扑排序"}, "Backtracking": {"回溯"},
+             "Dynamic Programming": {"动态规划"}, "Greedy": {"贪心"}, "Intervals": {"排序"}, "Bit & Math": {"位运算", "数学"}}
+
+
+def lc_tags(pid):
+    """刷题台的「相关标签」。"""
+    return set(LC.get(pid, {}).get("tags", []))   # extract.py 从刷题台抄进 data/source.json，夜里在 GitHub 上重排也能用
+
+
+def label_unit(pid, topics, unit):
+    """题目标签写哪个知识点：教案把它列为某单元的代表题就写那个单元；
+    否则在它用到的已学单元里，挑一个和刷题台标签对得上的（越靠后越具体）。"""
+    if pid in HOME:
+        return HOME[pid]
+    tags = lc_tags(pid)
+    if not tags or UNIT_TAGS[TOPIC_EN[unit]] & tags:
+        return unit
+    cands = sorted({TEACH[t] for t in topics if t in TEACH and t not in KNOWN}, reverse=True)
+    for ui in cands:
+        if UNIT_TAGS[TOPIC_EN[ui]] & tags:
+            return ui
+    if "字符串" in tags:
+        return next(ui for ui in range(len(UNITS)) if TOPIC_EN[ui] == "String")
+    return unit
+
+
 def build_catalog():
     cat = {}
     for e in SRC["exercises"]:
@@ -193,7 +224,7 @@ def build_catalog():
         c = classify(pid, e["topics"])
         if c:
             src = "热题 100" if pid in HOT else ("面试经典 150" if "interview" in e["plans"] else "教案练习")
-            cat[pid] = {"pid": pid, "unit": c[0], "tier": c[1], "src": src}
+            cat[pid] = {"pid": pid, "unit": c[0], "tier": c[1], "src": src, "lab": label_unit(pid, e["topics"], c[0])}
     for n, e in EPI.items():
         if n not in EPI_UNIT:
             continue
@@ -288,15 +319,15 @@ def build_stream(core, group_end, assess):
             core[ui].sort(key=lambda c: ({"简单": 0, "中等": 1, "困难": 2}[diff(c["pid"])], c["tier"], src_rank(c), c["pid"]))
             for c in core[ui]:
                 drill.append({"kind": "P", "key": str(c["pid"]), "unit": ui, "tier": c["tier"],
-                              "min": SOLVE[diff(c["pid"])] + NOTE_MIN, "src": c["src"]})
+                              "min": SOLVE[diff(c["pid"])] + NOTE_MIN, "src": c["src"], "lab": c.get("lab", ui)})
         last = uis[-1]
         if GROUPS[g].get("summary", True):
             learn.append({"kind": "S", "key": str(g), "unit": last, "min": SUMMARY_MIN, "group": g})
         for c in group_end[g]:
             drill.append({"kind": "P", "key": str(c["pid"]), "unit": last, "tier": c["tier"],
-                          "min": SOLVE[diff(c["pid"])] + NOTE_MIN, "src": c["src"], "group_end": True})
+                          "min": SOLVE[diff(c["pid"])] + NOTE_MIN, "src": c["src"], "group_end": True, "lab": c.get("lab", c["unit"])})
         for c in assess[g]:
-            drill.append({"kind": "A", "key": str(c["pid"]), "unit": last, "min": ASSESS_MIN})
+            drill.append({"kind": "A", "key": str(c["pid"]), "unit": last, "min": ASSESS_MIN, "lab": c.get("lab", c["unit"])})
     # 已学章节（数组、字符串、链表、栈与队列）的题排在最前：学新知识的阶段每天就从这些题做起
     side = [x for x in drill if GROUPS[UNITS[x["unit"]]["group"]].get("side")]
     return learn, side + [x for x in drill if x not in side]
@@ -502,15 +533,15 @@ class Planner:
             elif k == "D":
                 cnt["new"] += 1
                 day["demo"].append(s)
-                self.solved(int(s["key"]), d, s["unit"])
+                self.solved(int(s["key"]), d, s.get("lab", s["unit"]))
             elif k == "P":
                 cnt["new"] += 1
                 (day["ge"] if s.get("group_end") else day["practice"]).append(s)
-                self.solved(int(s["key"]), d, s["unit"])
+                self.solved(int(s["key"]), d, s.get("lab", s["unit"]))
             elif k == "A":
                 cnt["new"] += 1
                 day["assess"].append(s)
-                self.solved(int(s["key"]), d, s["unit"])
+                self.solved(int(s["key"]), d, s.get("lab", s["unit"]))
             elif k == "W":
                 day["wrap"].append(s)
             elif k == "S":
@@ -597,7 +628,7 @@ class Planner:
                     if k in "DPA":
                         pid = int(key)
                         s = self._item(k, key)
-                        self.solved(pid, d, s["unit"] if s else None)
+                        self.solved(pid, d, s.get("lab", s["unit"]) if s else None)
                 elif k == "X" and r["done"]:
                     pid = int(key)
                     self.extras = [c for c in self.extras if c["pid"] != pid]
@@ -738,15 +769,43 @@ def lesson_range(s):
         i, n = s["part"]
         size = -(-len(kids) // n)
         kids = kids[(i - 1) * size:i * size] or kids[-1:]
-    return [(h[2], _clean(h[2])) for h in kids], H[k][2]
+    return [(h[2], _clean(h[2]), h[1] or item["anchor"]) for h in kids], H[k][2]
 
 
-def lesson_link(first_raw, anchor_raw, anchor):
-    """链接直接跳到这一行开始的那个小标题。"""
-    if first_raw == anchor_raw:
-        return f"{LESSON}#{anchor}"
-    from urllib.parse import quote
-    return f"{LESSON}#{anchor}:~:text={quote(first_raw, safe='')}"
+def lesson_link(anchor):
+    """教案是单页应用，只认 #编号：每个小标题都有自己的 id，直接跳过去。"""
+    assert anchor in _AT, anchor
+    return f"{LESSON}#{anchor}"
+
+
+def chapter_of(anchor):
+    raw = _lesson_raw()
+    i = raw.find(f'id="{anchor}"')
+    return re.search(r'id="([^"]+)"', raw[raw.rfind("<article", 0, i):]).group(1)
+
+
+def same_chapter(a, b):
+    return chapter_of(a) == chapter_of(b)
+
+
+def summary_link(anchor):
+    """「本章小结」：跳到这一章自己的小结小标题（id = 章节编号-summary）。"""
+    raw = _lesson_raw()
+    i = raw.find(f'id="{anchor}"')
+    art = re.search(r'id="([^"]+)"', raw[raw.rfind("<article", 0, i):]).group(1)
+    sid = f"{art}-summary"
+    assert f'id="{sid}"' in raw, sid
+    return f"{LESSON}#{sid}"
+
+
+_RAW = None
+
+
+def _lesson_raw():
+    global _RAW
+    if _RAW is None:
+        _RAW = open(os.path.join(ROOT, "lessons", "算法知识.html"), encoding="utf-8").read()
+    return _RAW
 
 
 def section_name(s):
@@ -787,7 +846,7 @@ PROB_INFO = {}   # pid -> (单元, 层级)，main 里从排程里填
 
 
 def _typical():
-    """教案「典型题型」里每道例题的标题原文：示范题直接链到这里看推演。"""
+    """教案「典型题型」里每道例题的标题原文（核对用：知识点链接要和例题在同一章）。"""
     out = {}
     by_title = {LC[p]["title"].replace(" ", ""): p for p in LC}
     by_slug = {LC[p]["slug"]: p for p in LC}
@@ -807,10 +866,26 @@ def _typical():
 
 TYPICAL = {}
 
+# 典型题 → 教案「关联算法」里讲这个方法的那一小节（人工核对过：小节正文讲的就是这道题用的方法）
+KNOW = {
+    34: "learn-array-binary", 167: "learn-array-two-pointers", 209: "learn-array-window", 304: "learn-array-prefix",
+    125: "learn-string-palindrome", 5: "string-center-expansion", 3: "learn-string-window", 76: "learn-string-window",
+    876: "linked-fast-slow", 141: "linked-fast-slow", 19: ("learn-linked-methods", "固定间距的两个引用"), 21: "linked-merge",
+    496: "video-monotonic-stack", 739: "video-monotonic-stack", 239: "video-monotonic-deque",
+    1: "hash-pair-lookup", 49: "hash-grouping",
+    104: "tree-max-depth", 98: "tree-depth-order", 102: "tree-level-order", 113: "tree-backtrack",
+    1046: "learn-heap--priority-queue", 215: "heap-top-k", 703: "heap-top-k", 347: "heap-top-frequent", 23: "heap-merge",
+    200: "learn-graph--dfs-and-grid-neighbors", 286: "learn-graph--distance-and-multi-source-bfs",
+    207: "graph-topological", 684: "learn-ranges", 743: "graph-dijkstra",
+}
 
-def typical_link(pid):
-    from urllib.parse import quote
-    return f"{LESSON}#:~:text={quote(TYPICAL[pid], safe='')}"
+
+def know_link(pid):
+    """返回 (小节名, 链接)。"""
+    v = KNOW[pid]
+    a, name = v if isinstance(v, tuple) else (v, None)
+    k = _AT[a]
+    return name or _clean(_heads()[k][2]), lesson_link(a)
 
 
 def video_of(pid, unit):
@@ -835,7 +910,7 @@ def problem_label(pid):
     if tier == "T3":
         fam = [FAMILY_EN[f] for f in FAMILY_EN if f in families(EX[pid]["topics"])]
         if len(fam) >= 2:
-            return f"综合题 · {' + '.join(fam)}"
+            return f"综合题 · {' + '.join(fam)} · {DIFF_NAME[diff(pid)]}"
     topic = TOPIC_EN[unit] if unit is not None else "综合"
     return f"{topic} · {DIFF_NAME[diff(pid)]}"
 
@@ -849,7 +924,8 @@ def day_blocks(day):
         k, s = seq[i]
         if k == "L":
             grp = [s]           # 同一单元连续几节教案合成一行：从哪儿学到哪儿
-            while i + 1 < len(seq) and seq[i + 1][0] == "L" and seq[i + 1][1]["unit"] == s["unit"]:
+            while (i + 1 < len(seq) and seq[i + 1][0] == "L" and seq[i + 1][1]["unit"] == s["unit"]
+                   and same_chapter(seq[i + 1][1]["item"]["anchor"], grp[-1]["item"]["anchor"])):
                 i += 1
                 grp.append(seq[i][1])
             first, anchor_raw = lesson_range(grp[0])
@@ -857,7 +933,7 @@ def day_blocks(day):
             a, b = first[0][1], last[-1][1]
             span = f"从「{a}」学到「{b}」" if a != b else f"学「{a}」"
             tags = " ".join(f"<!-- L:{x['key']} -->" for x in grp)
-            href = lesson_link(first[0][0], anchor_raw, s["item"]["anchor"])
+            href = lesson_link(first[0][2])
             new.append(f"- [ ] [知识点：{TOPIC_EN[s['unit']]} · {span}]({href}) {tags}")
         elif k == "E":
             e = EPI[int(s["key"])]
@@ -865,15 +941,16 @@ def day_blocks(day):
             new.append(f"- [ ] [{TOPIC_EN[s['unit']]} · 视频：{name}]({e['video']}) <!-- E:{s['key']} -->")
         elif k == "S":
             g = s["group"]
-            new.append(f"- [ ] [{GROUP_EN[g]} · 本章小结]({LESSON}#{GROUPS[g]['chapter']}) <!-- S:{s['key']} -->")
+            new.append(f"- [ ] [{GROUP_EN[g]} · 本章小结]({summary_link(GROUPS[g]['chapter'])}) <!-- S:{s['key']} -->")
         elif k == "D" and int(s["key"]) in TYPICAL:
             p = int(s["key"])
             lab = problem_label(p).replace(" · ", " · 典型题型 · ", 1)
-            new.append(f"- [ ] [{lab}]({LOCAL}{LC[p]['slug']}) · [推演：教案里的例题]({typical_link(p)})"
+            kn, kh = know_link(p)
+            new.append(f"- [ ] [{lab}]({LOCAL}{LC[p]['slug']}) · [知识点：{kn}]({kh})"
                        f"{video_suffix(p, s['unit'])} <!-- {k}:{p} -->")
         elif k in "DPA":
             p = int(s["key"])
-            new.append(f"- [ ] [{problem_label(p)}]({LOCAL}{LC[p]['slug']}){video_suffix(p, s.get('unit'))} <!-- {k}:{p} -->")
+            new.append(f"- [ ] [{problem_label(p)}]({LOCAL}{LC[p]['slug']}){video_suffix(p, s.get('lab', s.get('unit')))} <!-- {k}:{p} -->")
         elif k in "RMI":
             p = s["pid"]
             tag = f"R:{p}-{s['round']}" if k == "R" else f"{k}:{p}"
@@ -1022,7 +1099,7 @@ def main():
     TYPICAL.update(_typical())
     for it in pl.full_stream:
         if it["kind"] in "DPA":
-            PROB_INFO[int(it["key"])] = (it["unit"], it.get("tier"))
+            PROB_INFO[int(it["key"])] = (it.get("lab", it["unit"]), it.get("tier"))   # 排在组末，但标签写这道题自己的知识点
     os.makedirs(os.path.join(ROOT, "days"), exist_ok=True)
     for p in glob.glob(os.path.join(ROOT, "days", "D*.md")):
         if int(re.search(r"D(\d+)", p).group(1)) >= start:

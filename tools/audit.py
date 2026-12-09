@@ -1,0 +1,159 @@
+"""核对每天文件里的每一条链接和标签：
+教案链接只用 #编号、编号存在、标题和文字对得上；本章小结真的指向本章小结；
+典型题的「知识点」指向讲这个方法的小节；刷题台题号、难度、知识点标签和刷题台自己的标签一致；
+视频确实讲这道题或这个方法；同一道新题不重复出现；复习题之前确实做过。
+用法：python3 tools/audit.py    有问题时逐条列出并以非 0 退出。"""
+import glob, html, json, os, re, sys
+sys.path.insert(0, os.path.dirname(__file__))
+import plan  # noqa: E402
+
+ROOT = plan.ROOT
+plan.TYPICAL.update(plan._typical())
+_pl = plan.Planner()
+for _it in _pl.full_stream:
+    if _it["kind"] in "DPA":
+        plan.PROB_INFO[int(_it["key"])] = (_it.get("lab", _it["unit"]), _it.get("tier"))
+        plan.UNIT_OF[int(_it["key"])] = _it.get("lab", _it["unit"])
+RAW = open(os.path.join(ROOT, "lessons", "算法知识.html"), encoding="utf-8").read()
+LOCALCODE = os.path.expanduser("~/Developer/leetcode-offline/problems")
+H = plan._heads()
+ID2K = {a: k for k, (lv, a, t) in enumerate(H) if a}
+ARTS = [(m.start(), RAW.find("</article>", m.start()), re.search(r'id="([^"]+)"', m.group(0)).group(1))
+        for m in re.finditer(r"<article[^>]*>", RAW)]
+
+
+def art_of(anchor):
+    i = RAW.find(f'id="{anchor}"')
+    return next((a for s, e, a in ARTS if s <= i < e), None)
+
+
+def heading(anchor):
+    k = ID2K.get(anchor)
+    return (k, H[k]) if k is not None else (None, None)
+
+
+def section_h3(k):
+    for j in range(k, -1, -1):
+        if H[j][0] <= 3:
+            return H[j][2]
+
+
+TAGS = {"Hash Table": {"哈希表"}, "Two Pointers": {"双指针"}, "Binary Search": {"二分查找"},
+        "Prefix Sum & Sliding Window": {"前缀和", "滑动窗口"}, "Sorting & Simulation": {"排序", "模拟", "矩阵", "数组"},
+        "String": {"字符串"}, "Linked List": {"链表"}, "Stack & Queue": {"栈", "队列", "单调栈", "单调队列", "设计"},
+        "Binary Tree": {"二叉树", "树", "二叉搜索树"}, "Heap": {"堆（优先队列）"},
+        "Graph": {"图", "广度优先搜索", "深度优先搜索", "并查集", "拓扑排序"}, "Backtracking": {"回溯"},
+        "Dynamic Programming": {"动态规划"}, "Greedy": {"贪心"}, "Intervals": {"排序", "数组"}, "Bit & Math": {"位运算", "数学"}}
+meta_cache = {}
+
+
+def meta(pid):
+    if pid not in meta_cache:
+        d = glob.glob(os.path.join(LOCALCODE, f"{pid:04d}-*", "meta.json"))
+        meta_cache[pid] = json.load(open(d[0], encoding="utf-8")) if d else None
+    return meta_cache[pid]
+
+
+errs, warns = [], []
+new_seen, first_day = {}, {}
+LINK = re.compile(r"\[([^\]]+)\]\(([^)]+)\)")
+files = sorted(glob.glob(os.path.join(ROOT, "days", "D*.md")), key=lambda p: int(re.search(r"D(\d+)", p).group(1)))
+n_links = 0
+for f in files:
+    day = int(re.search(r"D(\d+)", f).group(1))
+    for ln_no, ln in enumerate(open(f, encoding="utf-8"), 1):
+        if not ln.startswith("- ["):
+            continue
+        where = f"D{day:02d}:{ln_no}"
+        tags = re.findall(r"<!-- (\w):([\w\-~]+) -->", ln)
+        kind, key = tags[0]
+        links = LINK.findall(ln)
+        n_links += len(links)
+        for lab, href in links:
+            if href.startswith("../lessons/"):
+                if ":~:" in href or "#" not in href:
+                    errs.append(f"{where} 教案链接不是纯编号：{href}")
+                    continue
+                a = href.split("#", 1)[1]
+                if a not in ID2K and f'id="{a}"' not in RAW:
+                    errs.append(f"{where} 教案里没有这个编号：{a}")
+        main_lab, main_href = links[0]
+        if kind == "L":
+            a = main_href.split("#", 1)[1]
+            k, h = heading(a)
+            m = re.search(r"(?:从|学)「([^」]+)」", main_lab)
+            if not h or plan._clean(h[2]) != m.group(1):
+                errs.append(f"{where} 知识点链接落在「{h and h[2]}」，文字写的是「{m.group(1)}」")
+            mb = re.search(r"学到「([^」]+)」", main_lab)
+            if mb and not any(plan._clean(x[2]) == mb.group(1) for x in H[k:k + 80]):
+                errs.append(f"{where} 找不到结束小节「{mb.group(1)}」")
+        elif kind == "S":
+            a = main_href.split("#", 1)[1]
+            k, h = heading(a)
+            g = int(key)
+            want = art_of(plan.GROUPS[g]["chapter"])
+            if not h or h[2] != "本章小结" or art_of(a) != want:
+                errs.append(f"{where} 本章小结指向「{h and h[2]}」({art_of(a)})，应在 {want}")
+        elif kind == "E":
+            e = plan.EPI[int(key)]
+            if main_href != e["video"] or e["videoTitle"].split(" · ")[1] not in main_lab:
+                errs.append(f"{where} 视频链接和第 {key} 集对不上")
+        if kind in "DPARMI":
+            pid = int(key.split("-")[0])
+            slug = main_href.rsplit("/", 1)[-1]
+            if pid not in plan.LC or plan.LC[pid]["slug"] != slug:
+                errs.append(f"{where} 题号 {pid} 和刷题台链接 {slug} 对不上")
+                continue
+            if not meta(pid):
+                errs.append(f"{where} 刷题台里没有第 {pid} 题")
+            dn = plan.DIFF_NAME[plan.diff(pid)]
+            if not main_lab.endswith(dn):
+                errs.append(f"{where} 难度写错：{main_lab}，应为 {dn}")
+            topic = main_lab.replace("复习 · ", "").split(" · ")[0]
+            if topic in TAGS and meta(pid) and not (TAGS[topic] & set(meta(pid)["tags"])):
+                warns.append(f"{where} 第 {pid} 题「{plan.LC[pid]['title']}」标成 {topic}，刷题台标签是 {meta(pid)['tags']}")
+            if kind in "DPA":
+                if pid in new_seen:
+                    errs.append(f"{where} 第 {pid} 题在 {new_seen[pid]} 已经当新题出现过")
+                new_seen[pid] = where
+                first_day.setdefault(pid, day)
+            if kind == "R" and first_day.get(pid, 999) >= day:
+                errs.append(f"{where} 复习第 {pid} 题，但之前没做过")
+            if kind == "D":
+                if len(links) < 2 or not links[1][0].startswith("知识点："):
+                    if pid in plan.KNOW:
+                        errs.append(f"{where} 典型题缺少知识点链接")
+                else:
+                    a = links[1][1].split("#", 1)[1]
+                    k, h = heading(a)
+                    nm = links[1][0][4:]
+                    if not h or (plan._clean(h[2]) != nm and nm not in RAW[RAW.find(f'id="{a}"'):RAW.find(f'id="{a}"') + 20000]):
+                        errs.append(f"{where} 典型题知识点链接文字「{nm}」和小节「{h and h[2]}」对不上")
+                    if h and "关联算法" not in (section_h3(k) or "") and "关联算法" not in h[2]:
+                        errs.append(f"{where} 典型题知识点链接不在「关联算法」里：{h[2]}")
+                    t = plan.TYPICAL.get(pid)
+                    if t:
+                        tk = next(j for j, x in enumerate(H) if x[2] == t)
+                        ta = next((aa for s, e, aa in ARTS if s <= RAW.find(f'id="{H[tk][1]}"') < e), None) if H[tk][1] else None
+                        if ta and ta != art_of(a):
+                            errs.append(f"{where} 典型题在 {ta} 章，知识点链接却在 {art_of(a)} 章")
+            for lab, href in links[1:]:
+                if lab.startswith("视频："):
+                    e = next((x for x in plan.EPI.values() if x["video"] == href), None)
+                    if not e or e["videoTitle"].split(" · ")[1] != lab[3:]:
+                        errs.append(f"{where} 视频「{lab}」链接不对")
+                        continue
+                    n = int(e["number"])
+                    ui = plan.UNIT_OF.get(pid) if kind in "RMI" else plan.PROB_INFO.get(pid, (None,))[0]
+                    ok = pid in e["examples"] or pid in [x["id"] for x in e["homework"]] or (
+                        ui is not None and (n in plan.UNITS[ui]["ref_episodes"] or n in plan.UNITS[ui]["episodes"]))
+                    if not ok:
+                        errs.append(f"{where} 视频第 {n} 集和第 {pid} 题无关")
+
+print(f"检查了 {len(files)} 天、{n_links} 条链接")
+for e in errs:
+    print("错误", e)
+for w in warns:
+    print("待看", w)
+print(f"错误 {len(errs)} 条，标签待人工确认 {len(warns)} 条")
+sys.exit(1 if errs else 0)

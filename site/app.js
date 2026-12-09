@@ -171,8 +171,8 @@
       if (!m) continue;
       const links = [...m[2].matchAll(/\[([^\]]+)\]\(([^)]+)\)/g)];
       const link = links[0];
-      // 主链接后面的小链接：「推演：…」去教案看例题，「视频：…」去 B 站
-      const vid = links.slice(1).map((l) => ({ label: l[1].replace(/^(视频|推演)：/, ""), href: l[2], kind: /^推演：/.test(l[1]) ? "doc" : "vid" }));
+      // 主链接后面的小链接：「知识点：…」去教案里讲这个方法的小节，「视频：…」去 B 站
+      const vid = links.slice(1).map((l) => ({ label: l[1].replace(/^(视频|推演)：/, ""), href: l[2], kind: /^(推演|知识点)：/.test(l[1]) ? "doc" : "vid" }));
       const tags = m[2].match(TAGS) || [];
       const label = link ? link[1] : "";
       const kind = sec === "复习" ? "review" : /· 视频：/.test(label) ? "video" : /<!-- [LS]:/.test(tags[0] || "") ? "lesson" : "problem";

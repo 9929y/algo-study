@@ -114,7 +114,7 @@ def localcode_problems():
         if os.path.exists(meta):
             m = json.load(open(meta, encoding="utf-8"))
             out[m["id"]] = {"slug": m["slug"], "title": m["title"], "difficulty": m["difficulty"],
-                            "lists": m.get("lists", [])}
+                            "lists": m.get("lists", []), "tags": m.get("tags", [])}
     return out
 
 
