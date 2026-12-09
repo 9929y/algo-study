@@ -12,8 +12,8 @@
 
 | 日期 | 第几天 | 内容 | 完成 |
 |---|---|---|---|
-| 12 月 7 日 周一 | [第 1 天](days/D01.md) | Hash Table | 部分完成 |
-| 12 月 8 日 周二 | [第 2 天](days/D02.md) | Hash Table |  |
+| 12 月 7 日 周一 | [第 1 天](days/D01.md) | Hash Table | ✅ |
+| 12 月 8 日 周二 | [第 2 天](days/D02.md) | Hash Table | 部分完成 |
 | 12 月 9 日 周三 | [第 3 天](days/D03.md) | Hash Table · Binary Tree |  |
 | 12 月 10 日 周四 | [第 4 天](days/D04.md) | Binary Tree |  |
 | 12 月 11 日 周五 | [第 5 天](days/D05.md) | Binary Tree |  |

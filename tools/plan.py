@@ -791,9 +791,12 @@ def _typical():
     out = {}
     by_title = {LC[p]["title"].replace(" ", ""): p for p in LC}
     by_slug = {LC[p]["slug"]: p for p in LC}
+    section = ""
     for lv, anchor, t in _heads():
+        if lv <= 3:
+            section = t
         m = re.match(r"^\d+\.\s*(.+)（([^（）]*[A-Za-z][^（）]*)）$", t)
-        if not m or lv != 4:
+        if not m or lv != 4 or "典型题型" not in section:     # 只认「典型题型」里的例题，关联算法里同名的小节已经学过
             continue
         slug = re.sub(r"-+", "-", re.sub(r"[^a-z0-9]+", "-", m.group(2).lower())).strip("-")
         pid = by_slug.get(slug) or by_title.get(m.group(1).replace(" ", ""))
@@ -866,7 +869,8 @@ def day_blocks(day):
         elif k == "D" and int(s["key"]) in TYPICAL:
             p = int(s["key"])
             lab = problem_label(p).replace(" · ", " · 典型题型 · ", 1)
-            new.append(f"- [ ] [{lab}]({typical_link(p)}){video_suffix(p, s['unit'])} <!-- {k}:{p} -->")
+            new.append(f"- [ ] [{lab}]({LOCAL}{LC[p]['slug']}) · [推演：教案里的例题]({typical_link(p)})"
+                       f"{video_suffix(p, s['unit'])} <!-- {k}:{p} -->")
         elif k in "DPA":
             p = int(s["key"])
             new.append(f"- [ ] [{problem_label(p)}]({LOCAL}{LC[p]['slug']}){video_suffix(p, s.get('unit'))} <!-- {k}:{p} -->")
@@ -995,6 +999,7 @@ def write_index(all_days, today):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--today", default="1", help="接下来要做第几天；auto = 按今天的日期算。之前的天按文件里的勾读回")
+    ap.add_argument("--keep-today", action="store_true", help="白天改计划时用：今天的文件不动，从明天开始重排")
     a = ap.parse_args()
     if a.today == "auto":
         os.environ.setdefault("TZ", "America/Los_Angeles")
@@ -1004,12 +1009,13 @@ def main():
     a.today = int(a.today)
     frozen = read_frozen(a.today - 1) if a.today > 1 else {}
     start, plan_frozen = a.today, frozen
-    d01 = os.path.join(ROOT, "days", "D01.md")
-    if a.today == 1 and os.path.exists(d01):
-        # 第 1 天已经开始做了：内容不动，后面按「第 1 天全部做完」接着排；当晚重排时再按实际勾选修正
-        frozen = read_frozen(1)
-        plan_frozen = {1: dict(frozen[1], rows=[dict(r, done=True) for r in frozen[1]["rows"]])}
-        start = 2
+    cur = os.path.join(ROOT, "days", f"D{a.today:02d}.md")
+    if (a.keep_today or a.today == 1) and os.path.exists(cur):
+        # 白天手动重排：今天的文件（和已经打的勾）不动，后面按「今天全部做完」接着排；凌晨重排时再按实际勾选修正
+        frozen = read_frozen(a.today)
+        plan_frozen = dict(frozen)
+        plan_frozen[a.today] = dict(frozen[a.today], rows=[dict(r, done=True) for r in frozen[a.today]["rows"]])
+        start = a.today + 1
     pl = Planner()
     days = pl.run(start, plan_frozen)
     UNIT_OF.update(pl.unit_of)
