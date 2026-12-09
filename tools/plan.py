@@ -915,6 +915,27 @@ def problem_label(pid):
     return f"{topic} · {DIFF_NAME[diff(pid)]}"
 
 
+# 前两周做线性结构的题时，题后附上这道题用到的数据结构在教案里的「核心定义」（含核心性质、核心实现），忘了能马上翻回去
+STRUCT_DAYS = 14
+LINEAR_UNITS = range(10)        # TOPIC_EN 里 Hash Table … Stack & Queue
+STRUCTS = [  # (LocalCode 标签, 名称, 教案锚点)
+    ({"数组"}, "数组", "learn-array-intro"),
+    ({"字符串"}, "字符串", "learn-string--core-definition"),
+    ({"链表"}, "链表", "learn-linked-intro"),
+    ({"栈", "队列", "单调栈", "单调队列"}, "栈与队列", "learn-stack-intro"),
+    ({"哈希表"}, "哈希表", "learn-hash-intro"),
+]
+UNIT_STRUCT = {"String": 1, "Linked List": 2, "Stack & Queue": 3, "Hash Table": 4}
+
+
+def struct_suffix(pid, unit, n):
+    if n > STRUCT_DAYS or unit not in LINEAR_UNITS:
+        return ""
+    tags = lc_tags(pid)
+    hit = [i for i, (t, _, _) in enumerate(STRUCTS) if t & tags] or [UNIT_STRUCT.get(TOPIC_EN[unit], 0)]
+    return "".join(f" · [知识点：{STRUCTS[i][1]} · 核心定义]({lesson_link(STRUCTS[i][2])})" for i in hit)
+
+
 def day_blocks(day):
     """复习在前（先回忆），新内容在后（学一段知识点，马上做它的题）。每行一件事，写清知识点和类型。"""
     review, new = [], []
@@ -947,17 +968,19 @@ def day_blocks(day):
             lab = problem_label(p).replace(" · ", " · 典型题型 · ", 1)
             kn, kh = know_link(p)
             new.append(f"- [ ] [{lab}]({LOCAL}{LC[p]['slug']}) · [知识点：{kn}]({kh})"
-                       f"{video_suffix(p, s['unit'])} <!-- {k}:{p} -->")
+                       f"{struct_suffix(p, PROB_INFO.get(p, (s['unit'],))[0], day['n'])}{video_suffix(p, s['unit'])} <!-- {k}:{p} -->")
         elif k in "DPA":
             p = int(s["key"])
-            new.append(f"- [ ] [{problem_label(p)}]({LOCAL}{LC[p]['slug']}){video_suffix(p, s.get('lab', s.get('unit')))} <!-- {k}:{p} -->")
+            new.append(f"- [ ] [{problem_label(p)}]({LOCAL}{LC[p]['slug']})"
+                       f"{struct_suffix(p, s.get('lab', s.get('unit')), day['n'])}{video_suffix(p, s.get('lab', s.get('unit')))} <!-- {k}:{p} -->")
         elif k in "RMI":
             p = s["pid"]
             tag = f"R:{p}-{s['round']}" if k == "R" else f"{k}:{p}"
             if day.get("blind"):        # 不写知识点、不附视频：看题名自己判断用什么方法
                 review.append(f"- [ ] [复习 · {LC[p]['title']} · {DIFF_NAME[diff(p)]}]({LOCAL}{LC[p]['slug']}) <!-- {tag} -->")
             else:
-                review.append(f"- [ ] [复习 · {problem_label(p)}]({LOCAL}{LC[p]['slug']}){video_suffix(p, UNIT_OF.get(p))} <!-- {tag} -->")
+                review.append(f"- [ ] [复习 · {problem_label(p)}]({LOCAL}{LC[p]['slug']})"
+                              f"{struct_suffix(p, PROB_INFO.get(p, (UNIT_OF.get(p),))[0], day['n'])}{video_suffix(p, UNIT_OF.get(p))} <!-- {tag} -->")
         i += 1
     return {"复习": review, "新内容": new}
 

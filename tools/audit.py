@@ -119,6 +119,18 @@ for f in files:
                 first_day.setdefault(pid, day)
             if kind == "R" and first_day.get(pid, 999) >= day:
                 errs.append(f"{where} 复习第 {pid} 题，但之前没做过")
+            for lab, href in links[1:]:      # 前两周线性结构题后附的「数据结构 · 核心定义」
+                if lab.endswith(" · 核心定义"):
+                    a = href.split("#", 1)[1]
+                    k, h = heading(a)
+                    st = next((x for x in plan.STRUCTS if x[2] == a), None)
+                    if not h or not h[2].startswith("核心定义") or not st or st[1] != lab[4:-7]:
+                        errs.append(f"{where} 「{lab}」没有指向这个数据结构的核心定义")
+                    elif st[0].isdisjoint(set(meta(pid)["tags"])) and plan.STRUCTS.index(st) != plan.UNIT_STRUCT.get(topic, 0):
+                        errs.append(f"{where} 「{lab}」和第 {pid} 题的标签 {meta(pid)['tags']} 对不上")
+                    if day > plan.STRUCT_DAYS:
+                        errs.append(f"{where} 第 {day} 天不该再附核心定义")
+            links = [x for x in links if not x[0].endswith(" · 核心定义")]
             if kind == "D":
                 if len(links) < 2 or not links[1][0].startswith("知识点："):
                     if pid in plan.KNOW:
