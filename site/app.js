@@ -44,7 +44,14 @@
       ...opts,
       headers: { Accept: "application/vnd.github+json", Authorization: `Bearer ${token}`, "X-GitHub-Api-Version": "2022-11-28" },
     });
-    if (!r.ok) throw Object.assign(new Error(`GitHub ${r.status}`), { status: r.status });
+    if (!r.ok) {
+      const body = await r.json().catch(() => ({}));
+      throw Object.assign(new Error(`GitHub ${r.status}`), {
+        status: r.status,
+        detail: body.message || "",
+        need: r.headers.get("x-accepted-github-permissions") || "",
+      });
+    }
     return r.status === 204 ? null : r.json();
   }
 
@@ -83,6 +90,18 @@
         if (e.name === "index.json") index = JSON.parse(e.object.text);
       }
     }
+  }
+
+  // 把 GitHub 的拒绝原因翻成要改哪一项
+  function authMsg(e) {
+    if (e.status === 401) return "没存上：令牌无效或已过期，点右上角重新粘贴";
+    if (e.status === 404) return "没存上：这个令牌没有选中 algo-study 仓库（Repository access）";
+    if (e.status === 403) {
+      if (/contents=write|contents/.test(e.need) || /not accessible/i.test(e.detail))
+        return "没存上：令牌的 Contents 权限不是 Read and write，去 GitHub 改成 Read and write";
+      return `没存上：GitHub 拒绝写入（${e.detail || 403}）`;
+    }
+    return "";
   }
 
   function setState(msg, kind = "") {
@@ -129,7 +148,8 @@
     } catch (e) {
       queue[n] = { ...changes, ...(queue[n] || {}) };
       if ((e.status === 409 || e.status === 422) && retry < 2) return save(n, retry + 1);
-      setState(e.status === 401 || e.status === 403 ? "令牌失效，点右上角重新连接" : "没存上，过几秒自动重试", "error");
+      setState(authMsg(e) || "没存上，过几秒自动重试", "error");
+      if (e.status === 401 || e.status === 403 || e.status === 404) $("#token-btn").textContent = "重新连接";
       if (e.status !== 401 && e.status !== 403) timers[n] = setTimeout(() => save(n), 5000);
     }
   }
@@ -297,6 +317,7 @@
     try {
       const repo = await gh("");
       if (!repo.permissions || !repo.permissions.push) throw Object.assign(new Error(), { status: 403 });
+      await gh(`/contents/days/index.json?ref=${CFG.branch}`);   // 令牌本身能不能读这个仓库的文件
       localStorage.setItem(TOKEN_KEY, v);
       dlg.close();
       syncTokenBtn();
@@ -306,7 +327,9 @@
     } catch (e) {
       token = prev;
       msg.textContent =
-        e.status === 401 ? "令牌无效，检查有没有复制完整。" : e.status === 403 || e.status === 404 ? `这个令牌没有 ${CFG.repo} 的写权限。` : "连不上 GitHub，稍后再试。";
+        e.status === 401 ? "令牌无效，检查有没有复制完整。"
+        : e.status === 404 ? `这个令牌没有选中 ${CFG.repo}：Repository access 选 Only select repositories → ${CFG.repo}。`
+        : e.status === 403 ? `这个令牌不能写 ${CFG.repo}：Permissions 里 Contents 要选 Read and write。` : "连不上 GitHub，稍后再试。";
     }
   });
   $("#token-clear").addEventListener("click", () => {
