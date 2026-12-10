@@ -110,6 +110,14 @@ def with_breaks(work):
 # ---------- 数据 ----------
 SRC = json.load(open(os.path.join(ROOT, "data", "source.json"), encoding="utf-8"))
 LC = {int(k): v for k, v in SRC["localcode"].items()}
+try:        # 灵茶山艾府（endlesscheng）在力扣中国站的题解：tools/lingshen.py 抓取
+    LING = {int(k): v for k, v in json.load(open(os.path.join(ROOT, "data", "lingshen.json"), encoding="utf-8")).items() if v}
+except FileNotFoundError:
+    LING = {}
+
+
+def ling_suffix(p):
+    return f" · [灵神题解]({LING[p][0]['url']})" if p in LING else ""
 EX = {e["id"]: e for e in SRC["exercises"]}
 for _pid, _extra in EXTRA_TOPICS.items():
     EX[_pid]["topics"] = sorted(set(EX[_pid]["topics"]) | set(_extra))
@@ -748,7 +756,7 @@ def problem_line(pid, s, tier):
     ex = f" · [教案练习]({LESSON}#{EX[pid]['anchor']})" if pid in EX else ""
     src = f" · {s['src']}" if s.get("src") and s["src"] != "热题 100" else ""
     return (f"- [ ] {ptitle(pid)} · {TIER_NAME[tier]} · {diff(pid)}{src} · 约 {s['min']} 分钟 · "
-            f"[去做]({LOCAL}{LC[pid]['slug']}){ex} <!-- {'D' if tier == 'D' else 'P'}:{pid} -->")
+            f"[去做]({LOCAL}{LC[pid]['slug']}){ling_suffix(pid)}{ex} <!-- {'D' if tier == 'D' else 'P'}:{pid} -->")
 
 
 def day_date(n):
@@ -1020,11 +1028,11 @@ def day_blocks(day):
             p = int(s["key"])
             lab = problem_label(p).replace(" · ", " · 典型题型 · ", 1)
             kn, kh = know_link(p)
-            new.append(f"- [ ] [{lab}]({LOCAL}{LC[p]['slug']}) · [知识点：{kn}]({kh})"
+            new.append(f"- [ ] [{lab}]({LOCAL}{LC[p]['slug']}){ling_suffix(p)} · [知识点：{kn}]({kh})"
                        f"{struct_suffix(p, PROB_INFO.get(p, (s['unit'],))[0], day['n'])}{video_suffix(p, s['unit'])} <!-- {k}:{p} -->")
         elif k in "DPA":
             p = int(s["key"])
-            new.append(f"- [ ] [{problem_label(p)}]({LOCAL}{LC[p]['slug']})"
+            new.append(f"- [ ] [{problem_label(p)}]({LOCAL}{LC[p]['slug']}){ling_suffix(p)}"
                        f"{struct_suffix(p, s.get('lab', s.get('unit')), day['n'])}{video_suffix(p, s.get('lab', s.get('unit')))} <!-- {k}:{p} -->")
         elif k == "K":
             g = s["group"]
@@ -1036,9 +1044,9 @@ def day_blocks(day):
             p = s["pid"]
             tag = f"R:{p}-{s['round']}" if k == "R" else f"{k}:{p}"
             if day.get("blind"):        # 不写知识点、不附视频：看题名自己判断用什么方法
-                review.append(f"- [ ] [复习 · {LC[p]['title']} · {DIFF_NAME[diff(p)]}]({LOCAL}{LC[p]['slug']}) <!-- {tag} -->")
+                review.append(f"- [ ] [复习 · {LC[p]['title']} · {DIFF_NAME[diff(p)]}]({LOCAL}{LC[p]['slug']}){ling_suffix(p)} <!-- {tag} -->")
             else:
-                review.append(f"- [ ] [复习 · {problem_label(p)}]({LOCAL}{LC[p]['slug']})"
+                review.append(f"- [ ] [复习 · {problem_label(p)}]({LOCAL}{LC[p]['slug']}){ling_suffix(p)}"
                               f"{struct_suffix(p, PROB_INFO.get(p, (UNIT_OF.get(p),))[0], day['n'])}{video_suffix(p, UNIT_OF.get(p))} <!-- {tag} -->")
         i += 1
     return {"复习": review, "新内容": new}

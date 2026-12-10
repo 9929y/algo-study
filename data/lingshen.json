@@ -1,0 +1,857 @@
+{
+ "1": [
+  {
+   "title": "【动画】从两数之和中，我们可以学到什么？（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/two-sum/solutions/2326193/dong-hua-cong-liang-shu-zhi-he-zhong-wo-0yvmj/"
+  }
+ ],
+ "2": [
+  {
+   "title": "【动画】简洁写法！从递归到迭代！（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/add-two-numbers/solutions/2327008/dong-hua-jian-ji-xie-fa-cong-di-gui-dao-oe0di/"
+  }
+ ],
+ "3": [
+  {
+   "title": "【视频】一个视频讲透滑动窗口！附题单！（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/longest-substring-without-repeating-characters/solutions/1959540/xia-biao-zong-suan-cuo-qing-kan-zhe-by-e-iaks/"
+  }
+ ],
+ "4": [
+  {
+   "title": "【图解】循序渐进：从排序到双指针到二分（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/median-of-two-sorted-arrays/solutions/2950686/tu-jie-xun-xu-jian-jin-cong-shuang-zhi-z-p2gd/"
+  }
+ ],
+ "5": [
+  {
+   "title": "两种方法：中心扩展法 / Manacher 算法（Python/Java/C++/Go）",
+   "url": "https://leetcode.cn/problems/longest-palindromic-substring/solutions/2958179/mo-ban-on-manacher-suan-fa-pythonjavacgo-t6cx/"
+  }
+ ],
+ "6": [],
+ "9": [
+  {
+   "title": "详细解释，比官方题解少循环一次（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/palindrome-number/solutions/3682487/bi-guan-fang-ti-jie-shao-xun-huan-yi-ci-02nkc/"
+  }
+ ],
+ "11": [
+  {
+   "title": "【视频讲解】双指针做法（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/container-with-most-water/solutions/1974355/by-endlesscheng-f0xz/"
+  }
+ ],
+ "12": [
+  {
+   "title": "简洁写法（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/integer-to-roman/solutions/2848775/jian-ji-xie-fa-pythonjavaccgojsrust-by-e-kmp6/"
+  }
+ ],
+ "13": [
+  {
+   "title": "简单题就有简单写法！（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/roman-to-integer/solutions/2928945/jian-dan-ti-jiu-you-jian-dan-xie-fa-pyth-egyn/"
+  }
+ ],
+ "14": [
+  {
+   "title": "简单题，简单做（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/longest-common-prefix/solutions/2801713/jian-dan-ti-jian-dan-zuo-pythonjavaccgoj-478q/"
+  }
+ ],
+ "15": [
+  {
+   "title": "【视频】极致优化！一个视频讲透双指针！（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/3sum/solutions/1968332/shuang-zhi-zhen-xiang-bu-ming-bai-yi-ge-pno55/"
+  }
+ ],
+ "17": [
+  {
+   "title": "【视频】回溯不会写？套路在此！（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/letter-combinations-of-a-phone-number/solutions/2059416/hui-su-bu-hui-xie-tao-lu-zai-ci-pythonja-3orv/"
+  }
+ ],
+ "19": [
+  {
+   "title": "【视频讲解】前后指针，简洁写法（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/remove-nth-node-from-end-of-list/solutions/2004057/ru-he-shan-chu-jie-dian-liu-fen-zhong-ga-xpfs/"
+  }
+ ],
+ "20": [
+  {
+   "title": "括号消消乐：三种利用栈的写法，附题单！（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/valid-parentheses/solutions/2809539/gua-hao-xiao-xiao-le-san-chong-li-yong-z-2xb3/"
+  }
+ ],
+ "21": [
+  {
+   "title": "两种方法：迭代（尾插法）/ 递归（头插法）Python/Java/C++/C/Go/JS/Rust",
+   "url": "https://leetcode.cn/problems/merge-two-sorted-lists/solutions/2373691/liang-chong-fang-fa-die-dai-di-gui-pytho-wf75/"
+  }
+ ],
+ "22": [
+  {
+   "title": "两种基本回溯思想：选或不选 / 枚举选哪个（Python/Java/C++/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/generate-parentheses/solutions/2071015/hui-su-bu-hui-xie-tao-lu-zai-ci-pythonja-wcdw/"
+  }
+ ],
+ "23": [
+  {
+   "title": "三种方法：最小堆/分治/迭代（Python/Java/C++/Go/JS）",
+   "url": "https://leetcode.cn/problems/merge-k-sorted-lists/solutions/2384305/liang-chong-fang-fa-zui-xiao-dui-fen-zhi-zbzx/"
+  }
+ ],
+ "24": [
+  {
+   "title": "【图解】迭代/递归，一张图秒懂！（Python/Java/C++/C/Go/JS）",
+   "url": "https://leetcode.cn/problems/swap-nodes-in-pairs/solutions/2374872/tu-jie-die-dai-di-gui-yi-zhang-tu-miao-d-51ap/"
+  }
+ ],
+ "25": [
+  {
+   "title": "【视频讲解】从反转链表到 K 个一组反转（Python/Java/C++/C/Go/JS）",
+   "url": "https://leetcode.cn/problems/reverse-nodes-in-k-group/solutions/1992228/you-xie-cuo-liao-yi-ge-shi-pin-jiang-tou-plfs/"
+  }
+ ],
+ "26": [
+  {
+   "title": "跟着我过一遍示例 2，你就明白怎么做了（附库函数写法）Python/Java/C++/C/Go/JS/Rust",
+   "url": "https://leetcode.cn/problems/remove-duplicates-from-sorted-array/solutions/2807162/gen-zhao-wo-guo-yi-bian-shi-li-2ni-jiu-m-rvyk/"
+  }
+ ],
+ "27": [
+  {
+   "title": "用栈思考，原地实现（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/remove-element/solutions/2802809/jian-dan-ti-jian-dan-zuo-pythonjavaccgoj-72bn/"
+  }
+ ],
+ "28": [],
+ "31": [
+  {
+   "title": "带你发明下一个排列算法（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/next-permutation/solutions/3621022/jiao-ni-cong-ling-kai-shi-si-kao-zhe-ti-9qfrq/"
+  }
+ ],
+ "32": [
+  {
+   "title": "栈 + 配对标记 + O(1) 空间优化（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/longest-valid-parentheses/solutions/3843096/on-chai-zha-dan-tong-guo-li-zi-fa-ming-s-lb5s/"
+  }
+ ],
+ "33": [
+  {
+   "title": "两种方法：两次二分 / 一次二分（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/search-in-rotated-sorted-array/solutions/1987503/by-endlesscheng-auuh/"
+  }
+ ],
+ "34": [
+  {
+   "title": "【视频讲解】二分查找总是写不对？三种写法，一个视频讲透！（Python/Java/C++/C/Go/JS）",
+   "url": "https://leetcode.cn/problems/find-first-and-last-position-of-element-in-sorted-array/solutions/1980196/er-fen-cha-zhao-zong-shi-xie-bu-dui-yi-g-t9l9/"
+  }
+ ],
+ "35": [
+  {
+   "title": "二分查找总是写不对？一个视频讲透！（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/search-insert-position/solutions/2023391/er-fen-cha-zhao-zong-shi-xie-bu-dui-yi-g-nq23/"
+  }
+ ],
+ "36": [
+  {
+   "title": "记录每行每列每宫中的数字是否出现（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/valid-sudoku/solutions/3767330/ji-lu-mei-xing-mei-lie-mei-gong-zhong-de-qa0x/"
+  }
+ ],
+ "39": [
+  {
+   "title": "三种方法：选或不选/枚举选哪个/完全背包预处理+可行性剪枝（Python/Java/C++/Go）",
+   "url": "https://leetcode.cn/problems/combination-sum/solutions/2747858/liang-chong-fang-fa-xuan-huo-bu-xuan-mei-mhf9/"
+  }
+ ],
+ "41": [
+  {
+   "title": "O(n) 换座位，通过例子理解算法思想（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/first-missing-positive/solutions/3655377/huan-zuo-wei-tong-guo-li-zi-li-jie-suan-qa94e/"
+  }
+ ],
+ "42": [
+  {
+   "title": "【视频】三种方法：前后缀分解/双指针/单调栈（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/trapping-rain-water/solutions/1974340/zuo-liao-nbian-huan-bu-hui-yi-ge-shi-pin-ukwm/"
+  }
+ ],
+ "45": [
+  {
+   "title": "【图解】一张图秒懂跳跃游戏！（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/jump-game-ii/solutions/2926993/tu-jie-yi-zhang-tu-miao-dong-tiao-yue-yo-h2d4/"
+  }
+ ],
+ "46": [
+  {
+   "title": "【视频】回溯不会写？套路在此！精确计算搜索树的节点个数！（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/permutations/solutions/2079585/hui-su-bu-hui-xie-tao-lu-zai-ci-jing-que-6hrh/"
+  }
+ ],
+ "48": [
+  {
+   "title": "数学本质：两次翻转等于一次旋转（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/rotate-image/solutions/3655166/shu-xue-ben-zhi-liang-ci-fan-zhuan-deng-aon4a/"
+  }
+ ],
+ "49": [
+  {
+   "title": "哈希表分组，简洁写法（Python/Java/C++/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/group-anagrams/solutions/2718519/ha-xi-biao-fen-zu-jian-ji-xie-fa-pythonj-1ukv/"
+  }
+ ],
+ "50": [
+  {
+   "title": "【图解】一张图秒懂快速幂！（Python/Java/C++/C/Go/JS）",
+   "url": "https://leetcode.cn/problems/powx-n/solutions/2858114/tu-jie-yi-zhang-tu-miao-dong-kuai-su-mi-ykp3i/"
+  }
+ ],
+ "51": [
+  {
+   "title": "【视频讲解】排列型回溯，简洁高效！（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/n-queens/solutions/2079586/hui-su-tao-lu-miao-sha-nhuang-hou-shi-pi-mljv/"
+  }
+ ],
+ "53": [
+  {
+   "title": "两种方法：前缀和+贪心 / 动态规划，附变形题（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/maximum-subarray/solutions/2533977/qian-zhui-he-zuo-fa-ben-zhi-shi-mai-mai-abu71/"
+  }
+ ],
+ "54": [
+  {
+   "title": "两种方法，简洁高效（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/spiral-matrix/solutions/2966229/liang-chong-fang-fa-jian-ji-gao-xiao-pyt-4wzk/"
+  }
+ ],
+ "55": [
+  {
+   "title": "两种理解方式：维护最右可达位置/合并区间（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/jump-game/solutions/2798996/liang-chong-li-jie-fang-shi-wei-hu-zui-y-q67s/"
+  }
+ ],
+ "56": [
+  {
+   "title": "三种方法：排序 / 差分数组 / 扫描线（Python/Java/C++/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/merge-intervals/solutions/2798138/jian-dan-zuo-fa-yi-ji-wei-shi-yao-yao-zh-f2b3/"
+  }
+ ],
+ "57": [],
+ "58": [
+  {
+   "title": "两种写法：手写循环/库函数（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/length-of-last-word/solutions/2787453/liang-chong-xie-fa-shou-xie-xun-huan-ku-nmzli/"
+  }
+ ],
+ "61": [
+  {
+   "title": "首尾相连再断开（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/rotate-list/solutions/3963045/shou-wei-xiang-lian-zai-duan-kai-pythonj-24ti/"
+  }
+ ],
+ "62": [
+  {
+   "title": "两种方法：动态规划 / 组合数学（Python/Java/C++/Go）",
+   "url": "https://leetcode.cn/problems/unique-paths/solutions/3062432/liang-chong-fang-fa-dong-tai-gui-hua-zu-o5k32/"
+  }
+ ],
+ "63": [
+  {
+   "title": "教你一步步思考 DP：从记忆化搜索到递推到空间优化！（Python/Java/C++/Go）",
+   "url": "https://leetcode.cn/problems/unique-paths-ii/solutions/3059862/jiao-ni-yi-bu-bu-si-kao-dpcong-ji-yi-hua-451i/"
+  }
+ ],
+ "64": [
+  {
+   "title": "教你一步步思考 DP：从记忆化搜索到递推到空间优化！（Python/Java/C++/Go）",
+   "url": "https://leetcode.cn/problems/minimum-path-sum/solutions/3045828/jiao-ni-yi-bu-bu-si-kao-dpcong-ji-yi-hua-zfb2/"
+  }
+ ],
+ "66": [
+  {
+   "title": "简单题，简单做（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/plus-one/solutions/3784551/jian-dan-ti-jian-dan-zuo-pythonjavaccgoj-6gb2/"
+  }
+ ],
+ "67": [
+  {
+   "title": "模拟加法计算过程（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/add-binary/solutions/3896500/mo-ni-jia-fa-ji-suan-guo-cheng-pythonjav-6x9k/"
+  }
+ ],
+ "69": [
+  {
+   "title": "开区间二分，不用 long 类型（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/sqrtx/solutions/2942682/kai-qu-jian-er-fen-jian-ji-xie-fa-python-v4fb/"
+  }
+ ],
+ "70": [
+  {
+   "title": "教你一步步思考动态规划：从记忆化搜索到递推到矩阵快速幂（Python/Java/C++/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/climbing-stairs/solutions/2560716/jiao-ni-yi-bu-bu-si-kao-dong-tai-gui-hua-7zm1/"
+  }
+ ],
+ "71": [
+  {
+   "title": "栈模拟，简洁写法（Python/Java/C++/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/simplify-path/solutions/3042801/zhan-mo-ni-pythonjavacgojsrust-by-endles-y4bc/"
+  }
+ ],
+ "72": [
+  {
+   "title": "【视频】教你一步步思考动态规划，从记忆化搜索到递推到空间优化！（Python/Java/C++/Go）",
+   "url": "https://leetcode.cn/problems/edit-distance/solutions/2133222/jiao-ni-yi-bu-bu-si-kao-dong-tai-gui-hua-uo5q/"
+  }
+ ],
+ "73": [
+  {
+   "title": "一步步优化，从 O(m+n) 到 O(1) 空间（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/set-matrix-zeroes/solutions/3799648/yi-bu-bu-you-hua-cong-omn-dao-o1-kong-ji-fdgt/"
+  }
+ ],
+ "74": [
+  {
+   "title": "把二维矩阵拉成一维数组，二分查找（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/search-a-2d-matrix/solutions/2783931/liang-chong-fang-fa-er-fen-cha-zhao-pai-39d74/"
+  }
+ ],
+ "75": [
+  {
+   "title": "O(n) 插入排序，简洁写法（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/sort-colors/solutions/3679069/on-cha-ru-pai-xu-jian-ji-xie-fa-pythonja-zk60/"
+  }
+ ],
+ "76": [
+  {
+   "title": "两种方法：从 O(52m+n) 到 O(m+n)，附题单（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/minimum-window-substring/solutions/2713911/liang-chong-fang-fa-cong-o52mn-dao-omnfu-3ezz/"
+  }
+ ],
+ "77": [
+  {
+   "title": "【视频讲解】回溯+剪枝优化（Python/Java/C++/Go）",
+   "url": "https://leetcode.cn/problems/combinations/solutions/2071017/hui-su-bu-hui-xie-tao-lu-zai-ci-pythonja-65lh/"
+  }
+ ],
+ "78": [
+  {
+   "title": "【视频】三种写法：选或不选/枚举选哪个/二进制枚举（Python/Java/C++/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/subsets/solutions/2059409/hui-su-bu-hui-xie-tao-lu-zai-ci-pythonja-8tkl/"
+  }
+ ],
+ "79": [
+  {
+   "title": "极致优化！代码击败接近 100%！（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/word-search/solutions/2927294/liang-ge-you-hua-rang-dai-ma-ji-bai-jie-g3mmm/"
+  }
+ ],
+ "80": [
+  {
+   "title": "用栈思考，原地实现（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/remove-duplicates-from-sorted-array-ii/solutions/3060042/yong-zhan-si-kao-yuan-di-shi-xian-python-zw8l/"
+  }
+ ],
+ "84": [
+  {
+   "title": "一步步优化：从三次遍历到一次遍历（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/largest-rectangle-in-histogram/solutions/2695467/dan-diao-zhan-fu-ti-dan-pythonjavacgojsr-89s7/"
+  }
+ ],
+ "88": [
+  {
+   "title": "倒序双指针：为什么倒序就一定能避免覆盖？（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/merge-sorted-array/solutions/2385610/dao-xu-shuang-zhi-zhen-wei-shi-yao-dao-x-xxkp/"
+  }
+ ],
+ "94": [
+  {
+   "title": "【图解】Morris 遍历（线索二叉树），一图秒懂！（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/binary-tree-inorder-traversal/solutions/3844031/tu-jie-morris-bian-li-xian-suo-er-cha-sh-cm2s/"
+  }
+ ],
+ "98": [
+  {
+   "title": "【视频】前序中序后序，三种方法，一个视频讲透！（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/validate-binary-search-tree/solutions/2020306/qian-xu-zhong-xu-hou-xu-san-chong-fang-f-yxvh/"
+  }
+ ],
+ "101": [
+  {
+   "title": "【视频】如何灵活运用递归？附思考题（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/symmetric-tree/solutions/2015063/ru-he-ling-huo-yun-yong-di-gui-lai-kan-s-6dq5/"
+  }
+ ],
+ "102": [
+  {
+   "title": "BFS 为什么要用队列？一个视频讲透！（Python/Java/C++/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/binary-tree-level-order-traversal/solutions/2049807/bfs-wei-shi-yao-yao-yong-dui-lie-yi-ge-s-xlpz/"
+  }
+ ],
+ "103": [
+  {
+   "title": "【视频】BFS 为什么要用队列？一个视频讲透！（Python/Java/C++/Go）",
+   "url": "https://leetcode.cn/problems/binary-tree-zigzag-level-order-traversal/solutions/2049827/bfs-wei-shi-yao-yao-yong-dui-lie-yi-ge-s-xlv3/"
+  }
+ ],
+ "104": [
+  {
+   "title": "【视频讲解】让你对递归的理解更上一层楼！（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/maximum-depth-of-binary-tree/solutions/2010612/kan-wan-zhe-ge-shi-pin-rang-ni-dui-di-gu-44uz/"
+  }
+ ],
+ "105": [
+  {
+   "title": "【图解】从 O(n^2) 到 O(n)（Python/Java/C++/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/construct-binary-tree-from-preorder-and-inorder-traversal/solutions/2646359/tu-jie-cong-on2-dao-onpythonjavacgojsrus-aob8/"
+  }
+ ],
+ "108": [
+  {
+   "title": "入门递归，从二叉树开始（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/convert-sorted-array-to-binary-search-tree/solutions/2927064/ru-men-di-gui-cong-er-cha-shu-kai-shi-py-inu6/"
+  }
+ ],
+ "114": [
+  {
+   "title": "两种方法：头插法/分治（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/flatten-binary-tree-to-linked-list/solutions/2992172/liang-chong-fang-fa-tou-cha-fa-fen-zhi-p-h9bg/"
+  }
+ ],
+ "118": [
+  {
+   "title": "简单题，简单做（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/pascals-triangle/solutions/2784222/jian-dan-ti-jian-dan-zuo-pythonjavaccgoj-z596/"
+  }
+ ],
+ "120": [
+  {
+   "title": "教你一步步思考 DP：从记忆化搜索到递推到空间优化！（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/triangle/solutions/2997752/jiao-ni-yi-bu-bu-si-kao-dpcong-ji-yi-hua-42r2/"
+  }
+ ],
+ "121": [
+  {
+   "title": "简洁写法：枚举卖出价格，维护买入的最小值（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/best-time-to-buy-and-sell-stock/solutions/2464650/mei-ju-mai-chu-jie-ge-wei-hu-mai-ru-de-z-02ud/"
+  }
+ ],
+ "122": [
+  {
+   "title": "【视频】教你一步步思考动态规划，股票问题通用解法（Python/Java/C++/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/best-time-to-buy-and-sell-stock-ii/solutions/2201406/shi-pin-jiao-ni-yi-bu-bu-si-kao-dong-tai-o3y4/"
+  }
+ ],
+ "124": [
+  {
+   "title": "【视频】彻底掌握直径 DP！从二叉树到一般树！（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/binary-tree-maximum-path-sum/solutions/2227021/shi-pin-che-di-zhang-wo-zhi-jing-dpcong-n9s91/"
+  }
+ ],
+ "125": [
+  {
+   "title": "简单题，简单做（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/valid-palindrome/solutions/3053284/jian-dan-ti-jian-dan-zuo-pythonjavaccgoj-1za0/"
+  }
+ ],
+ "128": [
+  {
+   "title": "两个关键优化，O(n) 时间复杂度（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/longest-consecutive-sequence/solutions/3005726/ha-xi-biao-on-zuo-fa-pythonjavacgojsrust-whop/"
+  }
+ ],
+ "130": [],
+ "131": [
+  {
+   "title": "【视频】回溯不会写？套路在此！（Python/Java/C++/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/palindrome-partitioning/solutions/2059414/hui-su-bu-hui-xie-tao-lu-zai-ci-pythonja-fues/"
+  }
+ ],
+ "134": [
+  {
+   "title": "用【折线图】直观理解（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/gas-station/solutions/2933132/yong-zhe-xian-tu-zhi-guan-li-jie-pythonj-qccr/"
+  }
+ ],
+ "136": [
+  {
+   "title": "O(n) 一次遍历，附相似题目（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/single-number/solutions/2481594/li-yong-yi-huo-de-xing-zhi-fu-ti-dan-pyt-oizc/"
+  }
+ ],
+ "138": [
+  {
+   "title": "不用哈希表，简洁写法（Python/Java/C++/C/Go/JS）",
+   "url": "https://leetcode.cn/problems/copy-list-with-random-pointer/solutions/2993775/bu-yong-ha-xi-biao-de-zuo-fa-pythonjavac-nzdo/"
+  }
+ ],
+ "139": [
+  {
+   "title": "教你一步步思考 DP：从记忆化搜索到递推（Python/Java/C++/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/word-break/solutions/2968135/jiao-ni-yi-bu-bu-si-kao-dpcong-ji-yi-hua-chrs/"
+  }
+ ],
+ "141": [
+  {
+   "title": "没想明白？一个视频讲透快慢指针！（Python/Java/C++/C/Go/JS）",
+   "url": "https://leetcode.cn/problems/linked-list-cycle/solutions/1999269/mei-xiang-ming-bai-yi-ge-shi-pin-jiang-t-c4sw/"
+  }
+ ],
+ "142": [
+  {
+   "title": "【图解】一张图秒懂环形链表 II，Floyd 判圈算法（Python/Java/C++/C/Go/JS）",
+   "url": "https://leetcode.cn/problems/linked-list-cycle-ii/solutions/1999271/mei-xiang-ming-bai-yi-ge-shi-pin-jiang-t-nvsq/"
+  }
+ ],
+ "146": [
+  {
+   "title": "【图解】一张图秒懂 LRU！（Python/Java/C++/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/lru-cache/solutions/2456294/tu-jie-yi-zhang-tu-miao-dong-lrupythonja-czgt/"
+  }
+ ],
+ "148": [
+  {
+   "title": "两种方法：分治/迭代，模块化设计，代码可读性高（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/sort-list/solutions/2993518/liang-chong-fang-fa-fen-zhi-die-dai-mo-k-caei/"
+  }
+ ],
+ "150": [
+  {
+   "title": "理解题意，用栈模拟（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/evaluate-reverse-polish-notation/solutions/3830661/li-jie-ti-yi-yong-zhan-mo-ni-pythonjavac-tr9x/"
+  }
+ ],
+ "152": [
+  {
+   "title": "动态规划，简洁高效！（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/maximum-product-subarray/solutions/2968916/dong-tai-gui-hua-jian-ji-gao-xiao-python-i778/"
+  }
+ ],
+ "153": [
+  {
+   "title": "和最后一个数比大小，简洁二分（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/find-minimum-in-rotated-sorted-array/solutions/1987499/by-endlesscheng-owgd/"
+  }
+ ],
+ "155": [
+  {
+   "title": "两种方法：保存前缀最小值 / 保存差值，不用辅助栈（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/min-stack/solutions/2974438/ben-zhi-shi-wei-hu-qian-zhui-zui-xiao-zh-x0g8/"
+  }
+ ],
+ "160": [
+  {
+   "title": "【图解】一张图秒懂相交链表！（Python/Java/C++/C/Go/JS）",
+   "url": "https://leetcode.cn/problems/intersection-of-two-linked-lists/solutions/2958778/tu-jie-yi-zhang-tu-miao-dong-xiang-jiao-m6tg1/"
+  }
+ ],
+ "162": [
+  {
+   "title": "严格证明，简洁写法（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/find-peak-element/solutions/1987497/by-endlesscheng-9ass/"
+  }
+ ],
+ "167": [
+  {
+   "title": "【视频】双指针想不明白？一个视频讲透！（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/two-sum-ii-input-array-is-sorted/solutions/1968341/san-shu-zhi-he-bu-hui-xie-xiang-xiang-sh-6wbq/"
+  }
+ ],
+ "169": [
+  {
+   "title": "O(n) 武林大会打擂台，严谨证明（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/majority-element/solutions/3744717/on-mo-er-tou-piao-fa-yan-jin-zheng-ming-ww1zv/"
+  }
+ ],
+ "189": [
+  {
+   "title": "【图解】负负得正，一图秒懂！（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/rotate-array/solutions/2784427/tu-jie-yuan-di-zuo-fa-yi-tu-miao-dong-py-ryfv/"
+  }
+ ],
+ "198": [
+  {
+   "title": "【视频讲解】动态规划入门：从记忆化搜索到递推（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/house-robber/solutions/2102725/ru-he-xiang-chu-zhuang-tai-ding-yi-he-zh-1wt1/"
+  }
+ ],
+ "199": [
+  {
+   "title": "两种方法：BFS / DFS（Python/Java/C++/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/binary-tree-right-side-view/solutions/2015061/ru-he-ling-huo-yun-yong-di-gui-lai-kan-s-r1nc/"
+  }
+ ],
+ "200": [
+  {
+   "title": "把访问过的格子插上旗子🚩（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/number-of-islands/solutions/2965773/ba-fang-wen-guo-de-ge-zi-cha-shang-qi-zi-9gs0/"
+  }
+ ],
+ "205": [],
+ "206": [
+  {
+   "title": "两种方法：递归 / 迭代，本质是尾插法和头插法（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/reverse-linked-list/solutions/1992225/you-xie-cuo-liao-yi-ge-shi-pin-jiang-tou-o5zy/"
+  }
+ ],
+ "207": [
+  {
+   "title": "DFS 三色标记法（Python/Java/C++/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/course-schedule/solutions/2992884/san-se-biao-ji-fa-pythonjavacgojsrust-by-pll7/"
+  }
+ ],
+ "208": [
+  {
+   "title": "从二叉树到二十六叉树（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/implement-trie-prefix-tree/solutions/2993894/cong-er-cha-shu-dao-er-shi-liu-cha-shu-p-xsj4/"
+  }
+ ],
+ "209": [
+  {
+   "title": "【视频】两种写法：循环外更新/循环内更新，附题单（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/minimum-size-subarray-sum/solutions/1959532/biao-ti-xia-biao-zong-suan-cuo-qing-kan-k81nh/"
+  }
+ ],
+ "210": [
+  {
+   "title": "拓扑排序：课程学习顺序（Python/Java/C++/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/course-schedule-ii/solutions/4061391/tuo-bu-pai-xu-ke-cheng-xue-xi-shun-xu-py-450w/"
+  }
+ ],
+ "215": [
+  {
+   "title": "O(n) 快速选择算法，附常见问题解答（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/kth-largest-element-in-an-array/solutions/3799769/on-kuai-su-xuan-ze-suan-fa-pythonjavaccg-lh7c/"
+  }
+ ],
+ "217": [
+  {
+   "title": "简洁写法（Python/Java/C++/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/contains-duplicate/solutions/3041934/jian-ji-xie-fa-pythonjavacgojsrust-by-en-fvw5/"
+  }
+ ],
+ "219": [
+  {
+   "title": "两种方法：枚举右维护左/定长滑动窗口（Python/Java/C++/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/contains-duplicate-ii/solutions/3041742/liang-chong-fang-fa-mei-ju-you-wei-hu-zu-kwjf/"
+  }
+ ],
+ "226": [
+  {
+   "title": "两种递归写法（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/invert-binary-tree/solutions/2713610/shi-pin-shen-ru-li-jie-di-gui-pythonjava-zhqh/"
+  }
+ ],
+ "228": [],
+ "230": [
+  {
+   "title": "中序遍历（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/kth-smallest-element-in-a-bst/solutions/2952810/zhong-xu-bian-li-pythonjavaccgojsrust-by-wc02/"
+  }
+ ],
+ "232": [],
+ "234": [
+  {
+   "title": "两种方法：递归 / 寻找中间节点+反转链表（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/palindrome-linked-list/solutions/2952645/o1-kong-jian-zuo-fa-xun-zhao-zhong-jian-rv0f3/"
+  }
+ ],
+ "236": [
+  {
+   "title": "【视频讲解】简洁写法（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/lowest-common-ancestor-of-a-binary-tree/solutions/2023872/fen-lei-tao-lun-luan-ru-ma-yi-ge-shi-pin-2r95/"
+  }
+ ],
+ "238": [
+  {
+   "title": "前后缀分解，附题单！（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/product-of-array-except-self/solutions/2783788/qian-hou-zhui-fen-jie-fu-ti-dan-pythonja-86r1/"
+  }
+ ],
+ "239": [
+  {
+   "title": "降本增笑，秒懂单调队列！附题单！（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/sliding-window-maximum/solutions/2499715/shi-pin-yi-ge-shi-pin-miao-dong-dan-diao-ezj6/"
+  }
+ ],
+ "240": [
+  {
+   "title": "【图解】排除法，一图秒懂！（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/search-a-2d-matrix-ii/solutions/2783938/tu-jie-pai-chu-fa-yi-tu-miao-dong-python-kytg/"
+  }
+ ],
+ "242": [
+  {
+   "title": "简单题，简单做（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/valid-anagram/solutions/2802865/jian-dan-ti-jian-dan-zuo-pythonjavaccgoj-m89c/"
+  }
+ ],
+ "274": [
+  {
+   "title": "没看懂题意？一张图秒懂（Python/Java/C++/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/h-index/solutions/2502837/mei-kan-dong-ti-yi-yi-zhang-tu-miao-dong-8zps/"
+  }
+ ],
+ "279": [
+  {
+   "title": "两种方法：完全背包 / BFS 最短路（Python/Java/C++/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/perfect-squares/solutions/2830762/dong-tai-gui-hua-cong-ji-yi-hua-sou-suo-3kz1g/"
+  }
+ ],
+ "283": [
+  {
+   "title": "两种方法：原地栈 / 交换元素（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/move-zeroes/solutions/2969353/kuai-man-zhi-zhen-wei-shi-yao-ke-yi-ba-s-1h8x/"
+  }
+ ],
+ "287": [
+  {
+   "title": "用基环树理解，做法同 142. 环形链表 II（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/find-the-duplicate-number/solutions/3797843/yong-ji-huan-shu-li-jie-zuo-fa-tong-142-tkoc2/"
+  }
+ ],
+ "295": [
+  {
+   "title": "如何自然引入大小堆？简洁写法！（Python/Java/C++/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/find-median-from-data-stream/solutions/3015873/ru-he-zi-ran-yin-ru-da-xiao-dui-jian-ji-4v22k/"
+  }
+ ],
+ "300": [
+  {
+   "title": "【视频】三种方法：记忆化搜索/递推/二分查找（Python/Java/C++/Go）",
+   "url": "https://leetcode.cn/problems/longest-increasing-subsequence/solutions/2147040/jiao-ni-yi-bu-bu-si-kao-dpfu-o1-kong-jia-4zma/"
+  }
+ ],
+ "322": [
+  {
+   "title": "两种方法：完全背包 / BFS 最短路（Python/Java/C++/Go）",
+   "url": "https://leetcode.cn/problems/coin-change/solutions/2119065/jiao-ni-yi-bu-bu-si-kao-dong-tai-gui-hua-21m5/"
+  }
+ ],
+ "347": [
+  {
+   "title": "桶排序，O(n) 线性做法（Python/Java/C++/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/top-k-frequent-elements/solutions/3655287/tong-pai-xu-on-xian-xing-zuo-fa-pythonja-oqq2/"
+  }
+ ],
+ "373": [
+  {
+   "title": "转化成 23 题，简单易懂（Python/Java/C++/Go）",
+   "url": "https://leetcode.cn/problems/find-k-pairs-with-smallest-sums/solutions/2286318/jiang-qing-chu-wei-shi-yao-yi-kai-shi-ya-i0dj/"
+  }
+ ],
+ "394": [
+  {
+   "title": "递归 / 用栈模拟递归（Python/Java/C++/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/decode-string/solutions/3744428/di-gui-yong-zhan-mo-ni-di-gui-pythonjava-kcsv/"
+  }
+ ],
+ "399": [
+  {
+   "title": "带权并查集（Python/Java/C++/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/evaluate-division/solutions/3805496/dai-quan-bing-cha-ji-pythonjavacgojsrust-a4a1/"
+  }
+ ],
+ "402": [],
+ "416": [
+  {
+   "title": "三种写法：记忆化搜索 / 递推 / bitset 优化（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/partition-equal-subset-sum/solutions/2785266/0-1-bei-bao-cong-ji-yi-hua-sou-suo-dao-d-ev76/"
+  }
+ ],
+ "417": [
+  {
+   "title": "逆向思维（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/pacific-atlantic-water-flow/solutions/3798401/ni-xiang-si-wei-pythonjavaccgojsrust-by-zbz19/"
+  }
+ ],
+ "435": [
+  {
+   "title": "贪心+证明（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/non-overlapping-intervals/solutions/3077218/tan-xin-zheng-ming-pythonjavaccgojsrust-3jx4f/"
+  }
+ ],
+ "437": [
+  {
+   "title": "做法和 560 题是一样的，附常见问题及其解答（Python/Java/C++/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/path-sum-iii/solutions/2784856/zuo-fa-he-560-ti-shi-yi-yang-de-pythonja-fmzo/"
+  }
+ ],
+ "438": [
+  {
+   "title": "两种方法：定长滑窗/不定长滑窗（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/find-all-anagrams-in-a-string/solutions/2969498/liang-chong-fang-fa-ding-chang-hua-chuan-14pd/"
+  }
+ ],
+ "452": [
+  {
+   "title": "教你如何思考这题（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/minimum-number-of-arrows-to-burst-balloons/solutions/2974741/qu-jian-xuan-dian-wen-ti-pythonjavaccgoj-w9am/"
+  }
+ ],
+ "525": [
+  {
+   "title": "式子变形 + 枚举右维护左（Python/Java/C++/Go）",
+   "url": "https://leetcode.cn/problems/contiguous-array/solutions/3805089/shi-zi-bian-xing-mei-ju-you-wei-hu-zuo-p-x9q2/"
+  }
+ ],
+ "543": [
+  {
+   "title": "【视频】彻底掌握直径 DP，从二叉树到一般树（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/diameter-of-binary-tree/solutions/2227017/shi-pin-che-di-zhang-wo-zhi-jing-dpcong-taqma/"
+  }
+ ],
+ "547": [],
+ "560": [
+  {
+   "title": "前缀和+哈希表：从两次遍历到一次遍历，附变形题（Python/Java/C++/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/subarray-sum-equals-k/solutions/2781031/qian-zhui-he-ha-xi-biao-cong-liang-ci-bi-4mwr/"
+  }
+ ],
+ "739": [
+  {
+   "title": "【视频】讲清楚为什么要用单调栈！两种写法：从右到左 / 从左到右",
+   "url": "https://leetcode.cn/problems/daily-temperatures/solutions/2470179/shi-pin-jiang-qing-chu-wei-shi-yao-yao-y-k0ks/"
+  }
+ ],
+ "763": [
+  {
+   "title": "本质是合并区间，简洁写法（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/partition-labels/solutions/2806706/ben-zhi-shi-he-bing-qu-jian-jian-ji-xie-ygsn8/"
+  }
+ ],
+ "875": [
+  {
+   "title": "二分答案（Python/Java/C++/C/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/koko-eating-bananas/solutions/2710324/er-fen-da-an-fu-ti-dan-pythonjavacgojsru-eb18/"
+  }
+ ],
+ "909": [
+  {
+   "title": "BFS，注意可能有环（Python/Java/C++/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/snakes-and-ladders/solutions/3690137/bfszhu-yi-ke-neng-you-huan-pythonjavacgo-xcy7/"
+  }
+ ],
+ "994": [
+  {
+   "title": "多源 BFS，附变形题（Python/Java/C++/Go/JS/Rust）",
+   "url": "https://leetcode.cn/problems/rotting-oranges/solutions/2773461/duo-yuan-bfsfu-ti-dan-pythonjavacgojsrus-yfmh/"
+  }
+ ],
+ "1004": [
+  {
+   "title": "滑动窗口（Python/Java/C++/Go）",
+   "url": "https://leetcode.cn/problems/max-consecutive-ones-iii/solutions/2126631/hua-dong-chuang-kou-yi-ge-shi-pin-jiang-yowmi/"
+  }
+ ],
+ "1143": [
+  {
+   "title": "教你一步步思考动态规划：从记忆化搜索到递推（Python/Java/C++/Go）",
+   "url": "https://leetcode.cn/problems/longest-common-subsequence/solutions/2133188/jiao-ni-yi-bu-bu-si-kao-dong-tai-gui-hua-lbz5/"
+  }
+ ]
+}
