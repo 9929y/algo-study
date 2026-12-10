@@ -1150,6 +1150,23 @@ def mock_days():
     return out
 
 
+def ling_backfill():
+    """已经定稿的旧天不会重写：给其中还没有灵神题解链接的题目行补上（只在第一个链接后插入，勾选状态不动）。"""
+    for path in glob.glob(os.path.join(ROOT, "days", "D*.md")):
+        lines = open(path, encoding="utf-8").read().split("\n")
+        changed = False
+        for i, ln in enumerate(lines):
+            m = re.search(r"<!-- [DPARMI]:(\d+)", ln)
+            if not m or "[灵神题解]" in ln or int(m.group(1)) not in LING:
+                continue
+            j = ln.find(")", ln.find("]("))
+            if ln.lstrip().startswith("- [") and j > 0:
+                lines[i] = ln[:j + 1] + ling_suffix(int(m.group(1))) + ln[j + 1:]
+                changed = True
+        if changed:
+            open(path, "w", encoding="utf-8").write("\n".join(lines))
+
+
 def write_index(all_days, today):
     """给网页用：每天的日期、主题、完成状态，以及接下来该做第几天。"""
     rows = []
@@ -1220,6 +1237,7 @@ def main():
     all_days = [frozen_summary(d, frozen[d]) for d in sorted(frozen)] + days
     write_readme(all_days)
     write_review(all_days)
+    ling_backfill()
     write_index(all_days, a.today)
     learn_end = max((d["n"] for d in days if d["learn"] or d["practice"] or d["ge"]), default=0)
     learn_done = max((d["n"] for d in days if d["learn"]), default=0)
