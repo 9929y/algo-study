@@ -130,6 +130,8 @@ for _ui, _u in enumerate(UNITS):
         TEACH.setdefault(_t, _ui)
 HOME = {pid: ui for ui, u in enumerate(UNITS) for pid in u["home"]}
 EPI_UNIT = {n: ui for ui, u in enumerate(UNITS) for n in u["episodes"] + u.get("ref_episodes", [])}
+ORDER = [0, 1, 10, 12, 11, 14, 15, 16, 17, 18, 19, 20, 21, 22, 2, 3, 4, 9, 13, 7, 8, 5, 6, 23]   # 共性链：哈希 → 递归链（树→图→回溯→DP→贪心）→ 线性扫描链 → 链表、字符串 → 位运算
+RANK = {ui: i for i, ui in enumerate(ORDER)}
 GROUP_UNITS = {g: [ui for ui, u in enumerate(UNITS) if u["group"] == g] for g in range(len(GROUPS))}
 
 
@@ -186,8 +188,11 @@ def classify(pid, topics):
         if t not in TEACH:
             return None
         units.append(TEACH[t])
-    ready = max(units) if units else 2          # 只用到数组/字符串基本操作的题，放在第一个算法单元
-    unit = max(ready, HOME.get(pid, -1))
+    # 已学章节（数组、字符串、链表、栈与队列）早就会了，不决定题排在哪；只有它们时才排进它们自己的单元
+    fresh = [u for u in units if not GROUPS[UNITS[u]["group"]].get("side")]
+    units = fresh or units
+    ready = max(units, key=RANK.get) if units else 2          # 只用到数组/字符串基本操作的题，放在第一个算法单元
+    unit = max(ready, HOME.get(pid, ready), key=RANK.get)
     if diff(pid) == "困难":
         tier = "T4"
     elif len(families(topics)) >= 2:
@@ -311,39 +316,36 @@ def build_stream(core, group_end, assess):
     """两条队列。
     学：没学过的单元的教案、视频、典型题型（每个单元 1 道，学完当场确认看懂）。
     刷：所有其余的题，按单元顺序一类一类集中做，同一类里先简单后中等，困难题和综合题放在这一组最后。"""
-    learn, drill = [], []
-    for g, uis in GROUP_UNITS.items():
-        side = GROUPS[g].get("side")
-        for ui in uis:
-            u = UNITS[ui]
-            for it in u["lessons"]:
-                total = lesson_min(it)
-                parts = max(1, math.ceil(total / SPLIT_MIN))
-                for i in range(parts):
-                    key = lesson_key(it) + (f"~{i + 1}" if parts > 1 else "")
-                    learn.append({"kind": "L", "key": key, "unit": ui, "min": r5(total / parts), "item": it,
-                                  "part": (i + 1, parts) if parts > 1 else None})
-            for n in u["episodes"]:
-                learn.append({"kind": "E", "key": str(n), "unit": ui,
-                              "min": VIDEO_MIN + SKILL_MIN * len(EPI[n].get("skills", []))})
-            if u["demo"]:
-                (drill if side else learn).append({"kind": "D", "key": str(u["demo"]), "unit": ui,
-                                                   "min": DEMO_MIN + NOTE_MIN, "tier": "D"})
-            core[ui].sort(key=lambda c: ({"简单": 0, "中等": 1, "困难": 2}[diff(c["pid"])], c["tier"], src_rank(c), c["pid"]))
-            for c in core[ui]:
-                drill.append({"kind": "P", "key": str(c["pid"]), "unit": ui, "tier": c["tier"],
-                              "min": SOLVE[diff(c["pid"])] + NOTE_MIN, "src": c["src"], "lab": c.get("lab", ui)})
-        last = uis[-1]
-        if GROUPS[g].get("summary", True):
-            learn.append({"kind": "S", "key": str(g), "unit": last, "min": SUMMARY_MIN, "group": g})
-        for c in group_end[g]:
-            drill.append({"kind": "P", "key": str(c["pid"]), "unit": last, "tier": c["tier"],
-                          "min": SOLVE[diff(c["pid"])] + NOTE_MIN, "src": c["src"], "group_end": True, "lab": c.get("lab", c["unit"])})
-        for c in assess[g]:
-            drill.append({"kind": "A", "key": str(c["pid"]), "unit": last, "min": ASSESS_MIN, "lab": c.get("lab", c["unit"])})
-    # 已学章节（数组、字符串、链表、栈与队列）的题排在最前：学新知识的阶段每天就从这些题做起
-    side = [x for x in drill if GROUPS[UNITS[x["unit"]]["group"]].get("side")]
-    return learn, side + [x for x in drill if x not in side]
+    queue = []
+    last_of = {g: max(uis, key=RANK.get) for g, uis in GROUP_UNITS.items()}
+    for ui in ORDER:
+        u = UNITS[ui]
+        g = u["group"]
+        for it in u["lessons"]:
+            total = lesson_min(it)
+            parts = max(1, math.ceil(total / SPLIT_MIN))
+            for i in range(parts):
+                key = lesson_key(it) + (f"~{i + 1}" if parts > 1 else "")
+                queue.append({"kind": "L", "key": key, "unit": ui, "min": r5(total / parts), "item": it,
+                              "part": (i + 1, parts) if parts > 1 else None})
+        for n in u["episodes"]:
+            queue.append({"kind": "E", "key": str(n), "unit": ui,
+                          "min": VIDEO_MIN + SKILL_MIN * len(EPI[n].get("skills", []))})
+        if u["demo"]:
+            queue.append({"kind": "D", "key": str(u["demo"]), "unit": ui, "min": DEMO_MIN + NOTE_MIN, "tier": "D"})
+        core[ui].sort(key=lambda c: ({"简单": 0, "中等": 1, "困难": 2}[diff(c["pid"])], c["tier"], src_rank(c), c["pid"]))
+        for c in core[ui]:
+            queue.append({"kind": "P", "key": str(c["pid"]), "unit": ui, "tier": c["tier"],
+                          "min": SOLVE[diff(c["pid"])] + NOTE_MIN, "src": c["src"], "lab": c.get("lab", ui)})
+        if ui == last_of[g]:
+            if GROUPS[g].get("summary", True):
+                queue.append({"kind": "S", "key": str(g), "unit": ui, "min": SUMMARY_MIN, "group": g})
+            for c in group_end[g]:
+                queue.append({"kind": "P", "key": str(c["pid"]), "unit": ui, "tier": c["tier"],
+                              "min": SOLVE[diff(c["pid"])] + NOTE_MIN, "src": c["src"], "group_end": True, "lab": c.get("lab", c["unit"])})
+            for c in assess[g]:
+                queue.append({"kind": "A", "key": str(c["pid"]), "unit": ui, "min": ASSESS_MIN, "lab": c.get("lab", c["unit"])})
+    return queue, []
 
 
 # ---------- 读回已完成的天 ----------
@@ -390,7 +392,7 @@ class Planner:
         self.core, self.group_end, self.assess, self.extras = select(self.cat)
         self.stream, self.side = build_stream(self.core, self.group_end, self.assess)   # 学、刷两条队列
         self.full_stream = self.stream + self.side
-        self.drill_total = len(self.side)
+        self.drill_total = sum(1 for x in self.full_stream if x["kind"] in "DPA")
         self.done = set()           # (kind, key)
         self.rev = {}               # pid -> {"next", "r", "extra"}
         self.last_seen = {}
@@ -494,10 +496,10 @@ class Planner:
         mixed_day = consolidating          # 混合练习就在复习里：到期的题本来就是各类混在一起的
         if consolidating:
             day["kind"] = "mock" if d % 2 == 0 else "mixed"
-        phase = "learn" if self.stream else "drill"
+        phase = "learn" if any(x["kind"] in "LE" for x in self.stream) else "drill"
         day["phase"] = phase
         # 刷题阶段过半以后，复习只给题名，不给知识点名：自己判断用什么方法
-        day["blind"] = phase == "drill" and len(self.side) <= self.drill_total / 2
+        day["blind"] = phase == "drill" and sum(1 for x in self.stream if x["kind"] in "DPA") <= self.drill_total / 2
 
         # 0. 周日：复盘这一周学完的知识点（翻之前的笔记和教案）
         tops = self.topics_due(d)
@@ -539,7 +541,7 @@ class Planner:
         new_cap = max(2, round(NEW_CAP * self.cap / WORK))
         cnt = {"learn": 0, "new": 0}
         if self.stream:
-            keep = int(self.cap * OLD_SHARE) if not getattr(self, "no_ramp", False) else 0
+            keep = int(self.cap * OLD_SHARE) if self.side and not getattr(self, "no_ramp", False) else 0
             keep = max(0, keep - sum(r["min"] for r in day["reviews"]))    # 复习也算旧内容：复习快，新知识就多排
             used = self._take(self.stream, day, d, used, self.cap - keep, new_cap, cnt, int(self.cap * LEARN_SHARE))
             cnt["new"] = 0
