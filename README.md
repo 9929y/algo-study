@@ -22,16 +22,16 @@
 | 12 月 14 日 周一 | [第 8 天](days/D08.md) | Dynamic Programming |  |
 | 12 月 15 日 周二 | [第 9 天](days/D09.md) | Dynamic Programming · Greedy · Intervals |  |
 | 12 月 16 日 周三 | [第 10 天](days/D10.md) | Bit & Math |  |
-| 12 月 17 日 周四 | [第 11 天](days/D11.md) | Prefix Sum & Sliding Window 练习 |  |
+| 12 月 17 日 周四 | [第 11 天](days/D11.md) | Binary Search 练习 |  |
 | 12 月 18 日 周五 | [第 12 天](days/D12.md) | Prefix Sum & Sliding Window 练习 |  |
 | 12 月 19 日 周六 | [第 13 天](days/D13.md) | Sorting & Simulation 练习 |  |
 | 12 月 20 日 周日 | [第 14 天](days/D14.md) | 周日复盘 |  |
-| 12 月 21 日 周一 | [第 15 天](days/D15.md) | Linked List 练习 |  |
+| 12 月 21 日 周一 | [第 15 天](days/D15.md) | String 练习 |  |
 | 12 月 22 日 周二 | [第 16 天](days/D16.md) | Linked List 练习 |  |
 | 12 月 23 日 周三 | [第 17 天](days/D17.md) | Stack & Queue 练习 |  |
 | 12 月 24 日 周四 | [第 18 天](days/D18.md) | Stack & Queue 练习 |  |
-| 12 月 25 日 周五 | [第 19 天](days/D19.md) | Hash Table 练习 |  |
-| 12 月 26 日 周六 | [第 20 天](days/D20.md) | Binary Tree 练习 |  |
+| 12 月 25 日 周五 | [第 19 天](days/D19.md) | Stack & Queue 练习 |  |
+| 12 月 26 日 周六 | [第 20 天](days/D20.md) | Hash Table 练习 |  |
 | 12 月 27 日 周日 | [第 21 天](days/D21.md) | Binary Tree 练习 |  |
 | 12 月 28 日 周一 | [第 22 天](days/D22.md) | Heap 练习 |  |
 | 12 月 29 日 周二 | [第 23 天](days/D23.md) | Graph 练习 |  |

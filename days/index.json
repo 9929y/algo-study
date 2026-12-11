@@ -1,5 +1,5 @@
 {
- "today": 3,
+ "today": 4,
  "days": [
   {
    "n": 1,
@@ -64,7 +64,7 @@
   {
    "n": 11,
    "date": "2026-12-17",
-   "title": "Prefix Sum & Sliding Window 练习",
+   "title": "Binary Search 练习",
    "status": ""
   },
   {
@@ -88,7 +88,7 @@
   {
    "n": 15,
    "date": "2026-12-21",
-   "title": "Linked List 练习",
+   "title": "String 练习",
    "status": ""
   },
   {
@@ -112,13 +112,13 @@
   {
    "n": 19,
    "date": "2026-12-25",
-   "title": "Hash Table 练习",
+   "title": "Stack & Queue 练习",
    "status": ""
   },
   {
    "n": 20,
    "date": "2026-12-26",
-   "title": "Binary Tree 练习",
+   "title": "Hash Table 练习",
    "status": ""
   },
   {
@@ -203,16 +203,16 @@
    "n": 34,
    "date": "2027-01-09",
    "title": "模拟面试",
-   "status": "",
-   "mock": [
-    "Binary Tree"
-   ]
+   "status": ""
   },
   {
    "n": 35,
    "date": "2027-01-10",
    "title": "混合复习",
-   "status": ""
+   "status": "",
+   "mock": [
+    "Binary Tree"
+   ]
   },
   {
    "n": 36,
@@ -242,10 +242,7 @@
    "n": 39,
    "date": "2027-01-14",
    "title": "混合复习",
-   "status": "",
-   "mock": [
-    "Dynamic Programming"
-   ]
+   "status": ""
   }
  ]
 }
