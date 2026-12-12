@@ -1,5 +1,5 @@
 {
- "today": 5,
+ "today": 6,
  "days": [
   {
    "n": 1,
@@ -29,60 +29,60 @@
    "n": 5,
    "date": "2026-12-11",
    "title": "Hash Table 练习",
-   "status": ""
+   "status": "部分完成"
   },
   {
    "n": 6,
    "date": "2026-12-12",
-   "title": "Binary Tree",
+   "title": "没空 · 休息",
    "status": ""
   },
   {
    "n": 7,
    "date": "2026-12-13",
-   "title": "Binary Tree · 周日复盘",
+   "title": "周日复盘",
    "status": ""
   },
   {
    "n": 8,
    "date": "2026-12-14",
-   "title": "Binary Tree · Graph",
+   "title": "Binary Tree",
    "status": ""
   },
   {
    "n": 9,
    "date": "2026-12-15",
-   "title": "Graph",
+   "title": "Binary Tree",
    "status": ""
   },
   {
    "n": 10,
    "date": "2026-12-16",
-   "title": "Graph",
+   "title": "Binary Tree · Graph",
    "status": ""
   },
   {
    "n": 11,
    "date": "2026-12-17",
-   "title": "Backtracking",
+   "title": "Graph",
    "status": ""
   },
   {
    "n": 12,
    "date": "2026-12-18",
-   "title": "Backtracking · Dynamic Programming",
+   "title": "Graph",
    "status": ""
   },
   {
    "n": 13,
    "date": "2026-12-19",
-   "title": "Dynamic Programming",
+   "title": "Backtracking",
    "status": ""
   },
   {
    "n": 14,
    "date": "2026-12-20",
-   "title": "Dynamic Programming · 周日复盘",
+   "title": "Backtracking · Dynamic Programming · 周日复盘",
    "status": ""
   },
   {
@@ -94,35 +94,35 @@
   {
    "n": 16,
    "date": "2026-12-22",
-   "title": "Greedy",
+   "title": "Dynamic Programming",
    "status": ""
   },
   {
    "n": 17,
    "date": "2026-12-23",
-   "title": "Greedy 练习",
+   "title": "Dynamic Programming",
    "status": ""
   },
   {
    "n": 18,
    "date": "2026-12-24",
-   "title": "Intervals",
-   "status": "",
-   "mock": [
-    "Binary Tree"
-   ]
+   "title": "Greedy",
+   "status": ""
   },
   {
    "n": 19,
    "date": "2026-12-25",
-   "title": "Two Pointers 练习",
+   "title": "Greedy 练习",
    "status": ""
   },
   {
    "n": 20,
    "date": "2026-12-26",
-   "title": "Binary Search 练习",
-   "status": ""
+   "title": "Intervals",
+   "status": "",
+   "mock": [
+    "Binary Tree"
+   ]
   },
   {
    "n": 21,
@@ -133,19 +133,19 @@
   {
    "n": 22,
    "date": "2026-12-28",
-   "title": "Heap",
+   "title": "Binary Search 练习",
    "status": ""
   },
   {
    "n": 23,
    "date": "2026-12-29",
-   "title": "Heap 练习",
+   "title": "Heap",
    "status": ""
   },
   {
    "n": 24,
    "date": "2026-12-30",
-   "title": "Linked List 练习",
+   "title": "Heap",
    "status": ""
   },
   {
@@ -157,17 +157,14 @@
   {
    "n": 26,
    "date": "2027-01-01",
-   "title": "Sorting & Simulation 练习",
+   "title": "Linked List 练习",
    "status": ""
   },
   {
    "n": 27,
    "date": "2027-01-02",
-   "title": "Bit & Math",
-   "status": "",
-   "mock": [
-    "Backtracking"
-   ]
+   "title": "Linked List 练习",
+   "status": ""
   },
   {
    "n": 28,
@@ -178,14 +175,17 @@
   {
    "n": 29,
    "date": "2027-01-04",
-   "title": "Bit & Math 练习",
+   "title": "Bit & Math",
    "status": ""
   },
   {
    "n": 30,
    "date": "2027-01-05",
-   "title": "模拟面试",
-   "status": ""
+   "title": "Bit & Math 练习",
+   "status": "",
+   "mock": [
+    "Backtracking"
+   ]
   },
   {
    "n": 31,
@@ -214,7 +214,7 @@
   {
    "n": 35,
    "date": "2027-01-10",
-   "title": "混合复习",
+   "title": "周日复盘",
    "status": ""
   },
   {
@@ -239,10 +239,13 @@
    "n": 39,
    "date": "2027-01-14",
    "title": "混合复习",
-   "status": "",
-   "mock": [
-    "Hash Table + Two Pointers + Binary Search"
-   ]
+   "status": ""
+  },
+  {
+   "n": 40,
+   "date": "2027-01-15",
+   "title": "模拟面试",
+   "status": ""
   }
  ]
 }
