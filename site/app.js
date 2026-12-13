@@ -209,6 +209,28 @@
     </label>`;
   }
 
+  // 每天按类别折叠：点一下展开，不用一直往下刷。展开状态记在浏览器里
+  const GROUPS = [
+    { key: "topic", name: "周日复盘", dot: "review" },
+    { key: "review", name: "复习", dot: "review" },
+    { key: "lesson", name: "知识点", dot: "lesson" },
+    { key: "video", name: "视频", dot: "video" },
+    { key: "problem", name: "新题", dot: "problem" },
+  ];
+  const OPEN_KEY = "algo-study:open";
+  const openSet = new Set(JSON.parse(localStorage.getItem(OPEN_KEY) || "[]"));
+  const groupOf = (it) => (it.kind === "review" && /^复习 · 知识点复盘/.test(it.label) ? "topic" : it.kind);
+
+  function groupHTML(n, g, list) {
+    if (!list.length) return "";
+    const done = list.filter((x) => x.done).length;
+    const id = `${n}:${g.key}`;
+    return `<details class="grp" data-open-id="${id}"${openSet.has(id) ? " open" : ""}>
+      <summary><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg><i class="dot ${g.dot}"></i><span class="gname">${g.name}</span><span class="gpg${done === list.length ? " full" : ""}">${done}/${list.length}</span></summary>
+      <div class="grp-list">${list.map((x) => eventHTML(n, x)).join("")}</div>
+    </details>`;
+  }
+
   function render() {
     const byDate = Object.fromEntries(index.days.map((d) => [d.date, d]));
     const days = [...Array(7)].map((_, i) => addDays(weekStart, i));
@@ -231,13 +253,8 @@
           <span class="dn">${dt.getDate()}</span>
           ${items.length ? `<span class="pg${doneN === items.length ? " full" : ""}">${doneN}/${items.length}</span>` : ""}
         </button>`;
-      const reviews = items.filter((x) => x.kind === "review");
-      const news = items.filter((x) => x.kind !== "review");
       const mock = d && d.mock ? d.mock.map((m) => `<div class="mock"><span>可约 mock</span><b>${esc(m)}</b></div>`).join("") : "";
-      const body = d
-        ? `${mock}${reviews.length ? `<div class="grp">${reviews.map((x) => eventHTML(d.n, x)).join("")}</div>` : ""}
-           ${news.length ? `<div class="grp">${news.map((x) => eventHTML(d.n, x)).join("")}</div>` : ""}`
-        : '<p class="off">不在计划内</p>';
+      const body = d ? `${mock}${GROUPS.map((g) => groupHTML(d.n, g, items.filter((x) => groupOf(x) === g.key))).join("")}` : '<p class="off">不在计划内</p>';
       const rest = d && !items.length ? `<p class="off">${esc(d.title)}</p>` : "";
       return `<section class="col${isToday ? " today" : ""}${iso(dt) < todayISO ? " past" : ""}${i === selDay ? " sel" : ""}" aria-label="${dt.getMonth() + 1} 月 ${dt.getDate()} 日 ${WEEK[dt.getDay()]}">
         ${head}<div class="col-body">${body}${rest}</div></section>`;
@@ -275,6 +292,12 @@
     toggle(+cb.dataset.n, cb.dataset.tag, cb.checked);
     const ev = cb.closest(".ev");
     ev.classList.toggle("done", cb.checked);
+    const grp = cb.closest(".grp");
+    if (grp) {
+      const a = grp.querySelectorAll(".ev").length, k = grp.querySelectorAll(".ev.done").length, gp = grp.querySelector(".gpg");
+      gp.textContent = `${k}/${a}`;
+      gp.classList.toggle("full", k === a);
+    }
     const col = cb.closest(".col");
     const all = col.querySelectorAll(".ev").length;
     const done = col.querySelectorAll(".ev.done").length;
@@ -284,6 +307,12 @@
       pg.classList.toggle("full", done === all);
     }
   });
+  $("#week").addEventListener("toggle", (e) => {
+    const id = e.target.dataset && e.target.dataset.openId;
+    if (!id) return;
+    e.target.open ? openSet.add(id) : openSet.delete(id);
+    localStorage.setItem(OPEN_KEY, JSON.stringify([...openSet]));
+  }, true);
   $("#prev").addEventListener("click", () => goWeek(addDays(weekStart, -7)));
   $("#next").addEventListener("click", () => goWeek(addDays(weekStart, 7)));
   $("#today-btn").addEventListener("click", () => goWeek(new Date()));
