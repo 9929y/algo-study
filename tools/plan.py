@@ -117,7 +117,7 @@ except FileNotFoundError:
 
 
 def ling_suffix(p):
-    return f" · [灵神题解]({LING[p][0]['url']})" if p in LING else ""
+    return ""   # 灵神题解只放在学习台（LocalCode），日历里不放
 EX = {e["id"]: e for e in SRC["exercises"]}
 for _pid, _extra in EXTRA_TOPICS.items():
     EX[_pid]["topics"] = sorted(set(EX[_pid]["topics"]) | set(_extra))
@@ -1153,20 +1153,12 @@ def mock_days():
 
 
 def ling_backfill():
-    """已经定稿的旧天不会重写：给其中还没有灵神题解链接的题目行补上（只在第一个链接后插入，勾选状态不动）。"""
+    """日历里不放灵神题解（学习台里有）：把旧天文件里留下的链接删掉，勾选状态不动。"""
     for path in glob.glob(os.path.join(ROOT, "days", "D*.md")):
-        lines = open(path, encoding="utf-8").read().split("\n")
-        changed = False
-        for i, ln in enumerate(lines):
-            m = re.search(r"<!-- [DPARMI]:(\d+)", ln)
-            if not m or "[灵神题解]" in ln or int(m.group(1)) not in LING:
-                continue
-            j = ln.find(")", ln.find("]("))
-            if ln.lstrip().startswith("- [") and j > 0:
-                lines[i] = ln[:j + 1] + ling_suffix(int(m.group(1))) + ln[j + 1:]
-                changed = True
-        if changed:
-            open(path, "w", encoding="utf-8").write("\n".join(lines))
+        text = open(path, encoding="utf-8").read()
+        new = re.sub(r" · \[灵神题解\]\([^)]*\)", "", text)
+        if new != text:
+            open(path, "w", encoding="utf-8").write(new)
 
 
 def write_index(all_days, today):
