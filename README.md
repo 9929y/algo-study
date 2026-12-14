@@ -18,7 +18,7 @@
 | 12 月 10 日 周四 | [第 4 天](days/D04.md) | Binary Tree | 部分完成 |
 | 12 月 11 日 周五 | [第 5 天](days/D05.md) | Hash Table 练习 | 部分完成 |
 | 12 月 12 日 周六 | [第 6 天](days/D06.md) | 没空 · 休息 | 部分完成 |
-| 12 月 13 日 周日 | [第 7 天](days/D07.md) | 周日复盘 | 部分完成 |
+| 12 月 13 日 周日 | [第 7 天](days/D07.md) | 周日复盘 |  |
 | 12 月 14 日 周一 | [第 8 天](days/D08.md) | Binary Tree |  |
 | 12 月 15 日 周二 | [第 9 天](days/D09.md) | Binary Tree |  |
 | 12 月 16 日 周三 | [第 10 天](days/D10.md) | Binary Tree · Graph |  |
