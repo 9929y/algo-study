@@ -149,18 +149,16 @@ for f in files:
                         ta = next((aa for s, e, aa in ARTS if s <= RAW.find(f'id="{H[tk][1]}"') < e), None) if H[tk][1] else None
                         if ta and ta != art_of(a):
                             errs.append(f"{where} 典型题在 {ta} 章，知识点链接却在 {art_of(a)} 章")
+            # 有对应视频的题，每次出现都要带全部链接，一个不多一个不少
+            got = [(lab.split("：")[0], href) for lab, href in links[1:] if "bilibili.com" in href]
+            want = [(k, e["video"]) for k, e in plan.videos_of(pid)]
+            if got != want:
+                errs.append(f"{where} 第 {pid} 题视频链接不对：有 {got}，应为 {want}")
             for lab, href in links[1:]:
-                if lab.startswith("视频："):
-                    e = next((x for x in plan.EPI.values() if x["video"] == href), None)
-                    if not e or e["videoTitle"].split(" · ")[1] != lab[3:]:
-                        errs.append(f"{where} 视频「{lab}」链接不对")
-                        continue
-                    n = int(e["number"])
-                    ui = plan.UNIT_OF.get(pid) if kind in "RMI" else plan.PROB_INFO.get(pid, (None,))[0]
-                    ok = pid in e["examples"] or pid in [x["id"] for x in e["homework"]] or (
-                        ui is not None and (n in plan.UNITS[ui]["ref_episodes"] or n in plan.UNITS[ui]["episodes"]))
-                    if not ok:
-                        errs.append(f"{where} 视频第 {n} 集和第 {pid} 题无关")
+                if "：" in lab and "bilibili.com" in href:
+                    e = next(x for x in plan.EPI.values() if x["video"] == href)
+                    if e["videoTitle"].split(" · ")[1] != lab.split("：", 1)[1]:
+                        errs.append(f"{where} 视频「{lab}」名字和链接对不上")
 
 # 多知识点的题：今天起的每一天，前置没学完之前不能出现（同一天里前置要排在上面）
 today = json.load(open(os.path.join(ROOT, "days", "index.json"), encoding="utf-8"))["today"]

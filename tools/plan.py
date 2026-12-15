@@ -981,20 +981,43 @@ def know_link(pid):
     return name or _clean(_heads()[k][2]), lesson_link(a)
 
 
-def video_of(pid, unit):
-    """题后附的 B 站视频：视频正好讲了这道题就附那一集；已学章节没讲到这题，附讲这个方法的那一集。"""
-    for n in sorted(EPI, key=int):
-        e = EPI[n]
-        if pid in e["examples"] or pid in [h["id"] for h in e["homework"]]:
-            return e
-    if unit is not None and UNITS[unit].get("ref_episodes"):
-        return EPI[UNITS[unit]["ref_episodes"][0]]
-    return None
+RELATED = {int(k): v for k, v in json.load(open(os.path.join(ROOT, "data", "related_videos.json"), encoding="utf-8")).items()
+           if k.isdigit()}
 
 
-def video_suffix(pid, unit):
-    e = video_of(pid, unit)
-    return f" · [视频：{e['videoTitle'].split(' · ')[1]}]({e['video']})" if e else ""
+def videos_of(pid):
+    """这道题对应的灵神视频 [(本题 / 同方法, 那一集)]：例题排前面，然后是课后作业和同方法的题。"""
+    ids = lambda xs: {x["id"] if isinstance(x, dict) else x for x in xs or []}
+    exact = [EPI[n] for n in sorted(EPI, key=int) if pid in ids(EPI[n]["examples"])]
+    method = [EPI[n] for n in sorted(EPI, key=int) if EPI[n] not in exact
+              and (pid in ids(EPI[n]["homework"]) | ids(EPI[n].get("extra")) or int(n) in RELATED.get(pid, []))]
+    return [("本题视频", e) for e in exact] + [("同方法视频", e) for e in method]
+
+
+def video_suffix(pid, blind=False):
+    """题后的视频链接。要自己判断方法的那些天（blind）只写「本题视频」，不写方法名，免得剧透。"""
+    return "".join(f" · [{kind}{'' if blind else '：' + e['videoTitle'].split(' · ')[1]}]({e['video']})"
+                   for kind, e in videos_of(pid))
+
+
+VIDEO_LINK = re.compile(r" · \[(?:本题|同方法)?视频(?:：[^\]]*)?\]\(https://www\.bilibili\.com/[^)]*\)")
+
+
+def video_backfill():
+    """已经过去的天和今天的文件也补上视频链接；勾选状态不动。"""
+    for path in glob.glob(os.path.join(ROOT, "days", "D*.md")):
+        text = open(path, encoding="utf-8").read()
+        out = []
+        for line in text.split("\n"):
+            m = re.search(r" <!-- [DPARMI]:(\d+)(?:-\d+)? -->", line)
+            if m and line.startswith("- ["):
+                blind = LC[int(m.group(1))]["title"] in line.split("](")[0]
+                body = VIDEO_LINK.sub("", line[:m.start()])
+                line = body + video_suffix(int(m.group(1)), blind) + line[m.start():]
+            out.append(line)
+        new = "\n".join(out)
+        if new != text:
+            open(path, "w", encoding="utf-8").write(new)
 
 
 def problem_label(pid):
@@ -1061,11 +1084,11 @@ def day_blocks(day):
             lab = problem_label(p).replace(" · ", " · 典型题型 · ", 1)
             kn, kh = know_link(p)
             new.append(f"- [ ] [{lab}]({LOCAL}{LC[p]['slug']}){ling_suffix(p)} · [知识点：{kn}]({kh})"
-                       f"{struct_suffix(p, PROB_INFO.get(p, (s['unit'],))[0], day['n'])}{video_suffix(p, s['unit'])} <!-- {k}:{p} -->")
+                       f"{struct_suffix(p, PROB_INFO.get(p, (s['unit'],))[0], day['n'])}{video_suffix(p)} <!-- {k}:{p} -->")
         elif k in "DPA":
             p = int(s["key"])
             new.append(f"- [ ] [{problem_label(p)}]({LOCAL}{LC[p]['slug']}){ling_suffix(p)}"
-                       f"{struct_suffix(p, s.get('lab', s.get('unit')), day['n'])}{video_suffix(p, s.get('lab', s.get('unit')))} <!-- {k}:{p} -->")
+                       f"{struct_suffix(p, s.get('lab', s.get('unit')), day['n'])}{video_suffix(p)} <!-- {k}:{p} -->")
         elif k == "K":
             g = s["group"]
             qs = " / ".join(GROUPS[g].get("compare", []))
@@ -1075,11 +1098,11 @@ def day_blocks(day):
         elif k in "RMI":
             p = s["pid"]
             tag = f"R:{p}-{s['round']}" if k == "R" else f"{k}:{p}"
-            if day.get("blind"):        # 不写知识点、不附视频：看题名自己判断用什么方法
-                review.append(f"- [ ] [复习 · {LC[p]['title']} · {DIFF_NAME[diff(p)]}]({LOCAL}{LC[p]['slug']}){ling_suffix(p)} <!-- {tag} -->")
+            if day.get("blind"):        # 不写知识点：看题名自己判断用什么方法；视频链接留着，但不写方法名
+                review.append(f"- [ ] [复习 · {LC[p]['title']} · {DIFF_NAME[diff(p)]}]({LOCAL}{LC[p]['slug']}){ling_suffix(p)}{video_suffix(p, blind=True)} <!-- {tag} -->")
             else:
                 review.append(f"- [ ] [复习 · {problem_label(p)}]({LOCAL}{LC[p]['slug']}){ling_suffix(p)}"
-                              f"{struct_suffix(p, PROB_INFO.get(p, (UNIT_OF.get(p),))[0], day['n'])}{video_suffix(p, UNIT_OF.get(p))} <!-- {tag} -->")
+                              f"{struct_suffix(p, PROB_INFO.get(p, (UNIT_OF.get(p),))[0], day['n'])}{video_suffix(p)} <!-- {tag} -->")
         i += 1
     return {"复习": review, "新内容": new}
 
@@ -1263,6 +1286,7 @@ def main():
     write_readme(all_days)
     write_review(all_days)
     ling_backfill()
+    video_backfill()
     write_index(all_days, a.today)
     learn_end = max((d["n"] for d in days if d["learn"] or d["practice"] or d["ge"]), default=0)
     learn_done = max((d["n"] for d in days if d["learn"]), default=0)
