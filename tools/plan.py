@@ -40,7 +40,7 @@ PACE_STEP = 0.05        # 最近几天每全部做完一天，后面每天多排
 # 两个阶段：先学（新知识为主、复习为辅），全部学完后刷题（新题为主）
 LEARN_SHARE = 0.6       # 学的阶段：新知识最多占一天的六成
 OLD_SHARE = 0.25        # 学的阶段每天约四分之一给「旧内容」：复习 + 已学章节的题（数组、字符串、链表、栈与队列……）。复习省下的时间留给新知识
-REVIEW_SHARE = {"learn": 0.25, "drill": 0.35}   # 复习每天的上限；到期的题超出就顺延
+REVIEW_SHARE = {"learn": 0.25, "drill": 0.35, "after": 0.65}   # 复习每天的上限；到期的题超出就顺延
 TOPIC_MIN = 8           # 每个知识点（Hash Table、Binary Tree……）至少 8 道题，从刷题台已有的题里补
 EASY_ROUNDS = 3         # 简单题只复习 3 轮（第 1、7、14 天），中等和困难题 5 轮
 WEEK = "一二三四五六日"
@@ -61,14 +61,15 @@ WRAP_MIN = 15           # 单元整理（填方法笔记）
 SUMMARY_MIN = 40        # 组末：读本章小结 + 写对比笔记
 ASSESS_MIN = 45         # 阶段检测每题限时 45 分钟
 MIXED_MIN = 25          # 混合练习每题
-MIXED_N = 8
+MIXED_N = 5             # 一天最多几道；只排遍数还不够的题
 MOCK_MIN = 45
 GAPS = [1, 2, 4, 7, 16]     # 复习间隔：做完后第 1、3、7、14、30 天
 EXTRA_GAPS = [3, 11]        # 选做题只复习两次：第 3、14 天
 EASY_GAPS = [1, 6, 7]       # 简单题：做完后第 1、7、14 天
 TOPIC_REVIEW_MIN = 60       # 每周日：复盘这一周学完的知识点（翻笔记、教案小结，回答对比问题）
 TOPIC_DAY = 6               # 周日（Monday = 0）
-TAIL_DAYS = 10              # 新内容学完后的巩固天数
+PASSES = {"简单": 3, "中等": 7, "困难": 7}   # 每道题一共做几遍（含第一次）：复习轮次不够的，用混合练习补。全部达标计划才结束，不设固定结束日期
+PASS_GAP = 3                # 补遍数时，离上一次做至少隔 3 天
 SPLIT_MIN = 80              # 教案一节超过 80 分钟就拆成几次读，避免一次读太久
 
 LOCAL = "http://127.0.0.1:8100/problems/"
@@ -410,6 +411,7 @@ class Planner:
         self.done = set()           # (kind, key)
         self.rev = {}               # pid -> {"next", "r", "extra"}
         self.last_seen = {}
+        self.passes = {}            # pid -> 一共做了几遍（新题、复习、混合练习、模拟面试都算）
         self.unit_of = {}
         self.recall_queue = []      # 昨天学的内容的问题，今天早上回忆
         self.days = []
@@ -450,10 +452,26 @@ class Planner:
                 out.append(g)
         return out
 
+    def saw(self, pid, d):
+        self.last_seen[pid] = d
+        self.passes[pid] = self.passes.get(pid, 0) + 1
+
+    def lacking(self, pid):
+        """把剩下的复习都做完，还差几遍才达标。"""
+        st, easy = self.rev[pid], diff(pid) == "简单"
+        rounds = len(EXTRA_GAPS) if st["extra"] else (EASY_ROUNDS if easy else len(GAPS))
+        left = max(0, rounds - st["r"]) if st["next"] is not None else 0
+        return PASSES[diff(pid)] - self.passes.get(pid, 0) - left
+
+    def finished(self):
+        """新题、复习都做完，每道题的遍数也都够了。"""
+        return (not any(s["kind"] != "|" for s in self.stream + self.side)
+                and all(st["next"] is None and self.lacking(p) <= 0 for p, st in self.rev.items()))
+
     def solved(self, pid, d, unit=None, extra=False):
         gaps = EXTRA_GAPS if extra else GAPS
         self.rev[pid] = {"next": d + gaps[0], "r": 0, "extra": extra}
-        self.last_seen[pid] = d
+        self.saw(pid, d)
         if unit is not None:
             self.unit_of[pid] = unit
 
@@ -470,7 +488,7 @@ class Planner:
             st["r"] += 2 if level == 4 else 1
             rounds = EASY_ROUNDS if diff(pid) == "简单" and not st["extra"] else len(gaps)
             st["next"] = d + gaps[st["r"]] if st["r"] < min(rounds, len(gaps)) else None
-        self.last_seen[pid] = d
+        self.saw(pid, d)
 
     def due(self, d):
         out = [p for p, s in self.rev.items() if s["next"] is not None and s["next"] <= d]
@@ -526,7 +544,7 @@ class Planner:
             used += t
 
         # 1. 先复习到期的题
-        cap = int(self.cap * REVIEW_SHARE[phase])
+        cap = int(self.cap * REVIEW_SHARE["after" if consolidating else phase])   # 新题做完后，时间主要给复习
         rv = 0
         for pid in self.due(d):
             st = self.rev[pid]
@@ -613,6 +631,8 @@ class Planner:
         reviewed = {r["pid"] for r in day["reviews"]}
         pool = [p for p in self.unit_of if p not in reviewed]
         pool.sort(key=lambda p: (self.last_seen.get(p, 0), p))
+        short = {p for p in pool if self.lacking(p) > 0 and d - self.last_seen.get(p, 0) >= PASS_GAP}
+        pool.sort(key=lambda p: p not in short)     # 遍数不够的排最前，其余顺序不变
         if mock:
             meds = [p for p in pool if diff(p) == "中等"]
             hards = [p for p in pool if diff(p) == "困难"]
@@ -620,22 +640,18 @@ class Planner:
                 day["mock"].append({"pid": p, "min": MOCK_MIN})
                 day["seq"].append(("I", day["mock"][-1]))
                 used += MOCK_MIN
-                self.last_seen[p] = d
+                self.saw(p, d)
             used += 15
             pool = [p for p in pool if p not in {m["pid"] for m in day["mock"]}]
-        picked, units = [], set()
-        n_units = len(set(self.unit_of.values()))
+        picked = []
         for p in pool:
             if len(picked) >= MIXED_N or used + MIXED_MIN > self.cap:
                 break
-            u = self.unit_of.get(p)
-            if u in units and len(units) < n_units:
-                continue
-            picked.append(p)
-            units.add(u)
-            used += MIXED_MIN
+            if p in short:
+                picked.append(p)
+                used += MIXED_MIN
         for p in picked:
-            self.last_seen[p] = d
+            self.saw(p, d)
             day["mixed"].append({"pid": p, "min": MIXED_MIN})
             day["seq"].append(("M", day["mixed"][-1]))
         return used
@@ -709,7 +725,7 @@ class Planner:
                         self.reviewed(pid, d, r["level"] or 3)
                 elif k in "MI" and r["done"]:
                     pid = int(key)
-                    self.last_seen[pid] = d
+                    self.saw(pid, d)
                     if pid in self.rev and r["level"] in (1, 2):
                         self.rev[pid]["next"] = d + 1
                     elif pid in self.rev and r["level"] == 4:
@@ -727,17 +743,15 @@ class Planner:
             self.set_pace(frozen if pace_src is None else pace_src)
         if frozen:
             self.replay(frozen)
-        d, end = today, None
+        d = today
         while True:
             self.plan_day(d)
             self.note_topics(d)
-            if not any(s["kind"] != "|" for s in self.stream + self.side) and end is None:
-                end = d + TAIL_DAYS
-            if end is not None and d >= end:
+            if self.finished():
                 break
             d += 1
-            if d > 150:
-                sys.exit("排程超过 150 天，检查参数")
+            if d > 200:
+                sys.exit("排程超过 200 天，检查参数")
         return self.days
 
 
@@ -898,6 +912,8 @@ def short_title(day):
     """日历格子标题：当天新学的知识点（英文）。"""
     if day.get("free"):
         return day["free"]
+    if not day["seq"]:
+        return "没有到期的题 · 休息"
     names = []
     for k, s in day["seq"]:
         if k in "LE" and TOPIC_EN[s["unit"]] not in names:
@@ -1083,6 +1099,7 @@ def write_readme(days):
          "打卡页：**https://9929y.github.io/algo-study/**", "",
          "每天从上往下做：先复习，再学知识点、做新题。勾一下就自动保存；每天凌晨 3 点（洛杉矶时间）按勾选自动重排后面的天。", "",
          "分两个阶段：先学（新知识为主，每个知识点学完做 1 道典型题型，复习为辅），全部学完后刷题（一类一类集中做，同一类先简单后中等；复习按第 1、3、7、14、30 天到期才做，简单题只在第 1、7、14 天）。每周日留 1 小时复盘这一周学完的知识点：翻笔记和本章小结，回答对比问题。刷题阶段过半后，复习只写题名，自己判断用什么方法。", "",
+         "遍数：每道题至少 3 遍，中等题和难题至少 5 遍、目标 7 遍（含第一次；复习轮次不够的用混合练习和模拟面试补）。不设固定结束日期，全部达标才结束。", "",
          "时间：12/8 到 1/17 每天 10 小时（含休息），1/18 6 小时，1/19 搬家不排，1/20 起每天 8 小时。前几十道新题按更慢的速度排；复习按做过的题算得更快（第二天复习按 2/3 时间），复习省下的时间自动多排新知识；最近 3 天没做完的多，后面每天就自动少排一些（最低 60%）；每天都做完、或者提前做了后面几天的内容，后面每天就自动多排（最高 130%）。", "",
          "刷题链接要先在 Mac 上启动 LocalCode（双击 `~/Developer/leetcode-offline/start.command`）。", "",
          "| 日期 | 第几天 | 内容 | 完成 |", "|---|---|---|---|"]
@@ -1214,11 +1231,11 @@ def main():
     pace_src = {d: v for d, v in frozen.items() if d < a.today or not (a.keep_today or a.today == 1)}   # 今天还没做完，不算节奏
     if plan_frozen:
         last = max(plan_frozen)
-        ahead = [dict(r, ahead=True) for n, fz in read_frozen(150).items() if n > last
+        ahead = [dict(r, ahead=True) for n, fz in read_frozen(200).items() if n > last
                  for r in fz["rows"] if r["done"] or r["failed"]]
         if ahead:
             # 写回最后一个已过去的天的文件里，后面再重排时还记得这些做过了
-            lines = [m.group(0).strip() for n, fz in read_frozen(150).items() if n > last
+            lines = [m.group(0).strip() for n, fz in read_frozen(200).items() if n > last
                      for m in LINE.finditer(fz["text"]) if m.group(1).lower() == "x"]
             lp = os.path.join(ROOT, "days", f"D{last:02d}.md")
             with open(lp, "a", encoding="utf-8") as f:

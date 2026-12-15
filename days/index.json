@@ -41,7 +41,7 @@
    "n": 7,
    "date": "2026-12-13",
    "title": "周日复盘",
-   "status": "部分完成"
+   "status": "✅"
   },
   {
    "n": 8,
@@ -53,7 +53,7 @@
    "n": 9,
    "date": "2026-12-15",
    "title": "Binary Tree",
-   "status": ""
+   "status": "部分完成"
   },
   {
    "n": 10,
@@ -76,7 +76,7 @@
   {
    "n": 13,
    "date": "2026-12-19",
-   "title": "Graph",
+   "title": "Graph · Backtracking",
    "status": ""
   },
   {
@@ -88,7 +88,7 @@
   {
    "n": 15,
    "date": "2026-12-21",
-   "title": "Backtracking · Dynamic Programming",
+   "title": "Dynamic Programming",
    "status": ""
   },
   {
@@ -112,25 +112,25 @@
   {
    "n": 19,
    "date": "2026-12-25",
-   "title": "Dynamic Programming",
+   "title": "Greedy",
    "status": ""
   },
   {
    "n": 20,
    "date": "2026-12-26",
-   "title": "Greedy",
+   "title": "Intervals",
    "status": ""
   },
   {
    "n": 21,
    "date": "2026-12-27",
-   "title": "Intervals · 周日复盘",
+   "title": "周日复盘",
    "status": ""
   },
   {
    "n": 22,
    "date": "2026-12-28",
-   "title": "Intervals 练习",
+   "title": "Two Pointers 练习",
    "status": ""
   },
   {
@@ -154,7 +154,7 @@
   {
    "n": 26,
    "date": "2027-01-01",
-   "title": "Heap",
+   "title": "Heap 练习",
    "status": ""
   },
   {
@@ -172,17 +172,17 @@
   {
    "n": 29,
    "date": "2027-01-04",
-   "title": "Linked List 练习",
-   "status": ""
-  },
-  {
-   "n": 30,
-   "date": "2027-01-05",
    "title": "Sorting & Simulation 练习",
    "status": "",
    "mock": [
     "Backtracking"
    ]
+  },
+  {
+   "n": 30,
+   "date": "2027-01-05",
+   "title": "Bit & Math",
+   "status": ""
   },
   {
    "n": 31,
@@ -199,7 +199,7 @@
   {
    "n": 33,
    "date": "2027-01-08",
-   "title": "Bit & Math 练习",
+   "title": "混合复习",
    "status": ""
   },
   {
@@ -230,13 +230,20 @@
    "n": 38,
    "date": "2027-01-13",
    "title": "模拟面试",
-   "status": ""
+   "status": "",
+   "mock": [
+    "Binary Tree"
+   ]
   },
   {
    "n": 39,
    "date": "2027-01-14",
    "title": "混合复习",
-   "status": ""
+   "status": "",
+   "mock": [
+    "Hash Table + Two Pointers + Binary Search",
+    "Heap + Graph"
+   ]
   },
   {
    "n": 40,
@@ -254,12 +261,144 @@
    "n": 42,
    "date": "2027-01-17",
    "title": "模拟面试",
-   "status": ""
+   "status": "",
+   "mock": [
+    "Prefix Sum & Sliding Window + Sorting & Simulation + String",
+    "Linked List + Stack & Queue",
+    "Dynamic Programming",
+    "Greedy + Intervals + Bit & Math"
+   ]
   },
   {
    "n": 43,
    "date": "2027-01-18",
    "title": "混合复习",
+   "status": ""
+  },
+  {
+   "n": 44,
+   "date": "2027-01-19",
+   "title": "搬家 · 休息",
+   "status": ""
+  },
+  {
+   "n": 45,
+   "date": "2027-01-20",
+   "title": "混合复习",
+   "status": ""
+  },
+  {
+   "n": 46,
+   "date": "2027-01-21",
+   "title": "模拟面试",
+   "status": ""
+  },
+  {
+   "n": 47,
+   "date": "2027-01-22",
+   "title": "混合复习",
+   "status": ""
+  },
+  {
+   "n": 48,
+   "date": "2027-01-23",
+   "title": "模拟面试",
+   "status": ""
+  },
+  {
+   "n": 49,
+   "date": "2027-01-24",
+   "title": "混合复习",
+   "status": ""
+  },
+  {
+   "n": 50,
+   "date": "2027-01-25",
+   "title": "模拟面试",
+   "status": ""
+  },
+  {
+   "n": 51,
+   "date": "2027-01-26",
+   "title": "混合复习",
+   "status": ""
+  },
+  {
+   "n": 52,
+   "date": "2027-01-27",
+   "title": "模拟面试",
+   "status": ""
+  },
+  {
+   "n": 53,
+   "date": "2027-01-28",
+   "title": "混合复习",
+   "status": ""
+  },
+  {
+   "n": 54,
+   "date": "2027-01-29",
+   "title": "模拟面试",
+   "status": ""
+  },
+  {
+   "n": 55,
+   "date": "2027-01-30",
+   "title": "没有到期的题 · 休息",
+   "status": ""
+  },
+  {
+   "n": 56,
+   "date": "2027-01-31",
+   "title": "模拟面试",
+   "status": ""
+  },
+  {
+   "n": 57,
+   "date": "2027-02-01",
+   "title": "复习",
+   "status": ""
+  },
+  {
+   "n": 58,
+   "date": "2027-02-02",
+   "title": "模拟面试",
+   "status": ""
+  },
+  {
+   "n": 59,
+   "date": "2027-02-03",
+   "title": "复习",
+   "status": ""
+  },
+  {
+   "n": 60,
+   "date": "2027-02-04",
+   "title": "模拟面试",
+   "status": ""
+  },
+  {
+   "n": 61,
+   "date": "2027-02-05",
+   "title": "复习",
+   "status": ""
+  },
+  {
+   "n": 62,
+   "date": "2027-02-06",
+   "title": "模拟面试",
+   "status": ""
+  },
+  {
+   "n": 63,
+   "date": "2027-02-07",
+   "title": "复习",
+   "status": ""
+  },
+  {
+   "n": 64,
+   "date": "2027-02-08",
+   "title": "模拟面试",
    "status": ""
   }
  ]
