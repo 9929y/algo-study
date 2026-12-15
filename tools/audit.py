@@ -162,6 +162,23 @@ for f in files:
                     if not ok:
                         errs.append(f"{where} 视频第 {n} 集和第 {pid} 题无关")
 
+# 多知识点的题：今天起的每一天，前置没学完之前不能出现（同一天里前置要排在上面）
+today = json.load(open(os.path.join(ROOT, "days", "index.json"), encoding="utf-8"))["today"]
+seen = set()
+for f in files:
+    day = int(re.search(r"D(\d+)", f).group(1))
+    for ln in open(f, encoding="utf-8"):
+        if not ln.startswith("- ["):
+            continue
+        for k, key in re.findall(r"<!-- (\w):([\w\-~]+) -->", ln):
+            if k in "DPA" and day >= today:
+                miss = [x for x in plan.NEEDS.get(int(key), ([], None))[0]
+                        if x not in {(a, b.split("~")[0]) for a, b in seen}]
+                if miss:
+                    errs.append(f"D{day:02d} 第 {key} 题排在前置知识点之前：还缺 {miss}")
+            if day >= today or ln.startswith("- [x]"):
+                seen.add((k, key))
+
 print(f"检查了 {len(files)} 天、{n_links} 条链接")
 for e in errs:
     print("错误", e)

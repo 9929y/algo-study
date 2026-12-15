@@ -20,7 +20,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from units import EXTRA_TOPICS, FAMILIES, GROUPS, KNOWN, UNITS  # noqa: E402
+from units import EXTRA_TOPICS, FAMILIES, GROUPS, KNOWN, NEEDS, UNITS  # noqa: E402
 
 # ---------- 时间模型（分钟）----------
 WORK = 300              # 每天专注 5 小时；每 50 分钟休息 10 分钟，合计 6 小时
@@ -345,7 +345,21 @@ def build_stream(core, group_end, assess):
                               "min": SOLVE[diff(c["pid"])] + NOTE_MIN, "src": c["src"], "group_end": True, "lab": c.get("lab", c["unit"])})
             for c in assess[g]:
                 queue.append({"kind": "A", "key": str(c["pid"]), "unit": ui, "min": ASSESS_MIN, "lab": c.get("lab", c["unit"])})
-    return queue, []
+    return place_after_needs(queue), []
+
+
+def place_after_needs(queue):
+    """多知识点的题挪到它最后一个前置知识点后面（units.NEEDS）。"""
+    for pid, (_, after) in NEEDS.items():
+        i = next((i for i, x in enumerate(queue) if x["kind"] in "DPA" and x["key"] == str(pid)), None)
+        if i is None:
+            continue
+        s = queue.pop(i)
+        j = next(j for j, x in enumerate(queue) if (x["kind"], x["key"]) == after)
+        s = dict(s, kind="P", unit=queue[j]["unit"], tier=s.get("tier", "T2"), group_end=False)   # 标签 lab 不变，仍写它自己的知识点
+        s["min"] = SOLVE[diff(pid)] + NOTE_MIN
+        queue.insert(j + 1, s)
+    return queue
 
 
 # ---------- 读回已完成的天 ----------
