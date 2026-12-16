@@ -29,8 +29,8 @@ EXTRA_TOPICS = {
 # 排课按顺序来，所以挪到后面就不会提前出现；audit.py 会逐题核对前置。
 NEEDS = {
     36: ([("L", "learn-graph-intro"), ("L", "heading-learn-bfsdfs"), ("D", "200")], ("P", "130")),   # 有效的数独：哈希 + 二维数组
-    525: ([("P", "560")], ("P", "438")),    # 连续数组：哈希 + 前缀和，先做「和为 K 的子数组」
-    437: ([("P", "560")], ("P", "438")),    # 路径总和 III：树 + 前缀和 + 哈希，先做「和为 K 的子数组」
+    525: ([("P", "560")], ("P", "238")),    # 连续数组：哈希 + 前缀和，先做「和为 K 的子数组」
+    437: ([("P", "560")], ("P", "238")),    # 路径总和 III：树 + 前缀和 + 哈希，先做「和为 K 的子数组」
     33: ([("P", "153")], ("P", "162")),     # 搜索旋转排序数组：先会找峰值、找旋转点
     2: ([("P", "206"), ("D", "21")], ("D", "21")),   # 两数相加：链表，不用等数学那一节
     402: ([("D", "739")], ("P", "150")),    # 移掉 K 位数字：贪心 + 单调栈
@@ -60,15 +60,27 @@ COMBO = {
 # 只是另一种解法，不会也能做
 OPTIONAL = {300: "二分查找", 287: "二分查找", 42: "单调栈"}
 
-# 模块顺序：树 → 堆 → 图 → 工具重温（TOOLS）→ 回溯 → 动态规划 → 贪心 → 区间 → 位运算与数学，新知识到这里学完；
+# 模块顺序（主线）：树 → 堆 → 图 → 回溯 → 动态规划 → 贪心 → 区间 → 位运算与数学，新知识到这里学完；
 # 然后做线性结构剩下的题：双指针 → 滑窗与前缀和 → 二分 → 栈与队列 → 链表 → 矩阵 → 字符串。
 ORDER = [0, 1, 10, 12, 11, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 2, 4, 3, 9, 7, 8, 5, 6]
 
-# 工具重温：学回溯和动态规划之前，把后面要用的线性结构过一遍（灵神：前面的专题是后面的工具）。
-# 每个知识点重温教案一小节，再做 1 道典型题；视频只附在题后，不单独排
-TOOLS = ["L:learn-array-two-pointers", "L:learn-string-palindrome", "D:125", "L:learn-array-window", "D:209",
-         "L:learn-array-prefix", "P:560", "L:learn-array-binary", "D:34", "L:stack-parentheses", "P:20",
-         "L:linked-reversal", "P:206", "P:114"]
+# 灵神的路径是两条并行的线：工具线（滑动窗口 → 二分 → 枚举与前缀和 → 栈、队列、堆）和递归线（二叉树 → 网格图 → 回溯 → 动态规划）。
+# 主线学递归线；工具线每天只排一组（重温教案一小节 + 典型题），新知识学完前全部过一遍。
+# (名称, 这一组, 主线里哪几项之前必须先做完)：到了那一项还没轮到，就提前到那一项前面
+TOOL_LINE = [
+    ("队列", ["L:learn-queue", "P:232"], ["L:tree-level-order", "E:13"]),
+    ("滑动窗口", ["L:learn-array-window", "D:209", "P:438"], []),
+    ("二分", ["L:learn-array-binary", "D:34"], ["E:20"]),
+    ("枚举与前缀和", ["L:learn-array-prefix", "P:560"], []),
+    ("栈", ["L:stack-parentheses", "P:20", "P:155"], ["P:22"]),
+    ("双指针", ["L:learn-array-two-pointers", "L:learn-string-palindrome", "D:125"], ["P:131"]),
+    ("链表反转", ["L:linked-reversal", "P:206", "P:114"], []),
+    ("堆", ["L:heap-top-k"], []),
+    ("单调栈", ["L:video-monotonic-stack", "D:739"], []),
+    ("快慢指针", ["L:linked-fast-slow", "D:141"], []),
+    ("单调队列与中心扩展", ["L:video-monotonic-deque", "L:string-center-expansion"], ["P:5"]),
+    ("合并链表", ["L:linked-merge", "D:21"], []),
+]
 # 教案小节和视频要放在一起的：(这几项, 放在哪一项前面, 单元)
 PLACE = [
     # 第 23 集（树的直径与最大路径和）是树形动态规划的第一集：和它的题 543、124 接在第 22 集后、第 24 集前
@@ -76,11 +88,13 @@ PLACE = [
     # 教案「最长递增子序列」紧接着第 20 集，「状态设计」（用股票举例）紧接着第 21 集
     (["L:learn-algo-dp-s3-video-dp-state"], "E:20", 19),
     (["L:video-dp-state"], "E:21", 19),
+    # 教案「层序遍历」紧接着第 13 集
+    (["L:tree-level-order"], "E:13", 11),
 ]
 # 学这一项之前必须先学过的（audit.py 每次检查）。视频另外还必须按灵神的集数顺序
 BEFORE = {
     "L:heading-learn-backtrack": ["E:9"], "E:14": ["L:heading-learn-backtrack"],
-    "L:learn-graph-intro": ["E:13"], "L:learn-heap-intro": ["L:learn-tree-intro"],
+    "E:13": ["L:tree-level-order", "L:learn-queue"], "L:learn-graph-intro": ["E:13"], "L:learn-heap-intro": ["L:learn-tree-intro"],
     "E:17": ["L:learn-array-dp-learn-knapsack-learn-dpadvanced-learn-algo-dp-s3", "E:14"],
     "L:learn-knapsack-video-dp-interval": ["E:17"], "E:18": ["L:learn-knapsack-video-dp-interval"],
     "L:learn-algo-dp-s3-video-dp-state": ["E:17"], "E:20": ["L:learn-algo-dp-s3-video-dp-state", "L:learn-array-binary"],
@@ -91,8 +105,6 @@ BEFORE = {
     "L:heading-learn-greedy": ["L:learn-heap-methods", "E:17"],
     "L:heading-learn-interval": ["L:learn-array-sort", "L:heading-learn-greedy"],
 }
-TOOLS_BEFORE = 15       # 排在这个单元（回溯）前面
-
 # 视频 → 看完马上做的新题（至少 2 道，和视频同一天），按先后顺序。计划里没有的会补进来
 PAIRS = {
     9: [104, 112], 10: [101, 226], 12: [236, 235], 23: [543, 124], 11: [94, 98, 230, 108], 13: [102, 199, 103],
@@ -126,7 +138,7 @@ ROUND2_RATED = {1039: 2130, 402: 1800, 417: 1900, 909: 2020, 875: 1766}
 # 学过一遍的线性结构：每个模块开头先花约 20 分钟重温教案里的这几小节（单元 → 教案锚点）
 RECAP = {
     2: ["learn-array-two-pointers"], 4: ["learn-array-prefix", "learn-array-window"], 3: ["learn-array-binary"],
-    9: ["stack-parentheses", "video-monotonic-stack", "video-monotonic-deque"],
+    9: ["learn-queue", "stack-parentheses", "video-monotonic-stack", "video-monotonic-deque"], 13: ["heap-top-k"],
     7: ["linked-reversal", "linked-fast-slow"], 8: ["linked-merge"],
     5: ["learn-array-matrix"], 22: ["learn-array-sort"], 6: ["learn-string-palindrome", "string-center-expansion"],
 }
@@ -179,7 +191,7 @@ UNITS = [
     {'group': 2, 'name': '链表：合并、进位、相交与双向链表', 'lessons': [], 'episodes': [], 'ref_episodes': [8], 'demo': 21, 'home': [21, 160, 2, 24, 138, 148, 146, 287], 'teaches': [], 'signals': ['两条有序链合成一条 → 虚拟头 + 每次接小的那个', '逐位相加 → 记住进位', '两条链的交点 → 两个指针走完自己再走对方', '要 O(1) 删除任意节点 → 双向链表']},
     {'group': 2, 'name': '栈与队列：括号、单调栈、单调队列', 'lessons': [], 'episodes': [], 'ref_episodes': [26, 27], 'demo': 739, 'home': [20, 155, 394, 739, 84, 239], 'teaches': ['learn-stack', 'learn-queue', 'learn-monotonic'], 'signals': ['括号配对、嵌套结构、「最近的一个」→ 栈', '下一个更大/更小的元素 → 单调栈', '窗口里的最大/最小值 → 单调队列']},
     {'group': 3, 'name': '树：核心定义与深度优先', 'lessons': [{'anchor': 'learn-tree-intro'}, {'anchor': 'learn-tree-methods', 'exclude': ['tree-level-order', 'tree-divide-conquer', 'tree-backtrack', 'video-tree-dp', 'heading-learn-treesadvanced']}], 'episodes': [9, 10], 'ref_episodes': [], 'demo': 104, 'home': [94, 104, 226, 101], 'teaches': ['learn-tree', 'learn-bfsdfs'], 'signals': ['答案可以由「左子树的答案 + 右子树的答案」得到 → 递归', '要按某种顺序访问所有节点 → 前/中/后序遍历', '比较两棵树或一棵树的两边 → 同时递归两个节点']},
-    {'group': 3, 'name': '树：层序遍历与二叉搜索树', 'lessons': [], 'episodes': [11, 13], 'ref_episodes': [], 'demo': 102, 'home': [102, 199, 108, 98, 230], 'teaches': [], 'signals': ['按层处理、每层的最右边、最短深度 → 层序遍历（队列）', '二叉搜索树 → 中序遍历是有序的', '验证 BST → 每个节点带着上下界往下走']},
+    {'group': 3, 'name': '树：层序遍历与二叉搜索树', 'lessons': [{'anchor': 'tree-level-order'}], 'episodes': [11, 13], 'ref_episodes': [], 'demo': 102, 'home': [102, 199, 108, 98, 230], 'teaches': [], 'signals': ['按层处理、每层的最右边、最短深度 → 层序遍历（队列）', '二叉搜索树 → 中序遍历是有序的', '验证 BST → 每个节点带着上下界往下走']},
     {'group': 3, 'name': '树：分治、直径与最近公共祖先', 'lessons': [{'anchor': 'tree-divide-conquer'}, {'anchor': 'heading-learn-treesadvanced'}], 'episodes': [12, 23], 'ref_episodes': [], 'demo': 543, 'home': [543, 105, 114, 236, 437, 124], 'teaches': ['learn-treesadvanced'], 'signals': ['路径可以「拐弯」经过某个节点 → 后序遍历，返回单边最大，同时更新全局答案', '两个节点最近的共同祖先 → 左右子树各找到一个的那个节点', '从遍历序列还原树 → 先找根，再分左右']},
     {'group': 4, 'name': '堆', 'lessons': [{'anchor': 'learn-heap-intro'}, {'anchor': 'learn-heap-methods'}], 'episodes': [], 'ref_episodes': [], 'demo': 215, 'home': [215, 347, 23, 295], 'teaches': ['learn-heap'], 'signals': ['前 k 大 / 第 k 大 → 大小为 k 的小顶堆', '数据不断加入，随时要最大/最小 → 堆', '多条有序序列合并 → 堆里放每条的当前头']},
     {'group': 5, 'name': '图：搜索与拓扑排序', 'lessons': [{'anchor': 'learn-graph-intro'}, {'anchor': 'heading-learn-bfsdfs'}, {'anchor': 'graph-topological'}, {'anchor': 'learn-ranges'}], 'episodes': [], 'ref_episodes': [], 'demo': 200, 'home': [200, 994, 207], 'teaches': ['learn-graph', 'learn-graphalgo', 'learn-ranges'], 'signals': ['网格里数连通的块 → DFS/BFS 染色', '最少几步、同时扩散 → BFS（多源时一开始全部入队）', '有先后依赖、能不能全部完成 → 拓扑排序', '不断合并、问是否连通 → 并查集']},
@@ -193,3 +205,61 @@ UNITS = [
     {'group': 8, 'name': '区间问题', 'lessons': [{'anchor': 'heading-learn-interval'}], 'episodes': [], 'ref_episodes': [], 'demo': 56, 'home': [56], 'teaches': ['learn-interval'], 'signals': ['一堆区间要合并、求重叠 → 先按起点排序', '安排最多不重叠的活动 → 按结束时间排序再贪心']},
     {'group': 8, 'name': '位运算与数论', 'lessons': [{'anchor': 'heading-learn-bit'}, {'anchor': 'learn-dpadvanced'}, {'anchor': 'heading-learn-math'}], 'episodes': [], 'ref_episodes': [], 'demo': 136, 'home': [136, 169], 'teaches': ['learn-bit', 'learn-math'], 'signals': ['成对抵消、只出现一次 → 异或', '大数取模、最大公约数 → 数论小技巧']},
 ]
+
+
+# 每道题要用的知识点在教案里的具体位置（最小一级的小标题），按先后重要程度；混合题每个知识点各一个。
+# 教案里没有专门小节的（1143、72、208、41）不写，看题后的视频或刷题台讲解
+_W, _A, _G, _T, _H = "learn-array--", "learn-algo-dp--", "learn-graph--", "learn-tree--", "learn-hash--"
+POINTS = {
+    1: ["hash-pair-lookup"], 205: [_H + "key-value-mapping"], 242: ["learn-hash-choose"], 49: ["hash-grouping"],
+    217: ["learn-set"], 219: [_H + "sliding-window-frequency-counting"], 128: ["learn-set"],
+    104: ["tree-max-depth"], 112: ["tree-depth-order"], 101: ["tree-depth-order"], 226: ["tree-depth-order"],
+    236: ["video-tree-lca"], 235: ["video-tree-lca", _T + "bst-search"], 94: ["tree-depth-order"],
+    98: ["tree-depth-order", _T + "binary-search-tree"], 230: ["tree-depth-order", _T + "binary-search-tree"],
+    108: ["tree-divide-conquer", _T + "binary-search-tree"], 102: ["tree-level-order"], 199: ["tree-level-order"], 103: ["tree-level-order"],
+    105: ["tree-divide-conquer", _H + "key-value-mapping"], 114: ["tree-depth-order", "learn-linked--linked-list-insertion"],
+    215: ["heap-top-k"], 373: ["heap-merge"], 347: ["heap-top-frequent", "learn-hash-choose"],
+    200: [_G + "dfs-and-grid-neighbors"], 994: [_G + "distance-and-multi-source-bfs"], 130: [_G + "dfs-and-grid-neighbors"],
+    36: ["learn-set"], 207: ["graph-topological"], 210: ["graph-topological"], 547: ["learn-ranges"],
+    399: ["learn-ranges", _G + "direction-weight"],
+    125: ["learn-string-palindrome"], 209: [_W + "variable-size-window"], 560: [_W + "prefix-sum-frequency"], 34: [_W + "lower-bound"],
+    20: ["stack-parentheses"], 206: ["linked-reversal"],
+    78: ["video-backtrack-subsets"], 17: ["learn-backtrack-s5"], 131: ["video-backtrack-subsets", "learn-string-palindrome"],
+    77: ["video-backtrack-choices"], 39: ["video-backtrack-choices"], 22: ["video-backtrack-choices", "stack-parentheses"],
+    46: ["video-backtrack-choices"], 51: ["video-backtrack-choices", "learn-set"],
+    79: ["video-backtrack-choices", _G + "dfs-and-grid-neighbors"],
+    70: [_A + "climbing-stairs"], 198: ["video-dp-house-robber"], 62: [_A + "climbing-stairs"], 64: [_A + "climbing-stairs"],
+    63: [_A + "climbing-stairs"], 120: [_A + "climbing-stairs", _A + "space-optimization"],
+    53: [_A + "space-optimization"], 152: [_A + "space-optimization"],
+    322: ["video-knapsack-repeat"], 416: ["video-knapsack-once"], 279: ["video-knapsack-repeat"], 139: ["video-knapsack-repeat", "learn-set"],
+    300: ["learn-algo-dp-s3", _W + "lower-bound"], 2826: ["learn-algo-dp-s3"], 121: ["video-dp-state"], 122: ["video-dp-state"],
+    516: ["video-dp-interval"], 5: ["string-center-expansion"], 543: ["video-tree-diameter"], 124: [_T + "unrooted-trees-and-maximum-path-sum"],
+    337: ["video-tree-dp"], 1377: ["tree-depth-order", _G + "depth-first-search-dfs"], 900034: ["video-tree-dp"], 968: ["video-tree-dp"],
+    55: ["learn-greedy-s3"], 45: ["learn-greedy-s3"], 763: ["learn-greedy-s3", _H + "key-value-mapping"], 12: ["learn-greedy-s1"],
+    134: ["learn-greedy-s3"], 56: ["learn-interval-s1", _W + "in-place-sorting"], 228: ["learn-interval-s1"], 57: ["learn-interval-s1"],
+    452: ["learn-interval-s4", _W + "in-place-sorting"], 435: ["learn-interval-s3", "learn-greedy-s2"],
+    136: ["learn-bit-s2"], 118: [_A + "climbing-stairs"], 169: ["learn-hash-choose"], 9: ["learn-math-s1"], 66: ["linked-arithmetic"],
+    67: ["linked-arithmetic"], 69: [_W + "binary-search-on-answer"], 50: ["learn-math-s3"],
+    167: [_W + "opposite-end-pairing"], 283: [_W + "read-write-pointers"], 26: [_W + "read-write-pointers"], 27: [_W + "read-write-pointers"],
+    80: [_W + "read-write-pointers"], 14: ["learn-string--search-traversal-and-join"], 58: ["learn-string--search-traversal-and-join"],
+    11: [_W + "pointer-movement-rules"], 15: [_W + "opposite-end-pairing", _W + "in-place-sorting"],
+    3: ["learn-string-window", _W + "variable-size-window"], 238: [_W + "prefix-sum-basics"],
+    438: [_W + "fixed-size-window", _H + "sliding-window-frequency-counting"], 437: [_W + "prefix-sum-frequency", "tree-backtrack"],
+    525: [_W + "prefix-sum-frequency"], 1004: [_W + "variable-size-window"],
+    35: [_W + "lower-bound"], 74: [_W + "lower-bound"], 153: ["video-rotated-search"], 240: [_W + "pointer-movement-rules"],
+    162: [_W + "lower-bound"], 33: ["video-rotated-search"],
+    739: ["video-monotonic-stack", "video-monotonic-window"], 232: ["learn-queue"], 155: ["learn-stack--stack-operations"],
+    394: ["stack-parentheses"], 71: ["learn-stack--stack-operations"], 150: ["learn-stack--stack-operations"],
+    141: ["linked-cycle"], 234: ["linked-fast-slow", "linked-reversal"], 19: ["linked-fast-slow", "linked-dummy"], 142: ["linked-cycle"],
+    61: ["linked-fast-slow"], 21: ["linked-merge"], 2: ["linked-arithmetic"], 160: ["linked-intersection"], 24: ["linked-reversal", "linked-dummy"],
+    287: ["linked-cycle"], 138: ["linked-traverse", _H + "key-value-mapping"],
+    146: ["linked-doubly", _H + "key-value-mapping"],
+    13: [_W + "simulation-loop-invariant"], 31: [_W + "simulation-loop-invariant"], 48: [_W + "previous-state-boundaries"],
+    54: [_W + "simulation-loop-invariant"], 73: [_W + "previous-state-boundaries"], 75: [_W + "previous-state-boundaries"],
+    148: ["learn-linked--linked-list-merge-sort"], 189: [_W + "previous-state-boundaries"], 6: [_W + "simulation-loop-invariant"],
+    28: ["learn-string--kmp-prefix-function"], 295: ["learn-heap--priority-queue"], 909: [_G + "unweighted-shortest-path"],
+    417: [_G + "dfs-and-grid-neighbors"], 32: ["stack-parentheses"], 76: ["learn-string-window", _W + "variable-size-window"],
+    875: [_W + "binary-search-on-answer"], 4: [_W + "lower-bound"], 402: ["video-monotonic-stack", "learn-greedy-s2"],
+    42: ["video-monotonic-stack", _W + "opposite-end-pairing"], 84: ["video-monotonic-stack"], 239: ["video-monotonic-deque"],
+    25: ["linked-reversal"], 23: ["heap-merge", "linked-merge"], 1039: ["video-dp-interval"],
+}

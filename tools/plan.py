@@ -21,7 +21,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from units import (COMBO, EXTERNAL, EXTRA_TOPICS, FAMILIES, GROUPS, KNOWN, LESSON_PAIRS, NEEDS, OPTIONAL, ORDER, PAIRS, RECAP, ROUND2_RATED, SIDE_TOPICS,
-                   TOOLS, TOOLS_BEFORE, PLACE, BEFORE,
+                   TOOL_LINE, PLACE, BEFORE, POINTS,
                    UNITS)  # noqa: E402
 
 # ---------- 时间模型（分钟）----------
@@ -72,6 +72,8 @@ TOPIC_REVIEW_MIN = 60       # 每周日：复盘这一周学完的知识点（�
 TOPIC_DAY = 6               # 周日（Monday = 0）
 PASSES = {"简单": 3, "中等": 7, "困难": 7}   # 每道题一共做几遍（含第一次）：学完后按模块一轮轮补。全部达标计划才结束，不设固定结束日期
 ROUND2_CAP = 3              # 第二轮（难题）一天最多 3 道
+TOOL_FROM = 11              # 工具线从第 11 天（12/17）开始
+TOOL_MIN = 15               # 工具线每节教案重温 15 分钟
 RECAP_MIN = 20              # 线性模块开头重温知识点，每个单元约 20 分钟
 PASS_GAP = 3                # 补遍数时，离上一次做至少隔 3 天
 SPLIT_MIN = 80              # 教案一节超过 80 分钟就拆成几次读，避免一次读太久
@@ -401,12 +403,12 @@ def pair_videos(queue):
 
 
 def place_tools(queue):
-    """工具重温的教案小节和典型题，按 units.TOOLS 的顺序集中放到回溯前面。"""
+    """工具线（units.TOOL_LINE）：单独标出来放在队列最前面，排每天时每天取一组。"""
     by = {f"{x['kind']}:{x['key']}": x for x in queue}
-    own = [dict(by[t], tool=True, group_end=False) for t in TOOLS]
-    rest = [x for x in queue if f"{x['kind']}:{x['key']}" not in TOOLS]
-    i = next(i for i, x in enumerate(rest) if x["unit"] == TOOLS_BEFORE)
-    return rest[:i] + own + rest[i:]
+    own = [dict(by[t], tool=g, group_end=False, min=TOOL_MIN if t[0] == "L" else by[t]["min"])
+           for g, (_, tags, _) in enumerate(TOOL_LINE) for t in tags]
+    mine = {t for _, tags, _ in TOOL_LINE for t in tags}
+    return own + [x for x in queue if f"{x['kind']}:{x['key']}" not in mine]
 
 
 def place_after_needs(queue):
@@ -491,7 +493,7 @@ class Planner:
 
     def taught(self, ui):
         """这个单元的教案和视频都学完了（已学章节没有，直接算学过）。"""
-        return all((x["kind"], x["key"]) in self.done for x in self.full_stream if x["unit"] == ui and x["kind"] in "LE")
+        return all((x["kind"], x["key"]) in self.done for x in self.full_stream if x["unit"] == ui and x["kind"] in "LE" and not x.get("recap"))
 
     def units_done(self):
         return [ui for ui in range(len(UNITS)) if self.unit_learned(ui)]
@@ -503,7 +505,8 @@ class Planner:
         for g, uis, kinds in topics:
             if g in self.topic_day:
                 continue
-            items = [x for x in self.full_stream if x["unit"] in uis and x["kind"] in kinds and not x.get("round2")]
+            items = [x for x in self.full_stream if x["unit"] in uis and x["kind"] in kinds and not x.get("round2")
+                     and not (x.get("recap") and kinds == "LES")]
             if items and all((x["kind"], x["key"]) in self.done for x in items):
                 self.topic_day[g] = d
 
@@ -710,7 +713,19 @@ class Planner:
         if any(x["kind"] in "LE" and not x.get("recap") for x in self.stream):
             new_cap = min(new_cap, NEW_CAP)             # 还有新知识要学时，一天最多 6 道新题
         cnt = {"learn": 0, "new": 0}
-        used = self._take(self.stream, day, d, used, self.cap, new_cap, cnt, int(self.cap * LEARN_SHARE))
+        # 工具线：每天一组（前一天没做完的先补上）；主线的新知识学完了，剩下的组接着做完
+        tools = [x for x in self.stream if x.get("tool") is not None]
+        main = [x for x in self.stream if x.get("tool") is None]
+        fresh = any(x["kind"] in "LE" and not x.get("recap") for x in main)
+        own = [x for x in tools if d >= TOOL_FROM and (not fresh or x["tool"] == tools[0]["tool"])]
+        self.tools = [x for x in tools if x not in own]
+        tc = {"learn": 0, "new": 0}
+        used = self._take(own, day, d, used, self.cap, new_cap, tc, self.cap)
+        self.tools = own + self.tools
+        if not own or fresh:
+            cnt["new"] = tc["new"]
+            used = self._take(main, day, d, used, self.cap, new_cap, cnt, int(self.cap * LEARN_SHARE))
+        self.stream = self.tools + main
         if day["ge"] or day["assess"] or day["summary"]:
             day["kind"] = "group"
         return used
@@ -718,6 +733,14 @@ class Planner:
     def _take(self, queue, day, d, used, cap, new_cap, cnt, learn_limit):
         while queue:
             s = queue[0]
+            gate = [g for g, (_, _, before) in enumerate(TOOL_LINE) if f"{s['kind']}:{s['key']}" in before]
+            pull = [x for x in getattr(self, "tools", []) if x["tool"] in gate]
+            if pull and d < TOOL_FROM:
+                break
+            if pull:                    # 主线要用的工具还没重温：提前到这一项前面
+                self.tools = [x for x in self.tools if x["tool"] not in gate]
+                queue[:0] = pull
+                continue
             if s["kind"] in "LES" and cnt["learn"] + s["min"] > learn_limit and cnt["learn"] > 0:
                 break
             if s["kind"] in "DPA" and cnt["new"] >= new_cap:
@@ -734,19 +757,7 @@ class Planner:
                     return (used + e["min"] + sum(r5(x["min"] * self.ramp()) for x in two) <= cap
                             and cnt["new"] + len(two) <= new_cap and cnt["learn"] + e["min"] <= learn_limit)
                 if not fits(s):
-                    # 这一组放不下：先换同一章里放得下的下一个视频和它的题，免得空着半天
-                    nxt = None
-                    for x in queue[1:]:
-                        if x["kind"] in "LS" or GROUPS[UNITS[x["unit"]]["group"]] is not GROUPS[UNITS[s["unit"]]["group"]]:
-                            break
-                        if x["kind"] == "E" and fits(x):
-                            nxt = x
-                            break
-                    if nxt is None:
-                        break
-                    grp = [x for x in queue if x is nxt or (x["kind"] in "DPA" and x.get("video") == int(nxt["key"]))]
-                    queue[:] = grp + [x for x in queue if not any(x is y for y in grp)]
-                    continue
+                    break               # 放不下就留到明天；不拿后面的视频来填，保证按灵神的集数顺序学
             s = dict(s, min=t)
             queue.pop(0)
             day["seq"].append((s["kind"], s))
@@ -1029,10 +1040,9 @@ def short_title(day):
     if day.get("phase") == "mixed":
         return "混合练习"
     names = []
-    if sum(1 for k, s in day["seq"] if k == "L" and s.get("tool")) >= 2:
-        names.append("工具重温")
+    tool = list(dict.fromkeys(TOOL_LINE[s["tool"]][0] for k, s in day["seq"] if s.get("tool") is not None))
     for k, s in day["seq"]:
-        if s.get("tool"):
+        if s.get("tool") is not None:
             continue
         if k in "LE" and TOPIC_EN[s["unit"]] not in names:
             names.append(TOPIC_EN[s["unit"]])
@@ -1165,11 +1175,35 @@ UNIT_STRUCT = {"String": 1, "Linked List": 2, "Stack & Queue": 3, "Hash Table": 
 
 
 def struct_suffix(pid, unit, n):
-    if n > STRUCT_DAYS or unit not in LINEAR_UNITS:
+    if n > STRUCT_DAYS or unit not in LINEAR_UNITS or pid in POINTS:      # 已经写了具体小节，就不再附整章的核心定义
         return ""
     tags = lc_tags(pid)
     hit = [i for i, (t, _, _) in enumerate(STRUCTS) if t & tags] or [UNIT_STRUCT.get(TOPIC_EN[unit], 0)]
     return "".join(f" · [知识点：{STRUCTS[i][1]} · 核心定义]({lesson_link(STRUCTS[i][2])})" for i in hit)
+
+
+def point_path(anchor):
+    """教案里的具体位置：章 › 节 › 小节。"""
+    H = _heads()
+    k = _AT[anchor]
+    skip = {"关联算法", "核心定义", "核心实现", "典型题型"}
+    path, lv = [_clean(H[k][2])], H[k][0]
+    for j in range(k - 1, -1, -1):
+        if H[j][0] < lv:
+            lv = H[j][0]
+            name = _clean(H[j][2]).split(" · ")[0]
+            if name not in skip:
+                path.append(name)
+            if lv == 2:
+                break
+    if len(path) > 3:                   # 中间层太多时只留 章 › 倒数第二级 › 小节
+        path = [path[0], path[2], path[-1]]
+    return " › ".join(reversed(path))
+
+
+def point_suffix(pid, blind=False):
+    """题目要用的知识点在教案里的具体位置。打乱模块的混合练习不写，自己判断用什么方法。"""
+    return "" if blind else "".join(f" · [知识点：{point_path(a)}]({lesson_link(a)})" for a in POINTS.get(pid, []))
 
 
 def need_text(pid):
@@ -1214,11 +1248,11 @@ def day_blocks(day):
             p = int(s["key"])
             lab = problem_label(p).replace(" · ", " · 典型题型 · ", 1)
             kn, kh = know_link(p)
-            new.append(f"- [ ] [{lab}]({purl(p)}){ling_suffix(p)}{need_text(p)} · [知识点：{kn}]({kh})"
+            new.append(f"- [ ] [{lab}]({purl(p)}){ling_suffix(p)}{need_text(p)}{point_suffix(p) or f' · [知识点：{kn}]({kh})'}"
                        f"{struct_suffix(p, PROB_INFO.get(p, (s['unit'],))[0], day['n'])}{video_suffix(p)} <!-- {k}:{p} -->")
         elif k in "DPA":
             p = int(s["key"])
-            new.append(f"- [ ] [{problem_label(p)}]({purl(p)}){ling_suffix(p)}{need_text(p)}"
+            new.append(f"- [ ] [{problem_label(p)}]({purl(p)}){ling_suffix(p)}{need_text(p)}{point_suffix(p)}"
                        f"{struct_suffix(p, s.get('lab', s.get('unit')), day['n'])}{video_suffix(p)} <!-- {k}:{p} -->")
         elif k == "K":
             g = s["group"]
@@ -1234,7 +1268,7 @@ def day_blocks(day):
             if day.get("blind"):        # 不写知识点：看题名自己判断用什么方法；视频链接留着，但不写方法名
                 review.append(f"- [ ] [复习 · {LC[p]['title']} · {DIFF_NAME[diff(p)]}]({purl(p)}){ling_suffix(p)}{video_suffix(p, blind=True)} <!-- {tag} -->")
             else:
-                review.append(f"- [ ] [复习 · {problem_label(p)}]({purl(p)}){ling_suffix(p)}{need_text(p)}"
+                review.append(f"- [ ] [复习 · {problem_label(p)}]({purl(p)}){ling_suffix(p)}{need_text(p)}{point_suffix(p)}"
                               f"{struct_suffix(p, PROB_INFO.get(p, (UNIT_OF.get(p),))[0], day['n'])}{video_suffix(p)} <!-- {tag} -->")
         i += 1
     return {"复习": review, "新内容": new}
@@ -1254,7 +1288,7 @@ def write_readme(days):
     L = ["# 算法学习计划", "",
          "打卡页：**https://9929y.github.io/algo-study/**", "",
          "每天从上往下做：先复习，再学知识点、做新题。勾一下就自动保存；每天凌晨 3 点（洛杉矶时间）按勾选自动重排后面的天。", "",
-         "学习顺序：二叉树 → 堆 → 图 → 工具重温（双指针、滑动窗口、前缀和、二分、栈、链表，各做 1 道典型题）→ 回溯 → 动态规划 → 贪心 → 区间 → 位运算与数学。新知识到这里学完，再做线性结构剩下的题，然后进入第二轮难题和模块复习，最后打乱模块混合练习。", "",
+         "学习顺序按灵神的两条线并行：主线是二叉树 → 堆 → 图 → 回溯 → 动态规划 → 贪心 → 区间 → 位运算与数学；工具线每天一组（队列、滑动窗口、二分、前缀和、栈、双指针、链表、堆、单调栈、单调队列），重温教案一小节再做典型题。题目后面的「知识点：章 › 节 › 小节」直接跳到教案里讲这个内容的位置。新知识学完后，再做线性结构剩下的题，然后进入第二轮难题和模块复习，最后打乱模块混合练习。", "",
          "每个视频当天至少配 2 道它自己的新题。混合题写明「需要：A + B」，几个知识点都学过、典型题做过之后才出现；没打勾的前置会先顺延，混合题跟着往后推。带难题的视频（第 16、23、24、25 集）卡住就看讲解。", "",
          "复习按知识点：学的阶段，每天从昨天的新题里抽 2–3 道，再复习一个旧知识点的 3 道（有题拖太久才加第二个）；旧知识点约在第 3、7、14、30 天回来，每次抽最久没做的题。学完以后每天最多集中复习 3 个模块。中等题和难题都满 5 遍后，改成混合练习，只写题名，自己判断用什么方法。每周日复盘学完的模块。", "",
          "遍数：每道题至少 3 遍，中等题和难题至少 5 遍、目标 7 遍（含第一次）。不设固定结束日期，全部达标才结束。", "",

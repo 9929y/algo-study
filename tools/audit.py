@@ -137,7 +137,7 @@ for f in files:
                     if day > plan.STRUCT_DAYS:
                         errs.append(f"{where} 第 {day} 天不该再附核心定义")
             links = [x for x in links if not x[0].endswith(" · 核心定义")]
-            if kind == "D":
+            if day < _today and kind == "D" and " › " not in ln:      # 旧格式；新格式在后面统一检查
                 if len(links) < 2 or not links[1][0].startswith("知识点："):
                     if pid in plan.KNOW:
                         errs.append(f"{where} 典型题缺少知识点链接")
@@ -234,6 +234,45 @@ for f in files:
             if day >= today or ln.startswith("- [x]"):
                 seen.add((k, key))
 
+# 题后的「知识点：章 › 节 › 小节」：位置和文字对得上、一个不少，而且那一小节当天已经学过
+learned = {}        # 教案标题序号 → 学到它的那天
+for day, f in ((int(re.search(r"D(\d+)", f).group(1)), f) for f in files):
+    for ln in open(f, encoding="utf-8"):
+        if day >= _today or ln.startswith("- [x]"):
+            for key in re.findall(r"<!-- L:([\w\-~]+) -->", ln):
+                it = next((x for x in _pl.full_stream if x["kind"] == "L" and x["key"] == key and not x.get("recap")), None)
+                for a in [x[2] for x in plan.lesson_range(it)[0]] + [it["item"]["anchor"]] if it else []:
+                    k = plan._AT[a]
+                    if a == it["item"]["anchor"]:       # 这一节自己的标题（下面的小节只算真正排到的）
+                        learned.setdefault(k, day)
+                        continue
+                    j = k
+                    while j == k or (j < len(H) and H[j][0] > H[k][0]):
+                        learned.setdefault(j, day)
+                        j += 1
+new_ch = {plan.point_path(a).split(" › ")[0] for a in ("learn-graph-intro", "learn-heap-intro", "video-backtrack-subsets", "heading-learn-dp",
+                                                       "learn-greedy-s1", "learn-interval-s1", "learn-bit-s1", "learn-math-s1", "tree-max-depth")}
+for day, f in ((int(re.search(r"D(\d+)", f).group(1)), f) for f in files):
+    if day < _today:
+        continue
+    for no, ln in enumerate(open(f, encoding="utf-8"), 1):
+        m = re.search(r"<!-- [DPARMI]:(\d+)", ln)
+        if not m:
+            continue
+        pid = int(m.group(1))
+        got = [x for x in re.findall(r"\[知识点：([^\]]+)\]\(\.\./lessons/[^#)]+#([^)]+)\)", ln) if not x[0].endswith(" · 核心定义")]
+        if plan.LC[pid]["title"] in ln.split("](")[0]:
+            if got:
+                errs.append(f"D{day:02d}:{no} 混合练习不该写知识点：{pid}")
+            continue
+        want = [(plan.point_path(a), a) for a in plan.POINTS.get(pid, [])]
+        if got != want:
+            errs.append(f"D{day:02d}:{no} 第 {pid} 题知识点位置不对：{got}，应为 {want}")
+        for t, a in want:
+            k = plan._AT[a]
+            if t.split(" › ")[0] in new_ch and learned.get(k, 999) > day:
+                errs.append(f"D{day:02d}:{no} 第 {pid} 题的知识点「{t}」当天还没学到（第 {learned.get(k)} 天学）")
+
 # 教案、视频的前置（units.BEFORE），以及题后附的视频当天必须已经学到
 pos = {}
 for day, f in ((int(re.search(r"D(\d+)", f).group(1)), f) for f in files):
@@ -242,6 +281,16 @@ for day, f in ((int(re.search(r"D(\d+)", f).group(1)), f) for f in files):
             for k, key in re.findall(r"<!-- ([LE]):([\w\-~]+) -->", ln):
                 pos.setdefault(f"{k}:{key}", (day, i))
 part = lambda k: [v for t, v in pos.items() if t.split("~")[0] == k]
+place = {}
+for day, f in ((int(re.search(r"D(\d+)", f).group(1)), f) for f in files):
+    for i, ln in enumerate(open(f, encoding="utf-8")):
+        if day >= _today or ln.startswith("- [x]"):
+            for t in re.findall(r"<!-- ([LEDPA]:[\w\-~]+) -->", ln):
+                place.setdefault(t, (day, i))
+for name, tags, before in plan.TOOL_LINE:       # 工具线：主线要用之前先重温
+    for b in before:
+        if b in place and place[b][0] >= _today and any(place.get(t, (999, 0)) > place[b] for t in tags):
+            errs.append(f"工具「{name}」没有排在 {b} 前面")
 for k, needs in plan.BEFORE.items():
     for n in needs:
         if not part(k):
