@@ -141,6 +141,7 @@ button { font: inherit; color: inherit; }
 .ev .txt { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .ev a.vid { font-size: 11px; opacity: 0.85; text-decoration: underline; text-underline-offset: 2px; }
 .ev.done a.vid { text-decoration: none; }
+.ev .need { font-size: 11px; font-weight: 600; overflow-wrap: anywhere; }
 .ev b { font-weight: 600; }
 .ev span { opacity: 0.9; }
 

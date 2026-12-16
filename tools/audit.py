@@ -218,6 +218,11 @@ for f in files:
                         if x not in {(a, b.split("~")[0]) for a, b in seen}]
                 if miss:
                     errs.append(f"D{day:02d} 第 {key} 题排在前置知识点之前：还缺 {miss}")
+            if k in "DPA" and day >= today:
+                have = {f"{'P' if a in 'DPA' else a}:{b.split('~')[0]}" for a, b in seen}
+                miss = [x for x in plan.COMBO.get(int(key), ("", []))[1] if x.replace("D:", "P:") not in have]
+                if miss:
+                    errs.append(f"D{day:02d} 混合题 {key} 排在前置之前：还缺 {miss}")
             if day >= today or ln.startswith("- [x]"):
                 seen.add((k, key))
 

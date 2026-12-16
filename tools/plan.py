@@ -20,7 +20,8 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from units import (EXTERNAL, EXTRA_TOPICS, FAMILIES, GROUPS, KNOWN, LESSON_PAIRS, NEEDS, ORDER, PAIRS, RECAP, ROUND2_RATED, SIDE_TOPICS,
+from units import (COMBO, EXTERNAL, EXTRA_TOPICS, FAMILIES, GROUPS, KNOWN, LESSON_PAIRS, NEEDS, OPTIONAL, ORDER, PAIRS, RECAP, ROUND2_RATED, SIDE_TOPICS,
+                   TOOLS, TOOLS_BEFORE,
                    UNITS)  # noqa: E402
 
 # ---------- 时间模型（分钟）----------
@@ -38,15 +39,19 @@ PACE_DAYS = 3           # 按最近 3 天实际勾掉的比例，调整后面每
 PACE_MIN = 0.6
 PACE_MAX = 1.3
 PACE_STEP = 0.05        # 最近几天每全部做完一天，后面每天多排 5%；提前做了后面几天的内容，按实际多做的比例多排
-# 两个阶段：先学（新知识为主、复习为辅），全部学完后刷题（新题为主）
-LEARN_SHARE = 0.6       # 学的阶段：新知识最多占一天的六成
-OLD_SHARE = 0.25        # 学的阶段每天约四分之一给「旧内容」：复习 + 已学章节的题（数组、字符串、链表、栈与队列……）。复习省下的时间留给新知识
-REVIEW_SHARE = {"learn": 0.25, "drill": 0.35, "after": 0.65}   # 复习每天的上限；到期的题超出就顺延
+# 三个阶段：学（新知识为主，每天只复习一两个知识点）→ 按模块集中复习（同时做第二轮难题）→ 混合练习
+LEARN_SHARE = 0.6       # 学的阶段：教案和视频最多占一天的六成
+REVIEW_SHARE = {"learn": 0.2, "module": 0.65}   # 复习每天的上限
+NEAR_N = (2, 3)         # 昨天学的新题：抽 2 道；昨天做了 5 道以上抽 3 道
+OLD_N = 3               # 一个旧知识点抽 3 道
+OLD_GAP = [3, 4, 7, 16]     # 旧知识点回来的间隔：学完后约第 3、7、14、30 天；每次抽最久没做、遍数最少的题
+OLD_TOPICS = 2          # 平时一天一个旧知识点；有题拖太久（超过间隔的 OLD_LATE 倍）才加第二个
+OLD_LATE = 1.6
+MODULES_A_DAY = 3       # 模块复习阶段一天最多几个模块
+MIX_FROM = 5            # 中等题和难题都满 5 遍以后，改成打乱模块的混合练习
 TOPIC_MIN = 8           # 每个知识点（Hash Table、Binary Tree……）至少 8 道题，从刷题台已有的题里补
-EASY_ROUNDS = 3         # 简单题只复习 3 轮（第 1、7、14 天），中等和困难题 5 轮
 WEEK = "一二三四五六日"
 NEW_CAP = 6             # 一天新题最多 6 道
-REVIEW_N = 20           # 一天复习最多 20 道，清单不至于太长
 READ_SPEED = 180        # 教案每分钟读 180 字（边读边在纸上画）
 CODE_MIN = 0.5          # 每行代码 0.5 分钟
 TRACE_MIN = 10          # 每节加 10 分钟：手算示例 + 合上教案默写模板
@@ -56,20 +61,16 @@ SOLVE = {"简单": 30, "中等": 45, "困难": 70}    # 新题：思考 + 提示
 DEMO_MIN = 40           # 示范题：跟着推一遍 + 空白重写
 NOTE_MIN = 5            # 每道题写笔记
 REVIEW = {"简单": 10, "中等": 15, "困难": 25}   # 复习：空白重写（做过的题比第一次快）
-REVIEW_DECAY = [2 / 3, 0.8, 0.5, 0.35, 0.35]   # 第 1 轮（第二天）刚做过，按 2/3 算；第 3 轮起只口述思路 + 写核心几行
+REVIEW_DECAY = [1, 0.8, 0.5, 0.35, 0.35]   # 第 1 次复习完整重写；第 3 次起只口述思路 + 写核心几行
+REVIEW_NEXT_DAY = 2 / 3     # 昨天刚做过的，按 2/3 算
 RECALL_MIN = 2          # 回忆热身每个问题 2 分钟
 WRAP_MIN = 15           # 单元整理（填方法笔记）
 SUMMARY_MIN = 40        # 组末：读本章小结 + 写对比笔记
 ASSESS_MIN = 45         # 阶段检测每题限时 45 分钟
-MIXED_MIN = 25          # 混合练习每题
-MIXED_N = 5             # 一天最多几道；只排遍数还不够的题
 MOCK_MIN = 45
-GAPS = [1, 2, 4, 7, 16]     # 复习间隔：做完后第 1、3、7、14、30 天
-EXTRA_GAPS = [3, 11]        # 选做题只复习两次：第 3、14 天
-EASY_GAPS = [1, 6, 7]       # 简单题：做完后第 1、7、14 天
 TOPIC_REVIEW_MIN = 60       # 每周日：复盘这一周学完的知识点（翻笔记、教案小结，回答对比问题）
 TOPIC_DAY = 6               # 周日（Monday = 0）
-PASSES = {"简单": 3, "中等": 7, "困难": 7}   # 每道题一共做几遍（含第一次）：复习轮次不够的，用混合练习补。全部达标计划才结束，不设固定结束日期
+PASSES = {"简单": 3, "中等": 7, "困难": 7}   # 每道题一共做几遍（含第一次）：学完后按模块一轮轮补。全部达标计划才结束，不设固定结束日期
 ROUND2_CAP = 3              # 第二轮（难题）一天最多 3 道
 RECAP_MIN = 20              # 线性模块开头重温知识点，每个单元约 20 分钟
 PASS_GAP = 3                # 补遍数时，离上一次做至少隔 3 天
@@ -363,7 +364,12 @@ def build_stream(core, group_end, assess):
                               "min": SOLVE[diff(c["pid"])] + NOTE_MIN, "src": c["src"], "group_end": True, "lab": c.get("lab", c["unit"])})
             for c in [c for c in assess[g] if not side or c["unit"] == ui]:
                 queue.append({"kind": "A", "key": str(c["pid"]), "unit": ui, "min": ASSESS_MIN, "lab": c.get("lab", c["unit"])})
-    queue = place_after_needs(pair_videos(queue))
+    queue = pair_videos(queue)
+    have = {x["key"] for x in queue if x["kind"] in "DPA"}
+    for p in EXTERNAL:                  # 不再配视频的补充题：放回它自己的单元（1039 → 区间动态规划，第二轮做）
+        if str(p) not in have:
+            queue.append({"kind": "P", "key": str(p), "unit": 20, "tier": "T2", "min": SOLVE[diff(p)] + NOTE_MIN, "lab": 20})
+    queue = place_after_needs(place_tools(queue))
     for x in queue:
         if x["kind"] in "PA" and not x.get("video") and (diff(int(x["key"])) == "困难" or int(x["key"]) in ROUND2_RATED):
             x["round2"] = True
@@ -386,6 +392,15 @@ def pair_videos(queue):
                               min=(DEMO_MIN if k == "D" else SOLVE[diff(p)]) + NOTE_MIN))
         queue[j + 1:j + 1] = items
     return queue
+
+
+def place_tools(queue):
+    """工具重温的教案小节和典型题，按 units.TOOLS 的顺序集中放到回溯前面。"""
+    by = {f"{x['kind']}:{x['key']}": x for x in queue}
+    own = [dict(by[t], tool=True, group_end=False) for t in TOOLS]
+    rest = [x for x in queue if f"{x['kind']}:{x['key']}" not in TOOLS]
+    i = next(i for i, x in enumerate(rest) if x["unit"] == TOOLS_BEFORE)
+    return rest[:i] + own + rest[i:]
 
 
 def place_after_needs(queue):
@@ -451,7 +466,8 @@ class Planner:
         self.full_stream = self.stream + self.side
         self.drill_total = sum(1 for x in self.full_stream if x["kind"] in "DPA")
         self.done = set()           # (kind, key)
-        self.rev = {}               # pid -> {"next", "r", "extra"}
+        self.rev = {}               # pid -> {"r": 复习过几次, "again": 没做好时哪天必须再来}
+        self.first = {}             # pid -> 第一次做的那天
         self.last_seen = {}
         self.passes = {}            # pid -> 一共做了几遍（新题、复习、混合练习、模拟面试都算）
         self.unit_of = {}
@@ -477,11 +493,11 @@ class Planner:
     def note_topics(self, d):
         """记下这天学完了哪些知识点（教案、视频、本章小结都做完；已学章节不算）。"""
         topics = [(g, uis, "LES") for g, uis in GROUP_UNITS.items() if not GROUPS[g].get("side")]
-        topics += [(g, t["units"], "LD") for g, t in SIDE_TOPICS.items()]      # 线性模块：重温和典型题都做完
+        topics += [(g, t["units"], "LDP") for g, t in SIDE_TOPICS.items()]      # 线性模块：基础题都做完
         for g, uis, kinds in topics:
             if g in self.topic_day:
                 continue
-            items = [x for x in self.full_stream if x["unit"] in uis and x["kind"] in kinds]
+            items = [x for x in self.full_stream if x["unit"] in uis and x["kind"] in kinds and not x.get("round2")]
             if items and all((x["kind"], x["key"]) in self.done for x in items):
                 self.topic_day[g] = d
 
@@ -501,20 +517,16 @@ class Planner:
         self.passes[pid] = self.passes.get(pid, 0) + 1
 
     def lacking(self, pid):
-        """把剩下的复习都做完，还差几遍才达标。"""
-        st, easy = self.rev[pid], diff(pid) == "简单"
-        rounds = len(EXTRA_GAPS) if st["extra"] else (EASY_ROUNDS if easy else len(GAPS))
-        left = max(0, rounds - st["r"]) if st["next"] is not None else 0
-        return PASSES[diff(pid)] - self.passes.get(pid, 0) - left
+        """还差几遍才达标。"""
+        return PASSES[diff(pid)] - self.passes.get(pid, 0)
 
     def finished(self):
-        """新题、复习都做完，每道题的遍数也都够了。"""
-        return (not any(s["kind"] != "|" for s in self.stream + self.side)
-                and all(st["next"] is None and self.lacking(p) <= 0 for p, st in self.rev.items()))
+        """新题做完，每道题的遍数也都够了。"""
+        return not self.stream and all(self.lacking(p) <= 0 for p in self.rev)
 
-    def solved(self, pid, d, unit=None, extra=False):
-        gaps = EXTRA_GAPS if extra else GAPS
-        self.rev[pid] = {"next": d + gaps[0], "r": 0, "extra": extra}
+    def solved(self, pid, d, unit=None):
+        self.rev[pid] = {"r": 0, "again": None}
+        self.first[pid] = d
         self.saw(pid, d)
         if unit is not None:
             self.unit_of[pid] = unit
@@ -523,20 +535,86 @@ class Planner:
         st = self.rev.get(pid)
         if not st:
             return
-        gaps = EXTRA_GAPS if st["extra"] else (EASY_GAPS if diff(pid) == "简单" else GAPS)
-        if level <= 1:
-            st["r"], st["next"] = 0, d + 1
-        elif level == 2:
-            st["next"] = d + gaps[min(st["r"], len(gaps) - 1)]
+        if level <= 1:                  # 没做出来：明天再来，从头算
+            st["r"], st["again"] = 0, d + 1
+        elif level == 2:                # 勉强做出来：隔一天再来
+            st["again"] = d + 2
         else:
             st["r"] += 2 if level == 4 else 1
-            rounds = EASY_ROUNDS if diff(pid) == "简单" and not st["extra"] else len(gaps)
-            st["next"] = d + gaps[st["r"]] if st["r"] < min(rounds, len(gaps)) else None
+            st["again"] = None
         self.saw(pid, d)
 
-    def due(self, d):
-        out = [p for p, s in self.rev.items() if s["next"] is not None and s["next"] <= d]
-        return sorted(out, key=lambda p: (self.rev[p]["r"] > 0, self.rev[p]["next"], self.rev[p]["r"], p))   # 第一次复习最优先：第二天最容易忘
+    # --- 挑今天复习什么。知识点决定哪天复习，遍数决定抽哪道题；全部从打卡记录推出来，不另存状态 ---
+    def topic(self, pid):
+        u = self.unit_of.get(pid)
+        return TOPIC_EN[u] if u is not None else "综合"
+
+    def late(self, pid, d):
+        """离上一次做过了几倍的间隔；到 1 就该复习了。"""
+        return (d - self.last_seen[pid]) / OLD_GAP[min(self.rev[pid]["r"], len(OLD_GAP) - 1)]
+
+    def review_min(self, pid, d):
+        r = self.rev[pid]["r"]
+        f = REVIEW_NEXT_DAY if r == 0 and d - self.last_seen[pid] <= 1 else REVIEW_DECAY[min(r, 4)]
+        return max(5, r5(REVIEW[diff(pid)] * f))
+
+    def again(self, d):
+        return sorted((p for p, s in self.rev.items() if s["again"] and s["again"] <= d), key=lambda p: (self.rev[p]["again"], p))
+
+    def pick_learn(self, d):
+        """学的阶段：没做好的 + 昨天的知识点抽 2–3 道 + 一个旧知识点抽 3 道（拖太久才加第二个）。"""
+        out = self.again(d)
+        before = [x for x in self.first.values() if x < d]
+        if before:
+            prev = max(before)
+            new = [p for p in self.first if self.first[p] == prev and self.passes[p] == 1]
+            if d - prev <= 2:
+                tops = [self.topic(p) for p in new]
+                main = max(dict.fromkeys(tops), key=tops.count) if tops else None   # 只抽昨天的主要知识点，其余的当旧知识点排
+                new = [p for p in new if self.topic(p) == main]
+                new.sort(key=lambda p: (diff(p) == "简单", p not in COMBO, p))      # 中等题、混合题优先
+                out += [p for p in new if p not in out][:NEAR_N[1] if len(new) >= 5 else NEAR_N[0]]
+        groups = {}
+        for p in self.rev:
+            if p not in out and d - self.first[p] >= 2 and self.lacking(p) > 0 and self.late(p, d) >= 1:
+                groups.setdefault(self.topic(p), []).append(p)
+        for g in groups.values():
+            g.sort(key=lambda p: (-self.late(p, d), p))
+        # 拖得最久的知识点先来；按平均算，题少的知识点不会一直被题多的挤掉。只做过 1 遍又等了 7 天的最优先
+        urgent = lambda t: any(self.passes[p] == 1 and d - self.last_seen[p] >= 7 for p in groups[t])
+        order = sorted(groups, key=lambda t: (not urgent(t), -sum(self.late(p, d) for p in groups[t][:OLD_N]) / len(groups[t][:OLD_N]), t))
+        tops = {self.topic(p) for p in out}
+        order = [t for t in order if t in tops] + [t for t in order if t not in tops] if len(tops) >= 3 else order
+        for i, t in enumerate(order[:OLD_TOPICS]):
+            if i == 0 or self.late(groups[t][0], d) >= OLD_LATE or urgent(t):
+                out += groups[t][:OLD_N]
+        return out
+
+    def pick_module(self, d):
+        """模块复习阶段：等得最久的模块先来，一个模块尽量一次做完，一天最多 3 个模块。"""
+        out = self.again(d)
+        groups = {}
+        for p in self.rev:
+            if p not in out and self.lacking(p) > 0 and d - self.last_seen[p] >= (1 if self.passes[p] == 1 else PASS_GAP):
+                groups.setdefault(self.topic(p), []).append(p)
+        wait = lambda p: (d - self.last_seen[p]) * (4 if self.passes[p] == 1 else 1)     # 只做过 1 遍的（刚做的难题）尽快复习，连同它的模块一起
+        order = sorted(groups, key=lambda t: (-max(map(wait, groups[t])), t))
+        for t in order[:MODULES_A_DAY]:
+            out += sorted(groups[t], key=lambda p: (self.passes[p], self.last_seen[p], p))
+        return out
+
+    def pick_mixed(self, d):
+        """混合练习：同一个模块的题不挨着，自己判断用什么方法。"""
+        pool = sorted((p for p in self.rev if self.lacking(p) > 0 and d - self.last_seen[p] >= PASS_GAP),
+                      key=lambda p: (self.last_seen[p], self.passes[p], p))
+        out = self.again(d)
+        pool = [p for p in pool if p not in out]
+        while pool:
+            last = self.topic(out[-1]) if out else None
+            p = next((p for p in pool if self.topic(p) != last), pool[0])
+            pool.remove(p)
+            out.append(p)
+        return out
 
     def questions_for(self, item):
         if item.get("recap"):
@@ -567,17 +645,13 @@ class Planner:
             day["work"], day["used"] = 0, 0
             self.days.append(day)
             return
-        scale = self.cap / WORK
         self.no_ramp = d == 1           # 第 1 天已经开始做了，不改
-        ramp = self.ramp()
-        consolidating = not any(s["kind"] != "|" for s in self.stream + self.side)
-        mixed_day = consolidating          # 混合练习就在复习里：到期的题本来就是各类混在一起的
-        if consolidating:
-            day["kind"] = "mock" if d % 2 == 0 else "mixed"
-        phase = "learn" if any(x["kind"] in "LE" for x in self.stream) else "drill"
+        base = any(not x.get("round2") for x in self.stream)
+        strong = [p for p in self.rev if diff(p) != "简单"]
+        mixed = not self.stream and all(self.passes[p] >= MIX_FROM for p in strong)
+        phase = "learn" if base else ("mixed" if mixed else "module")
         day["phase"] = phase
-        # 刷题阶段过半以后，复习只给题名，不给知识点名：自己判断用什么方法
-        day["blind"] = phase == "drill" and sum(1 for x in self.stream if x["kind"] in "DPA") <= self.drill_total / 2
+        day["blind"] = mixed            # 混合练习只给题名，不给知识点名：自己判断用什么方法
 
         # 0. 周日：复盘这一周学完的知识点（翻之前的笔记和教案）
         tops = self.topics_due(d)
@@ -589,51 +663,55 @@ class Planner:
             self.done.add(("K", str(g)))
             used += t
 
-        # 1. 先复习到期的题
-        cap = int(self.cap * REVIEW_SHARE["after" if consolidating or all(x.get("round2") for x in self.stream) else phase])   # 新题做完后，时间主要给复习
+        # 1. 混合练习阶段隔天一场模拟面试：一道中等题 + 一道难题
+        if mixed and d % 2 == 0:
+            pool = [p for p in self.pick_mixed(d) if diff(p) != "简单"]
+            for p in [p for p in pool if diff(p) == "中等"][:1] + [p for p in pool if diff(p) == "困难"][:1]:
+                day["mock"].append({"pid": p, "min": MOCK_MIN})
+                day["seq"].append(("I", day["mock"][-1]))
+                used += MOCK_MIN
+                self.rev[p]["r"] += 1
+                self.saw(p, d)
+
+        # 2. 复习
+        picks = {"learn": self.pick_learn, "module": self.pick_module, "mixed": self.pick_mixed}[phase](d)
+        # 当天要做的难题先留出时间
+        cap = int(self.cap * REVIEW_SHARE["learn"]) if base else int(self.cap * REVIEW_SHARE["module"]) if self.stream else self.cap - used
         rv = 0
-        for pid in self.due(d):
-            st = self.rev[pid]
-            t = REVIEW[diff(pid)] if st["extra"] else r5(REVIEW[diff(pid)] * REVIEW_DECAY[min(st["r"], 4)])
-            t = max(5, r5(t))
-            if rv + t > cap or len(day["reviews"]) >= int(REVIEW_N * max(1.0, scale)):
+        for pid in picks:
+            t = self.review_min(pid, d)
+            if rv + t > cap:
                 break
-            day["reviews"].append({"pid": pid, "round": st["r"] + 1, "extra": st["extra"], "min": t})
+            day["reviews"].append({"pid": pid, "round": self.rev[pid]["r"] + 1, "min": t})
             rv += t
         used += rv
-        day["reviews"].sort(key=lambda r: {"简单": 0, "中等": 1, "困难": 2}[diff(r["pid"])])  # 先易后难
+        if not mixed:                   # 同一个知识点的题放在一起，先易后难
+            seen = list(dict.fromkeys(self.topic(r["pid"]) for r in day["reviews"]))
+            day["reviews"].sort(key=lambda r: (seen.index(self.topic(r["pid"])), {"简单": 0, "中等": 1, "困难": 2}[diff(r["pid"])]))
+        day["topics_in"] = list(dict.fromkeys(self.topic(r["pid"]) for r in day["reviews"]))
         for r in day["reviews"]:
             self.reviewed(r["pid"], d, 3)
             day["seq"].append(("R", r))
 
-        # 2. 当天主体
-        if mixed_day:
-            used = self._mixed(day, d, used, mock=(day["kind"] == "mock"))
-        else:
-            used = self._learn(day, d, used)
+        # 3. 新内容
+        used = self._learn(day, d, used)
         day["work"] = used
         day["used"] = with_breaks(used)
         self.days.append(day)
 
     def _learn(self, day, d, used):
         new_cap = max(2, round(NEW_CAP * self.cap / WORK))
+        if any(x["kind"] in "LE" and not x.get("recap") for x in self.stream):
+            new_cap = min(new_cap, NEW_CAP)             # 还有新知识要学时，一天最多 6 道新题
         cnt = {"learn": 0, "new": 0}
-        if self.stream:
-            keep = int(self.cap * OLD_SHARE) if self.side and not getattr(self, "no_ramp", False) else 0
-            keep = max(0, keep - sum(r["min"] for r in day["reviews"]))    # 复习也算旧内容：复习快，新知识就多排
-            used = self._take(self.stream, day, d, used, self.cap - keep, new_cap, cnt, int(self.cap * LEARN_SHARE))
-            cnt["new"] = 0
-        if not getattr(self, "no_ramp", False):
-            used = self._take(self.side, day, d, used, self.cap, new_cap, cnt, 0, gate=True)
+        used = self._take(self.stream, day, d, used, self.cap, new_cap, cnt, int(self.cap * LEARN_SHARE))
         if day["ge"] or day["assess"] or day["summary"]:
             day["kind"] = "group"
         return used
 
-    def _take(self, queue, day, d, used, cap, new_cap, cnt, learn_limit, gate=False):
+    def _take(self, queue, day, d, used, cap, new_cap, cnt, learn_limit):
         while queue:
             s = queue[0]
-            if gate and not self.taught(s["unit"]):
-                break                           # 刷题按顺序一类一类来：这一类还没学，就先不往后跳
             if s["kind"] in "LES" and cnt["learn"] + s["min"] > learn_limit and cnt["learn"] > 0:
                 break
             if s["kind"] in "DPA" and cnt["new"] >= new_cap:
@@ -695,50 +773,6 @@ class Planner:
                 day["summary"].append(s)
         return used
 
-    def _mixed(self, day, d, used, mock):
-        reviewed = {r["pid"] for r in day["reviews"]}
-        pool = [p for p in self.unit_of if p not in reviewed]
-        pool.sort(key=lambda p: (self.last_seen.get(p, 0), p))
-        short = {p for p in pool if self.lacking(p) > 0 and d - self.last_seen.get(p, 0) >= PASS_GAP}
-        pool.sort(key=lambda p: p not in short)     # 遍数不够的排最前，其余顺序不变
-        if mock:
-            meds = [p for p in pool if diff(p) == "中等"]
-            hards = [p for p in pool if diff(p) == "困难"]
-            for p in meds[:1] + hards[:1]:
-                day["mock"].append({"pid": p, "min": MOCK_MIN})
-                day["seq"].append(("I", day["mock"][-1]))
-                used += MOCK_MIN
-                self.saw(p, d)
-            used += 15
-            pool = [p for p in pool if p not in {m["pid"] for m in day["mock"]}]
-        picked = []
-        for p in pool:
-            if len(picked) >= MIXED_N or used + MIXED_MIN > self.cap:
-                break
-            if p in short:
-                picked.append(p)
-                used += MIXED_MIN
-        for p in picked:
-            self.saw(p, d)
-            day["mixed"].append({"pid": p, "min": MIXED_MIN})
-            day["seq"].append(("M", day["mixed"][-1]))
-        return used
-
-    def _extras(self, day, d, used):
-        learned = set(self.units_done())
-        cands = [c for c in self.extras if c["unit"] in learned]
-        cands.sort(key=lambda c: (-c["unit"], c["tier"], src_rank(c), c["pid"]))
-        for c in cands:
-            if WORK - used < 35:
-                break
-            t = SOLVE[diff(c["pid"])] + NOTE_MIN
-            if used + t > WORK:
-                continue
-            self.extras.remove(c)
-            day["extras"].append({"pid": c["pid"], "src": c["src"], "min": t, "unit": c["unit"]})
-            used += t
-        return used
-
     # --- 重放已完成的天 ---
     def _item(self, kind, key):
         for s in self.full_stream:
@@ -794,10 +828,10 @@ class Planner:
                 elif k in "MI" and r["done"]:
                     pid = int(key)
                     self.saw(pid, d)
-                    if pid in self.rev and r["level"] in (1, 2):
-                        self.rev[pid]["next"] = d + 1
-                    elif pid in self.rev and r["level"] == 4:
-                        self.reviewed(pid, d, 3)
+                    if pid in self.rev:
+                        self.rev[pid]["r"] += 1
+                        if r["level"] in (1, 2):
+                            self.rev[pid]["again"] = d + 1
             self.note_topics(d)
             self.recall_queue = []
             for r in rows:
@@ -982,8 +1016,18 @@ def short_title(day):
         return day["free"]
     if not day["seq"]:
         return "没有到期的题 · 休息"
+    if day.get("phase") == "module":
+        return " · ".join(["模块复习"] + day["topics_in"][:MODULES_A_DAY]) if day.get("topics_in") else "第二轮难题"
+    if day["mock"]:
+        return "模拟面试"
+    if day.get("phase") == "mixed":
+        return "混合练习"
     names = []
+    if sum(1 for k, s in day["seq"] if k == "L" and s.get("tool")) >= 2:
+        names.append("工具重温")
     for k, s in day["seq"]:
+        if s.get("tool"):
+            continue
         if k in "LE" and TOPIC_EN[s["unit"]] not in names:
             names.append(TOPIC_EN[s["unit"]])
         if k == "S" and GROUP_EN[s["group"]] not in names:
@@ -992,10 +1036,6 @@ def short_title(day):
         names.append("周日复盘")
     if names:
         return " · ".join(names)
-    if day["mock"]:
-        return "模拟面试"
-    if day["mixed"]:
-        return "混合复习"
     news = [s for k, s in day["seq"] if k in "DPA"]
     return f"{TOPIC_EN[news[0]['unit']]} 练习" if news else "复习"
 
@@ -1120,6 +1160,12 @@ def struct_suffix(pid, unit, n):
     return "".join(f" · [知识点：{STRUCTS[i][1]} · 核心定义]({lesson_link(STRUCTS[i][2])})" for i in hit)
 
 
+def need_text(pid):
+    """混合题写清楚要先会什么；可选解法单独写，不会也能做。"""
+    out = f" · 需要：{COMBO[pid][0]}" if pid in COMBO else ""
+    return out + (f" · 可选解法：{OPTIONAL[pid]}" if pid in OPTIONAL else "")
+
+
 def day_blocks(day):
     """复习在前（先回忆），新内容在后（学一段知识点，马上做它的题）。每行一件事，写清知识点和类型。"""
     review, new = [], []
@@ -1155,11 +1201,11 @@ def day_blocks(day):
             p = int(s["key"])
             lab = problem_label(p).replace(" · ", " · 典型题型 · ", 1)
             kn, kh = know_link(p)
-            new.append(f"- [ ] [{lab}]({purl(p)}){ling_suffix(p)} · [知识点：{kn}]({kh})"
+            new.append(f"- [ ] [{lab}]({purl(p)}){ling_suffix(p)}{need_text(p)} · [知识点：{kn}]({kh})"
                        f"{struct_suffix(p, PROB_INFO.get(p, (s['unit'],))[0], day['n'])}{video_suffix(p)} <!-- {k}:{p} -->")
         elif k in "DPA":
             p = int(s["key"])
-            new.append(f"- [ ] [{problem_label(p)}]({purl(p)}){ling_suffix(p)}"
+            new.append(f"- [ ] [{problem_label(p)}]({purl(p)}){ling_suffix(p)}{need_text(p)}"
                        f"{struct_suffix(p, s.get('lab', s.get('unit')), day['n'])}{video_suffix(p)} <!-- {k}:{p} -->")
         elif k == "K":
             g = s["group"]
@@ -1175,7 +1221,7 @@ def day_blocks(day):
             if day.get("blind"):        # 不写知识点：看题名自己判断用什么方法；视频链接留着，但不写方法名
                 review.append(f"- [ ] [复习 · {LC[p]['title']} · {DIFF_NAME[diff(p)]}]({purl(p)}){ling_suffix(p)}{video_suffix(p, blind=True)} <!-- {tag} -->")
             else:
-                review.append(f"- [ ] [复习 · {problem_label(p)}]({purl(p)}){ling_suffix(p)}"
+                review.append(f"- [ ] [复习 · {problem_label(p)}]({purl(p)}){ling_suffix(p)}{need_text(p)}"
                               f"{struct_suffix(p, PROB_INFO.get(p, (UNIT_OF.get(p),))[0], day['n'])}{video_suffix(p)} <!-- {tag} -->")
         i += 1
     return {"复习": review, "新内容": new}
@@ -1195,10 +1241,11 @@ def write_readme(days):
     L = ["# 算法学习计划", "",
          "打卡页：**https://9929y.github.io/algo-study/**", "",
          "每天从上往下做：先复习，再学知识点、做新题。勾一下就自动保存；每天凌晨 3 点（洛杉矶时间）按勾选自动重排后面的天。", "",
-         "按模块学（灵神「如何科学刷题」方法 A）：哈希 → 树 → 堆 → 图与网格 → 双指针 → 前缀和与滑动窗口 → 二分 → 栈与队列 → 链表 → 矩阵 → 回溯 → 动态规划 → 贪心 → 区间 → 字符串 → 位运算与数学。没学过的数据结构先学。每个视频当天至少配 2 道它自己的新题。每个模块先看知识点（学过的重温 20 分钟），再做典型题，然后同类练习由易到难。", "",
-         "分两轮：第一轮把所有模块的基础题做完，第二轮再做难题（一天最多 3 道），最后是混合练习和模拟面试。复习按第 1、3、7、14、30 天到期，简单题第 1、7、14 天，昨天的新题今天优先复习。每周日复盘这一周学完的模块。后半段的复习只写题名，自己判断用什么方法。", "",
-         "遍数：每道题至少 3 遍，中等题和难题至少 5 遍、目标 7 遍（含第一次；复习轮次不够的用混合练习和模拟面试补）。不设固定结束日期，全部达标才结束。", "",
-         "时间：12/8 到 1/17 每天 10 小时（含休息），1/18 6 小时，1/19 搬家不排，1/20 起每天 8 小时。前几十道新题按更慢的速度排；复习按做过的题算得更快（第二天复习按 2/3 时间），复习省下的时间自动多排新知识；最近 3 天没做完的多，后面每天就自动少排一些（最低 60%）；每天都做完、或者提前做了后面几天的内容，后面每天就自动多排（最高 130%）。", "",
+         "学习顺序：二叉树 → 堆 → 图 → 工具重温（双指针、滑动窗口、前缀和、二分、栈、链表，各做 1 道典型题）→ 回溯 → 动态规划 → 贪心 → 区间 → 位运算与数学。新知识到这里学完，再做线性结构剩下的题，然后进入第二轮难题和模块复习，最后打乱模块混合练习。", "",
+         "每个视频当天至少配 2 道它自己的新题。混合题写明「需要：A + B」，几个知识点都学过、典型题做过之后才出现；没打勾的前置会先顺延，混合题跟着往后推。带难题的视频（第 16、23、24、25 集）卡住就看讲解。", "",
+         "复习按知识点：学的阶段，每天从昨天的新题里抽 2–3 道，再复习一个旧知识点的 3 道（有题拖太久才加第二个）；旧知识点约在第 3、7、14、30 天回来，每次抽最久没做的题。学完以后每天最多集中复习 3 个模块。中等题和难题都满 5 遍后，改成混合练习，只写题名，自己判断用什么方法。每周日复盘学完的模块。", "",
+         "遍数：每道题至少 3 遍，中等题和难题至少 5 遍、目标 7 遍（含第一次）。不设固定结束日期，全部达标才结束。", "",
+         "时间：12/8 到 1/17 每天 10 小时（含休息），1/18 6 小时，1/19 搬家不排，1/20 起每天 8 小时。前几十道新题按更慢的速度排；复习省下的时间自动多排新知识；最近 3 天没做完的多，后面每天就自动少排一些（最低 60%）；每天都做完、或者提前做了后面几天的内容，后面每天就自动多排（最高 130%）。", "",
          "刷题链接要先在 Mac 上启动 LocalCode（双击 `~/Developer/leetcode-offline/start.command`）。", "",
          "| 日期 | 第几天 | 内容 | 完成 |", "|---|---|---|---|"]
     for d in days:
@@ -1246,15 +1293,15 @@ def frozen_summary(n, fz):
     return day
 
 
-# 连在一起的知识点一起约 mock：这组的简单题、中等题都做完了第 7 天那次复习，第二天就可以约
+# 连在一起的知识点一起约 mock：这组的简单题、中等题都做满 3 遍，第二天就可以约
 MOCK_SETS = [["Hash Table", "Two Pointers", "Binary Search"], ["Prefix Sum & Sliding Window", "Sorting & Simulation", "String"],
              ["Linked List", "Stack & Queue"], ["Binary Tree"], ["Heap", "Graph"], ["Backtracking"],
              ["Dynamic Programming"], ["Greedy", "Intervals", "Bit & Math"]]
-MOCK_ROUND = 3      # 复习的第 3 轮 = 做完后第 7 天（简单题是第 2 轮）
+MOCK_ROUND = 2      # 第 2 次复习 = 一共做了 3 遍
 
 
 def mock_days():
-    """从已经写好的每天文件里找：每组的题第 7 天复习排在哪天，取最晚的一天，后一天标「可约 mock」。"""
+    """从已经写好的每天文件里找：每组的题哪天做满 3 遍，取最晚的一天，后一天标「可约 mock」。"""
     topic, hard, easy, last = {}, set(), set(), {}
     for f in sorted(glob.glob(os.path.join(ROOT, "days", "D*.md"))):
         n = int(re.search(r"D(\d+)", f).group(1))
@@ -1271,7 +1318,7 @@ def mock_days():
                         easy.add(key)
                 elif k == "R":
                     pid, r = key.split("-")
-                    if int(r) == (MOCK_ROUND - 1 if pid in easy else MOCK_ROUND):
+                    if int(r) == MOCK_ROUND:
                         last[pid] = max(last.get(pid, 0), n)
     out = {}
     for names in MOCK_SETS:
@@ -1315,6 +1362,9 @@ def main():
         if hasattr(__import__("time"), "tzset"):
             __import__("time").tzset()
         a.today = max(1, (datetime.date.today() - START).days + 1)
+        cur = read_frozen(a.today).get(a.today)
+        if cur and any(r["done"] for r in cur["rows"]):
+            a.keep_today = True     # GitHub 的定时任务常常拖到白天甚至晚上才跑：今天已经打过勾，就不动今天，只排明天以后
     a.today = int(a.today)
     frozen = read_frozen(a.today - 1) if a.today > 1 else {}
     start, plan_frozen = a.today, frozen

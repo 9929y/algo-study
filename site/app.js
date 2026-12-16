@@ -175,8 +175,9 @@
       const vid = links.slice(1).map((l) => ({ label: l[1].replace(/^(视频|推演)：/, ""), href: l[2], kind: /^(推演|知识点)：/.test(l[1]) ? "doc" : /^灵神题解/.test(l[1]) ? "sol" : "vid" }));
       const tags = m[2].match(TAGS) || [];
       const label = link ? link[1] : "";
+      const need = [...m[2].matchAll(/ · ((?:需要|可选解法)：[^\[<·]+)/g)].map((x) => x[1].trim()); // 混合题要先会什么
       const kind = sec === "复习" ? "review" : /· 视频：/.test(label) ? "video" : /<!-- [LS]:/.test(tags[0] || "") ? "lesson" : "problem";
-      out.push({ tag: tags.join(""), done: m[1].toLowerCase() === "x", label, href: link ? link[2] : "", kind, vid });
+      out.push({ tag: tags.join(""), done: m[1].toLowerCase() === "x", label, href: link ? link[2] : "", kind, vid, need });
     }
     return out;
   }
@@ -204,7 +205,7 @@
     const sub = (it.kind === "review" ? "复习 · " : "") + parts.slice(1).join(" · ");
     return `<label class="ev ${it.kind}${it.done ? " done" : ""}">
       <input type="checkbox" data-n="${n}" data-tag="${esc(it.tag)}" ${it.done ? "checked" : ""} aria-label="完成：${esc(it.label)}">
-      <div class="txt"><a href="${esc(resolve(it.href))}" target="_blank" rel="noopener"><b>${esc(main)}</b>${sub ? `<span>${esc(sub)}</span>` : ""}</a>${
+      <div class="txt"><a href="${esc(resolve(it.href))}" target="_blank" rel="noopener"><b>${esc(main)}</b>${sub ? `<span>${esc(sub)}</span>` : ""}</a>${it.need.map((t) => `<span class="need">${esc(t)}</span>`).join("")}${
         it.vid.map((v) => `<a class="vid${v.kind === "sol" ? " sol" : ""}" href="${esc(resolve(v.href))}" target="_blank" rel="noopener">${v.kind === "doc" ? "" : v.kind === "sol" ? "✎ " : "▶ "}${esc(v.label)}</a>`).join("")}</div>
     </label>`;
   }
