@@ -50,6 +50,9 @@ meta_cache = {}
 def meta(pid):
     if pid not in meta_cache:
         d = glob.glob(os.path.join(LOCALCODE, f"{pid:04d}-*", "meta.json"))
+        if pid in plan.EXTERNAL:
+            meta_cache[pid] = plan.LC[pid]
+            return meta_cache[pid]
         meta_cache[pid] = json.load(open(d[0], encoding="utf-8")) if d else None
     return meta_cache[pid]
 
@@ -101,7 +104,7 @@ for f in files:
         if kind in "DPARMI":
             pid = int(key.split("-")[0])
             slug = main_href.rsplit("/", 1)[-1]
-            if pid not in plan.LC or plan.LC[pid]["slug"] != slug:
+            if pid not in plan.LC or plan.LC[pid]["slug"] != slug or main_href != plan.purl(pid):
                 errs.append(f"{where} 题号 {pid} 和刷题台链接 {slug} 对不上")
                 continue
             if not meta(pid):
@@ -162,8 +165,8 @@ for f in files:
 
 # 模块安排：题目一道不多一道不少；第二轮难题都在基础题之后，一天最多 ROUND2_CAP 道
 ids = [x["key"] for x in _pl.full_stream if x["kind"] in "DPA"]
-if len(ids) != 148 or len(set(ids)) != 148 or not plan.HOT <= {int(i) for i in ids}:
-    errs.append(f"计划应有 148 道不同的题并包含热题 100，现在是 {len(ids)} 道")
+if len(ids) != 157 or len(set(ids)) != 157 or not plan.HOT <= {int(i) for i in ids}:
+    errs.append(f"计划应有 157 道不同的题并包含热题 100，现在是 {len(ids)} 道")
 hard = {x["key"] for x in _pl.full_stream if x.get("round2")}
 base_days, hard_days = [], []
 _today = json.load(open(os.path.join(ROOT, "days", "index.json"), encoding="utf-8"))["today"]
@@ -178,6 +181,28 @@ if base_days and hard_days and min(hard_days) < max(base_days):
 for day in set(hard_days):
     if hard_days.count(day) > plan.ROUND2_CAP:
         errs.append(f"D{day:02d} 第二轮难题有 {hard_days.count(day)} 道，超过 {plan.ROUND2_CAP}")
+
+# 视频和新题对应：今天起，每个视频当天至少有 2 道它自己的新题；有视频的题不能排在视频前面
+when, vday = {}, {}
+for f in files:
+    day = int(re.search(r"D(\d+)", f).group(1))
+    if day < _today:
+        when.update({k: (day, 0) for k in re.findall(r"^- \[x\].*<!-- ([LEDPA]:[\w\-~]+) -->", open(f, encoding="utf-8").read(), re.M)})
+        continue
+    for i, k in enumerate(re.findall(r"<!-- ([LEDPA]:[\w\-~]+) -->", open(f, encoding="utf-8").read())):
+        when.setdefault(k, (day, i))
+pday = {int(k[2:]): v for k, v in when.items() if k[0] in "DPA"}
+for k, (day, i) in when.items():
+    if k[0] != "E" or day < _today:
+        continue
+    n = int(k[2:])
+    same = [p for p in plan.PAIRS[n] if pday.get(p, (0, 0))[0] == day]
+    if len(same) < 2:
+        errs.append(f"D{day:02d} 第 {n} 集当天只有 {len(same)} 道对应的新题")
+    paired = {q for m, qs in plan.PAIRS.items() if m != n for q in qs}      # 已经配给另一集的题不算
+    for p, at in pday.items():
+        if p not in paired and at < (day, i) and at[0] >= _today and any(int(e["number"]) == n for _, e in plan.videos_of(p)):
+            errs.append(f"D{at[0]:02d} 第 {p} 题排在它的视频（第 {n} 集，D{day:02d}）前面")
 
 # 多知识点的题：今天起的每一天，前置没学完之前不能出现（同一天里前置要排在上面）
 today = json.load(open(os.path.join(ROOT, "days", "index.json"), encoding="utf-8"))["today"]

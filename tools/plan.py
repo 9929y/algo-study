@@ -20,7 +20,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from units import (EXTRA_TOPICS, FAMILIES, GROUPS, KNOWN, NEEDS, ORDER, RECAP, ROUND2_RATED, SIDE_TOPICS,
+from units import (EXTERNAL, EXTRA_TOPICS, FAMILIES, GROUPS, KNOWN, LESSON_PAIRS, NEEDS, ORDER, PAIRS, RECAP, ROUND2_RATED, SIDE_TOPICS,
                    UNITS)  # noqa: E402
 
 # ---------- 时间模型（分钟）----------
@@ -114,6 +114,14 @@ def with_breaks(work):
 # ---------- 数据 ----------
 SRC = json.load(open(os.path.join(ROOT, "data", "source.json"), encoding="utf-8"))
 LC = {int(k): v for k, v in SRC["localcode"].items()}
+LC.update({pid: {"slug": s, "title": t, "difficulty": d, "tags": g, "lists": []} for pid, (s, t, d, g) in EXTERNAL.items()})
+
+
+def purl(pid):
+    """做题链接：刷题台有的去刷题台，没有的（EXTERNAL）去力扣。"""
+    return ("https://leetcode.cn/problems/" if pid in EXTERNAL else LOCAL) + LC[pid]["slug"]
+
+
 try:        # 灵茶山艾府（endlesscheng）在力扣中国站的题解：tools/lingshen.py 抓取
     LING = {int(k): v for k, v in json.load(open(os.path.join(ROOT, "data", "lingshen.json"), encoding="utf-8")).items() if v}
 except FileNotFoundError:
@@ -135,7 +143,7 @@ for _ui, _u in enumerate(UNITS):
 HOME = {pid: ui for ui, u in enumerate(UNITS) for pid in u["home"]}
 EPI_UNIT = {n: ui for ui, u in enumerate(UNITS) for n in u["episodes"] + u.get("ref_episodes", [])}
 RANK = {ui: i for i, ui in enumerate(ORDER)}
-# 选题和归类固定用这个顺序：调整模块先后（ORDER）时，148 道题和它们所属的单元都不变
+# 选题和归类固定用这个顺序：调整模块先后（ORDER）时，原有 148 道题和它们所属的单元都不变
 PICK_ORDER = [0, 1, 10, 12, 11, 14, 15, 16, 17, 18, 19, 20, 21, 22, 2, 3, 4, 9, 13, 7, 8, 5, 6, 23]
 PICK_RANK = {ui: i for i, ui in enumerate(PICK_ORDER)}
 GROUP_UNITS = {g: [ui for ui, u in enumerate(UNITS) if u["group"] == g] for g in range(len(GROUPS))}
@@ -146,7 +154,7 @@ def diff(pid):
 
 
 def ptitle(pid):
-    return f"{pid}. {LC[pid]['title']}"
+    return LC[pid]["title"] if pid >= 900000 else f"{pid}. {LC[pid]['title']}"
 
 
 def disguised(pid):
@@ -253,7 +261,7 @@ def build_catalog():
         if n not in EPI_UNIT:
             continue
         for pid in e["examples"] + [h["id"] for h in e["homework"]]:
-            if isinstance(pid, int) and pid in LC and pid not in cat:
+            if isinstance(pid, int) and pid in LC and pid not in EXTERNAL and pid not in cat:
                 tier = "T4" if diff(pid) == "困难" else ("T1" if diff(pid) == "简单" else "T2")
                 cat[pid] = {"pid": pid, "unit": EPI_UNIT[n], "tier": tier, "src": f"第 {n} 集"}
     return cat
@@ -355,11 +363,29 @@ def build_stream(core, group_end, assess):
                               "min": SOLVE[diff(c["pid"])] + NOTE_MIN, "src": c["src"], "group_end": True, "lab": c.get("lab", c["unit"])})
             for c in [c for c in assess[g] if not side or c["unit"] == ui]:
                 queue.append({"kind": "A", "key": str(c["pid"]), "unit": ui, "min": ASSESS_MIN, "lab": c.get("lab", c["unit"])})
-    queue = place_after_needs(queue)
+    queue = place_after_needs(pair_videos(queue))
     for x in queue:
-        if x["kind"] in "PA" and (diff(int(x["key"])) == "困难" or int(x["key"]) in ROUND2_RATED):
+        if x["kind"] in "PA" and not x.get("video") and (diff(int(x["key"])) == "困难" or int(x["key"]) in ROUND2_RATED):
             x["round2"] = True
     return [x for x in queue if not x.get("round2")] + [x for x in queue if x.get("round2")], []
+
+
+def pair_videos(queue):
+    """每个视频、每节知识点后面紧跟它自己的题（units.PAIRS、LESSON_PAIRS），不再等整个单元都学完。"""
+    for (kind, n), pids in [(("E", n), p) for n, p in PAIRS.items()] + [(("L", a), p) for a, p in LESSON_PAIRS.items()]:
+        own = {str(p) for p in pids}
+        found = {x["key"]: x for x in queue if x["kind"] in "DPA" and x["key"] in own}
+        queue = [x for x in queue if not (x["kind"] in "DPA" and x["key"] in own)]
+        j = max(j for j, x in enumerate(queue) if x["kind"] == kind and x["key"].split("~")[0] == str(n))
+        ui = queue[j]["unit"]
+        items = []
+        for p in pids:
+            x = found.get(str(p)) or {"key": str(p), "kind": "P", "tier": "T1" if diff(p) == "简单" else "T2", "src": f"第 {n} 集", "lab": ui}
+            k = "D" if x["kind"] == "D" else "P"
+            items.append(dict(x, kind=k, unit=ui, video=n, group_end=False,
+                              min=(DEMO_MIN if k == "D" else SOLVE[diff(p)]) + NOTE_MIN))
+        queue[j + 1:j + 1] = items
+    return queue
 
 
 def place_after_needs(queue):
@@ -618,6 +644,25 @@ class Planner:
             t = r5(s["min"] * self.ramp()) if s["kind"] in "DPA" else s["min"]
             if used + t > cap:
                 break
+            if s["kind"] == "E" and cnt["learn"] + cnt["new"] > 0:      # 视频和它的前 2 道题要在同一天做完，放不下就整组留到明天
+                def fits(e):
+                    two = [x for x in queue if x["kind"] in "DPA" and x.get("video") == int(e["key"])][:2]
+                    return (used + e["min"] + sum(r5(x["min"] * self.ramp()) for x in two) <= cap
+                            and cnt["new"] + len(two) <= new_cap and cnt["learn"] + e["min"] <= learn_limit)
+                if not fits(s):
+                    # 这一组放不下：先换同一章里放得下的下一个视频和它的题，免得空着半天
+                    nxt = None
+                    for x in queue[1:]:
+                        if x["kind"] in "LS" or GROUPS[UNITS[x["unit"]]["group"]] is not GROUPS[UNITS[s["unit"]]["group"]]:
+                            break
+                        if x["kind"] == "E" and fits(x):
+                            nxt = x
+                            break
+                    if nxt is None:
+                        break
+                    grp = [x for x in queue if x is nxt or (x["kind"] in "DPA" and x.get("video") == int(nxt["key"]))]
+                    queue[:] = grp + [x for x in queue if not any(x is y for y in grp)]
+                    continue
             s = dict(s, min=t)
             queue.pop(0)
             day["seq"].append((s["kind"], s))
@@ -809,7 +854,7 @@ def problem_line(pid, s, tier):
     ex = f" · [教案练习]({LESSON}#{EX[pid]['anchor']})" if pid in EX else ""
     src = f" · {s['src']}" if s.get("src") and s["src"] != "热题 100" else ""
     return (f"- [ ] {ptitle(pid)} · {TIER_NAME[tier]} · {diff(pid)}{src} · 约 {s['min']} 分钟 · "
-            f"[去做]({LOCAL}{LC[pid]['slug']}){ling_suffix(pid)}{ex} <!-- {'D' if tier == 'D' else 'P'}:{pid} -->")
+            f"[去做]({purl(pid)}){ling_suffix(pid)}{ex} <!-- {'D' if tier == 'D' else 'P'}:{pid} -->")
 
 
 def day_date(n):
@@ -1110,11 +1155,11 @@ def day_blocks(day):
             p = int(s["key"])
             lab = problem_label(p).replace(" · ", " · 典型题型 · ", 1)
             kn, kh = know_link(p)
-            new.append(f"- [ ] [{lab}]({LOCAL}{LC[p]['slug']}){ling_suffix(p)} · [知识点：{kn}]({kh})"
+            new.append(f"- [ ] [{lab}]({purl(p)}){ling_suffix(p)} · [知识点：{kn}]({kh})"
                        f"{struct_suffix(p, PROB_INFO.get(p, (s['unit'],))[0], day['n'])}{video_suffix(p)} <!-- {k}:{p} -->")
         elif k in "DPA":
             p = int(s["key"])
-            new.append(f"- [ ] [{problem_label(p)}]({LOCAL}{LC[p]['slug']}){ling_suffix(p)}"
+            new.append(f"- [ ] [{problem_label(p)}]({purl(p)}){ling_suffix(p)}"
                        f"{struct_suffix(p, s.get('lab', s.get('unit')), day['n'])}{video_suffix(p)} <!-- {k}:{p} -->")
         elif k == "K":
             g = s["group"]
@@ -1128,9 +1173,9 @@ def day_blocks(day):
             p = s["pid"]
             tag = f"R:{p}-{s['round']}" if k == "R" else f"{k}:{p}"
             if day.get("blind"):        # 不写知识点：看题名自己判断用什么方法；视频链接留着，但不写方法名
-                review.append(f"- [ ] [复习 · {LC[p]['title']} · {DIFF_NAME[diff(p)]}]({LOCAL}{LC[p]['slug']}){ling_suffix(p)}{video_suffix(p, blind=True)} <!-- {tag} -->")
+                review.append(f"- [ ] [复习 · {LC[p]['title']} · {DIFF_NAME[diff(p)]}]({purl(p)}){ling_suffix(p)}{video_suffix(p, blind=True)} <!-- {tag} -->")
             else:
-                review.append(f"- [ ] [复习 · {problem_label(p)}]({LOCAL}{LC[p]['slug']}){ling_suffix(p)}"
+                review.append(f"- [ ] [复习 · {problem_label(p)}]({purl(p)}){ling_suffix(p)}"
                               f"{struct_suffix(p, PROB_INFO.get(p, (UNIT_OF.get(p),))[0], day['n'])}{video_suffix(p)} <!-- {tag} -->")
         i += 1
     return {"复习": review, "新内容": new}
@@ -1150,7 +1195,7 @@ def write_readme(days):
     L = ["# 算法学习计划", "",
          "打卡页：**https://9929y.github.io/algo-study/**", "",
          "每天从上往下做：先复习，再学知识点、做新题。勾一下就自动保存；每天凌晨 3 点（洛杉矶时间）按勾选自动重排后面的天。", "",
-         "按模块学（灵神「如何科学刷题」方法 A）：哈希 → 树 → 双指针 → 前缀和与滑动窗口 → 二分 → 栈与队列 → 链表 → 堆 → 矩阵 → 图与网格 → 回溯 → 动态规划 → 贪心 → 区间 → 字符串 → 位运算与数学。每个模块先看知识点（学过的重温 20 分钟），再做典型题，然后同类练习由易到难。", "",
+         "按模块学（灵神「如何科学刷题」方法 A）：哈希 → 树 → 堆 → 图与网格 → 双指针 → 前缀和与滑动窗口 → 二分 → 栈与队列 → 链表 → 矩阵 → 回溯 → 动态规划 → 贪心 → 区间 → 字符串 → 位运算与数学。没学过的数据结构先学。每个视频当天至少配 2 道它自己的新题。每个模块先看知识点（学过的重温 20 分钟），再做典型题，然后同类练习由易到难。", "",
          "分两轮：第一轮把所有模块的基础题做完，第二轮再做难题（一天最多 3 道），最后是混合练习和模拟面试。复习按第 1、3、7、14、30 天到期，简单题第 1、7、14 天，昨天的新题今天优先复习。每周日复盘这一周学完的模块。后半段的复习只写题名，自己判断用什么方法。", "",
          "遍数：每道题至少 3 遍，中等题和难题至少 5 遍、目标 7 遍（含第一次；复习轮次不够的用混合练习和模拟面试补）。不设固定结束日期，全部达标才结束。", "",
          "时间：12/8 到 1/17 每天 10 小时（含休息），1/18 6 小时，1/19 搬家不排，1/20 起每天 8 小时。前几十道新题按更慢的速度排；复习按做过的题算得更快（第二天复习按 2/3 时间），复习省下的时间自动多排新知识；最近 3 天没做完的多，后面每天就自动少排一些（最低 60%）；每天都做完、或者提前做了后面几天的内容，后面每天就自动多排（最高 130%）。", "",
