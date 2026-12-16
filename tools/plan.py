@@ -21,7 +21,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from units import (COMBO, EXTERNAL, EXTRA_TOPICS, FAMILIES, GROUPS, KNOWN, LESSON_PAIRS, NEEDS, OPTIONAL, ORDER, PAIRS, RECAP, ROUND2_RATED, SIDE_TOPICS,
-                   TOOLS, TOOLS_BEFORE, TREE_DP, TREE_DP_BEFORE,
+                   TOOLS, TOOLS_BEFORE, PLACE, BEFORE,
                    UNITS)  # noqa: E402
 
 # ---------- 时间模型（分钟）----------
@@ -366,10 +366,11 @@ def build_stream(core, group_end, assess):
                 queue.append({"kind": "A", "key": str(c["pid"]), "unit": ui, "min": ASSESS_MIN, "lab": c.get("lab", c["unit"])})
     queue = pair_videos(queue)
     tag = lambda x: f"{x['kind']}:{x['key']}"
-    own = [dict(next(x for x in queue if tag(x) == t), unit=20) for t in TREE_DP]
-    queue = [x for x in queue if tag(x) not in TREE_DP]
-    i = next(i for i, x in enumerate(queue) if tag(x) == TREE_DP_BEFORE)
-    queue[i:i] = own
+    for tags, before, ui in PLACE:
+        own = [dict(next(x for x in queue if tag(x) == t), unit=ui) for t in tags]
+        queue = [x for x in queue if tag(x) not in tags]
+        i = next(i for i, x in enumerate(queue) if tag(x) == before)
+        queue[i:i] = own
     have = {x["key"] for x in queue if x["kind"] in "DPA"}
     for p in EXTERNAL:                  # 不再配视频的补充题：放回它自己的单元（1039 → 区间动态规划，第二轮做）
         if str(p) not in have:
@@ -1107,18 +1108,24 @@ def videos_of(pid):
     return [("本题视频", e) for e in exact] + [("同方法视频", e) for e in method]
 
 
-def video_suffix(pid, blind=False):
-    """题后的视频链接。要自己判断方法的那些天（blind）只写「本题视频」，不写方法名，免得剧透。"""
+def video_suffix(pid, blind=False, later=()):
+    """题后的视频链接；later 里的集当天还没学到，先不附。要自己判断方法的那些天（blind）只写「本题视频」，不写方法名，免得剧透。"""
     return "".join(f" · [{kind}{'' if blind else '：' + e['videoTitle'].split(' · ')[1]}]({e['video']})"
-                   for kind, e in videos_of(pid))
+                   for kind, e in videos_of(pid) if int(e['number']) not in later)
 
 
 VIDEO_LINK = re.compile(r" · \[(?:本题|同方法)?视频(?:：[^\]]*)?\]\(https://www\.bilibili\.com/[^)]*\)")
 
 
-def video_backfill():
-    """已经过去的天和今天的文件也补上视频链接；勾选状态不动。"""
-    for path in glob.glob(os.path.join(ROOT, "days", "D*.md")):
+def video_backfill(today=0):
+    """已经过去的天和今天的文件也补上视频链接；勾选状态不动。今天起，还没学到的集不附在题后。"""
+    ep_day, num = {}, lambda p: int(re.search(r"D(\d+)\.md", p).group(1))
+    paths = sorted(glob.glob(os.path.join(ROOT, "days", "D*.md")), key=num)
+    for path in paths:
+        for n in re.findall(r"<!-- E:(\d+) -->", open(path, encoding="utf-8").read()):
+            ep_day[int(n)] = num(path)
+    for path in paths:
+        later = {n for n, d in ep_day.items() if d > num(path) >= today}
         text = open(path, encoding="utf-8").read()
         out = []
         for line in text.split("\n"):
@@ -1126,7 +1133,7 @@ def video_backfill():
             if m and line.startswith("- ["):
                 blind = LC[int(m.group(1))]["title"] in line.split("](")[0]
                 body = VIDEO_LINK.sub("", line[:m.start()])
-                line = body + video_suffix(int(m.group(1)), blind) + line[m.start():]
+                line = body + video_suffix(int(m.group(1)), blind, later) + line[m.start():]
             out.append(line)
         new = "\n".join(out)
         if new != text:
@@ -1194,7 +1201,8 @@ def day_blocks(day):
             span = f"从「{a}」学到「{b}」" if a != b else f"学「{a}」"
             tags = " ".join(f"<!-- L:{x['key']} -->" for x in grp)
             href = lesson_link(first[0][2])
-            new.append(f"- [ ] [知识点：{TOPIC_EN[s['unit']]} · {span}]({href}) {tags}")
+            topic = "Dynamic Programming" if s["key"].startswith("learn-dpadvanced") else TOPIC_EN[s["unit"]]
+            new.append(f"- [ ] [知识点：{topic} · {span}]({href}) {tags}")
         elif k == "E":
             e = EPI[int(s["key"])]
             name = e["videoTitle"].split(" · ")[1]
@@ -1416,7 +1424,7 @@ def main():
     write_readme(all_days)
     write_review(all_days)
     ling_backfill()
-    video_backfill()
+    video_backfill(a.today if isinstance(a.today, int) else int(a.today))
     write_index(all_days, a.today)
     learn_end = max((d["n"] for d in days if d["learn"] or d["practice"] or d["ge"]), default=0)
     learn_done = max((d["n"] for d in days if d["learn"]), default=0)

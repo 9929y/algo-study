@@ -24410,6 +24410,46 @@
    "chars": 394,
    "code": 0,
    "checks": []
+  },
+  "learn-array-dp-learn-knapsack-learn-dpadvanced-learn-algo-dp-s3": {
+   "anchor": "learn-array-dp",
+   "title": "动态规划 · Dynamic Programming",
+   "chars": 3711,
+   "code": 92,
+   "checks": [
+    {
+     "q": "ways[0] 为什么是 1？",
+     "a": "从第 0 级一步跨到第 2 级本来就是一种走法。把起点记成 1，算第二级时才会把这条路计进去。"
+    }
+   ]
+  },
+  "learn-knapsack-video-dp-interval": {
+   "anchor": "learn-knapsack",
+   "title": "2. 背包与区间动态规划（Knapsack and Interval DP）",
+   "chars": 1694,
+   "code": 10,
+   "checks": []
+  },
+  "learn-algo-dp-s3-video-dp-state": {
+   "anchor": "learn-algo-dp-s3",
+   "title": "最长递增子序列的状态表（Quadratic LIS）",
+   "chars": 302,
+   "code": 13,
+   "checks": []
+  },
+  "video-dp-state": {
+   "anchor": "video-dp-state",
+   "title": "1.5 状态设计与计算成本（State Design & Cost）",
+   "chars": 637,
+   "code": 0,
+   "checks": []
+  },
+  "video-dp-interval": {
+   "anchor": "video-dp-interval",
+   "title": "2.3 划分与区间动态规划（Partition and Interval DP）",
+   "chars": 454,
+   "code": 0,
+   "checks": []
   }
  },
  "localcode": {

@@ -62,6 +62,9 @@ new_seen, first_day = {}, {}
 LINK = re.compile(r"\[([^\]]+)\]\(([^)]+)\)")
 files = sorted(glob.glob(os.path.join(ROOT, "days", "D*.md")), key=lambda p: int(re.search(r"D(\d+)", p).group(1)))
 n_links = 0
+_today = json.load(open(os.path.join(ROOT, "days", "index.json"), encoding="utf-8"))["today"]
+ep_day = {int(n): int(re.search(r"D(\d+)", f).group(1)) for f in files
+          for n in re.findall(r"<!-- E:(\d+) -->", open(f, encoding="utf-8").read())}
 for f in files:
     day = int(re.search(r"D(\d+)", f).group(1))
     for ln_no, ln in enumerate(open(f, encoding="utf-8"), 1):
@@ -154,7 +157,7 @@ for f in files:
                             errs.append(f"{where} 典型题在 {ta} 章，知识点链接却在 {art_of(a)} 章")
             # 有对应视频的题，每次出现都要带全部链接，一个不多一个不少
             got = [(lab.split("：")[0], href) for lab, href in links[1:] if "bilibili.com" in href]
-            want = [(k, e["video"]) for k, e in plan.videos_of(pid)]
+            want = [(k, e["video"]) for k, e in plan.videos_of(pid) if day < _today or ep_day.get(int(e["number"]), 0) <= day]   # 还没学到的集不附
             if got != want:
                 errs.append(f"{where} 第 {pid} 题视频链接不对：有 {got}，应为 {want}")
             for lab, href in links[1:]:
@@ -169,7 +172,6 @@ if len(ids) != 157 or len(set(ids)) != 157 or not plan.HOT <= {int(i) for i in i
     errs.append(f"计划应有 157 道不同的题并包含热题 100，现在是 {len(ids)} 道")
 hard = {x["key"] for x in _pl.full_stream if x.get("round2")}
 base_days, hard_days = [], []
-_today = json.load(open(os.path.join(ROOT, "days", "index.json"), encoding="utf-8"))["today"]
 for f in files:
     day = int(re.search(r"D(\d+)", f).group(1))
     if day < _today:
@@ -231,6 +233,29 @@ for f in files:
                     errs.append(f"D{day:02d} 混合题 {key} 排在前置之前：还缺 {miss}")
             if day >= today or ln.startswith("- [x]"):
                 seen.add((k, key))
+
+# 教案、视频的前置（units.BEFORE），以及题后附的视频当天必须已经学到
+pos = {}
+for day, f in ((int(re.search(r"D(\d+)", f).group(1)), f) for f in files):
+    for i, ln in enumerate(open(f, encoding="utf-8")):
+        if day >= _today or ln.startswith("- [x]"):
+            for k, key in re.findall(r"<!-- ([LE]):([\w\-~]+) -->", ln):
+                pos.setdefault(f"{k}:{key}", (day, i))
+part = lambda k: [v for t, v in pos.items() if t.split("~")[0] == k]
+for k, needs in plan.BEFORE.items():
+    for n in needs:
+        if not part(k):
+            errs.append(f"前置表里的 {k} 没有排进日历")
+        elif min(part(k))[0] >= _today and (not part(n) or max(part(n)) > min(part(k))):
+            errs.append(f"{k} 排在 {n} 前面")
+for day, f in ((int(re.search(r"D(\d+)", f).group(1)), f) for f in files):
+    for ln in open(f, encoding="utf-8"):
+        m = re.search(r"<!-- [DPARMI]:(\d+)", ln)
+        if m and day >= _today:
+            for _, e in plan.videos_of(int(m.group(1))):
+                at = pos.get(f"E:{e['number']}")
+                if at and at[0] > day and e["video"] in ln:
+                    errs.append(f"D{day:02d} 第 {m.group(1)} 题附了还没学到的第 {e['number']} 集")
 
 print(f"检查了 {len(files)} 天、{n_links} 条链接")
 for e in errs:

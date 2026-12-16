@@ -220,23 +220,23 @@
   {
    "n": 37,
    "date": "2027-01-12",
-   "title": "模块复习 · Heap · Backtracking · Dynamic Programming",
+   "title": "模块复习 · Heap · Dynamic Programming · Greedy",
    "status": ""
   },
   {
    "n": 38,
    "date": "2027-01-13",
-   "title": "模块复习 · Greedy · Two Pointers · Linked List",
-   "status": "",
-   "mock": [
-    "Backtracking"
-   ]
+   "title": "模块复习 · Two Pointers · Backtracking · Linked List",
+   "status": ""
   },
   {
    "n": 39,
    "date": "2027-01-14",
    "title": "模块复习 · Sorting & Simulation · Bit & Math · Binary Tree",
-   "status": ""
+   "status": "",
+   "mock": [
+    "Backtracking"
+   ]
   },
   {
    "n": 40,
@@ -259,7 +259,7 @@
   {
    "n": 42,
    "date": "2027-01-17",
-   "title": "模块复习 · String · Backtracking · Dynamic Programming",
+   "title": "模块复习 · String · Dynamic Programming · Greedy",
    "status": "",
    "mock": [
     "Linked List + Stack & Queue",
@@ -269,21 +269,19 @@
   {
    "n": 43,
    "date": "2027-01-18",
-   "title": "模块复习 · Heap · Greedy · Linked List",
+   "title": "模块复习 · Heap · Backtracking · Linked List",
    "status": "",
    "mock": [
     "Prefix Sum & Sliding Window + Sorting & Simulation + String",
-    "Dynamic Programming"
+    "Dynamic Programming",
+    "Greedy + Intervals + Bit & Math"
    ]
   },
   {
    "n": 44,
    "date": "2027-01-19",
    "title": "搬家 · 休息",
-   "status": "",
-   "mock": [
-    "Greedy + Intervals + Bit & Math"
-   ]
+   "status": ""
   },
   {
    "n": 45,
@@ -306,13 +304,13 @@
   {
    "n": 48,
    "date": "2027-01-23",
-   "title": "模块复习 · Stack & Queue · Backtracking · Dynamic Programming",
+   "title": "模块复习 · Stack & Queue · Dynamic Programming · Greedy",
    "status": ""
   },
   {
    "n": 49,
    "date": "2027-01-24",
-   "title": "模块复习 · String · Greedy · Heap",
+   "title": "模块复习 · String · Backtracking · Heap",
    "status": ""
   },
   {
@@ -336,13 +334,13 @@
   {
    "n": 53,
    "date": "2027-01-28",
-   "title": "模块复习 · Prefix Sum & Sliding Window · Backtracking · Dynamic Programming",
+   "title": "模块复习 · Prefix Sum & Sliding Window · Dynamic Programming · Greedy",
    "status": ""
   },
   {
    "n": 54,
    "date": "2027-01-29",
-   "title": "模块复习 · Stack & Queue · Greedy · Heap",
+   "title": "模块复习 · Stack & Queue · Backtracking · Heap",
    "status": ""
   },
   {
@@ -366,7 +364,7 @@
   {
    "n": 58,
    "date": "2027-02-02",
-   "title": "模块复习 · Sorting & Simulation · Backtracking · Dynamic Programming",
+   "title": "模块复习 · Sorting & Simulation · Dynamic Programming · Greedy",
    "status": ""
   },
   {

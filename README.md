@@ -54,28 +54,28 @@
 | 1 月 9 日 周六 | [第 34 天](days/D34.md) | 模块复习 · Hash Table · Prefix Sum & Sliding Window · Binary Search |  |
 | 1 月 10 日 周日 | [第 35 天](days/D35.md) | 模块复习 · Stack & Queue · Linked List · Sorting & Simulation |  |
 | 1 月 11 日 周一 | [第 36 天](days/D36.md) | 模块复习 · Sorting & Simulation · String · Graph |  |
-| 1 月 12 日 周二 | [第 37 天](days/D37.md) | 模块复习 · Heap · Backtracking · Dynamic Programming |  |
-| 1 月 13 日 周三 | [第 38 天](days/D38.md) | 模块复习 · Greedy · Two Pointers · Linked List |  |
+| 1 月 12 日 周二 | [第 37 天](days/D37.md) | 模块复习 · Heap · Dynamic Programming · Greedy |  |
+| 1 月 13 日 周三 | [第 38 天](days/D38.md) | 模块复习 · Two Pointers · Backtracking · Linked List |  |
 | 1 月 14 日 周四 | [第 39 天](days/D39.md) | 模块复习 · Sorting & Simulation · Bit & Math · Binary Tree |  |
 | 1 月 15 日 周五 | [第 40 天](days/D40.md) | 模块复习 · Intervals · Binary Search · Hash Table |  |
 | 1 月 16 日 周六 | [第 41 天](days/D41.md) | 模块复习 · Prefix Sum & Sliding Window · Stack & Queue · Graph |  |
-| 1 月 17 日 周日 | [第 42 天](days/D42.md) | 模块复习 · String · Backtracking · Dynamic Programming |  |
-| 1 月 18 日 周一 | [第 43 天](days/D43.md) | 模块复习 · Heap · Greedy · Linked List |  |
+| 1 月 17 日 周日 | [第 42 天](days/D42.md) | 模块复习 · String · Dynamic Programming · Greedy |  |
+| 1 月 18 日 周一 | [第 43 天](days/D43.md) | 模块复习 · Heap · Backtracking · Linked List |  |
 | 1 月 19 日 周二 | [第 44 天](days/D44.md) | 搬家 · 休息 |  |
 | 1 月 20 日 周三 | [第 45 天](days/D45.md) | 模块复习 · Two Pointers · Binary Tree · Bit & Math |  |
 | 1 月 21 日 周四 | [第 46 天](days/D46.md) | 模块复习 · Sorting & Simulation · Binary Search · Hash Table |  |
 | 1 月 22 日 周五 | [第 47 天](days/D47.md) | 模块复习 · Intervals · Graph · Prefix Sum & Sliding Window |  |
-| 1 月 23 日 周六 | [第 48 天](days/D48.md) | 模块复习 · Stack & Queue · Backtracking · Dynamic Programming |  |
-| 1 月 24 日 周日 | [第 49 天](days/D49.md) | 模块复习 · String · Greedy · Heap |  |
+| 1 月 23 日 周六 | [第 48 天](days/D48.md) | 模块复习 · Stack & Queue · Dynamic Programming · Greedy |  |
+| 1 月 24 日 周日 | [第 49 天](days/D49.md) | 模块复习 · String · Backtracking · Heap |  |
 | 1 月 25 日 周一 | [第 50 天](days/D50.md) | 模块复习 · Linked List · Binary Tree · Bit & Math |  |
 | 1 月 26 日 周二 | [第 51 天](days/D51.md) | 模块复习 · Two Pointers · Binary Search · Hash Table |  |
 | 1 月 27 日 周三 | [第 52 天](days/D52.md) | 模块复习 · Sorting & Simulation · Graph · Intervals |  |
-| 1 月 28 日 周四 | [第 53 天](days/D53.md) | 模块复习 · Prefix Sum & Sliding Window · Backtracking · Dynamic Programming |  |
-| 1 月 29 日 周五 | [第 54 天](days/D54.md) | 模块复习 · Stack & Queue · Greedy · Heap |  |
+| 1 月 28 日 周四 | [第 53 天](days/D53.md) | 模块复习 · Prefix Sum & Sliding Window · Dynamic Programming · Greedy |  |
+| 1 月 29 日 周五 | [第 54 天](days/D54.md) | 模块复习 · Stack & Queue · Backtracking · Heap |  |
 | 1 月 30 日 周六 | [第 55 天](days/D55.md) | 模块复习 · String · Binary Tree · Bit & Math |  |
 | 1 月 31 日 周日 | [第 56 天](days/D56.md) | 模块复习 · Linked List · Binary Search · Hash Table |  |
 | 2 月 1 日 周一 | [第 57 天](days/D57.md) | 模块复习 · Two Pointers · Graph · Intervals |  |
-| 2 月 2 日 周二 | [第 58 天](days/D58.md) | 模块复习 · Sorting & Simulation · Backtracking · Dynamic Programming |  |
+| 2 月 2 日 周二 | [第 58 天](days/D58.md) | 模块复习 · Sorting & Simulation · Dynamic Programming · Greedy |  |
 | 2 月 3 日 周三 | [第 59 天](days/D59.md) | 混合练习 |  |
 | 2 月 4 日 周四 | [第 60 天](days/D60.md) | 模拟面试 |  |
 | 2 月 5 日 周五 | [第 61 天](days/D61.md) | 混合练习 |  |
