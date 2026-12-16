@@ -263,3 +263,22 @@ POINTS = {
     42: ["video-monotonic-stack", _W + "opposite-end-pairing"], 84: ["video-monotonic-stack"], 239: ["video-monotonic-deque"],
     25: ["linked-reversal"], 23: ["heap-merge", "linked-merge"], 1039: ["video-dp-interval"],
 }
+
+
+# 新题做完以后按灵神「完整题单」的分类复习：一天一个主题，7 天一轮，等得久的主题先来。对应的第二轮难题放在同一天
+THEMES = [
+    ("常用数据结构", ["Hash Table", "Prefix Sum & Sliding Window", "Stack & Queue", "Heap"]),
+    ("链表、树与回溯", ["Linked List", "Binary Tree", "Backtracking"]),
+    ("滑动窗口、双指针与字符串", ["Two Pointers", "String"]),
+    ("动态规划", ["Dynamic Programming"]),
+    ("图与二分", ["Graph", "Binary Search"]),
+    ("贪心、区间与单调栈", ["Greedy", "Intervals"]),
+    ("位运算与数学", ["Bit & Math", "Sorting & Simulation"]),
+]
+# 标签和题单分类不一样的题：题号 → 第几个主题
+THEME_OF = {
+    209: 2, 438: 2, 3: 2, 76: 2, 1004: 2, 75: 2, 148: 1,                # 滑动窗口、双指针、链表
+    739: 5, 402: 5, 42: 5, 84: 5, 12: 5, 169: 5,                        # 单调栈、贪心
+    547: 0, 208: 0, 36: 0, 41: 0, 437: 0, 239: 0, 23: 0, 295: 0,        # 并查集、字典树、哈希、前缀和、单调队列、堆
+    118: 3, 32: 3, 5: 2, 14: 2, 58: 2, 6: 2, 69: 4,
+}
