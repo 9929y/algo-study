@@ -25,14 +25,43 @@ EXTRA_TOPICS = {
 }
 
 # 多知识点的题：所有要用到的知识点都学过、练过之后才出现。
-# 题号 → (前置, 排在哪一项后面)：前置和位置都写成 (类型, 编号)，L 教案、D 典型题、P 新题。
+# 题号 → (前置, 排在哪一项后面)：前置和位置都写成 (类型, 编号)，L 教案、D 典型题、P 新题。已经排在那一项后面的就不动。
 # 排课按顺序来，所以挪到后面就不会提前出现；audit.py 会逐题核对前置。
 NEEDS = {
-    36: ([("L", "learn-graph-intro"), ("L", "heading-learn-bfsdfs"), ("D", "200")], ("D", "200")),   # 有效的数独：哈希 + 二维数组
+    36: ([("L", "learn-array-matrix"), ("L", "learn-graph-intro"), ("L", "heading-learn-bfsdfs"), ("D", "200")], ("D", "200")),   # 有效的数独：哈希 + 二维数组
     525: ([("P", "560")], ("P", "560")),    # 连续数组：哈希 + 前缀和，先做「和为 K 的子数组」
     437: ([("P", "560")], ("P", "560")),    # 路径总和 III：树 + 前缀和 + 哈希，先做「和为 K 的子数组」
     402: ([("D", "739")], ("P", "150")),    # 移掉 K 位数字：贪心 + 单调栈
     23: ([("D", "21")], ("P", "146")),      # 合并 K 个升序链表：堆 + 合并有序链表
+}
+
+# 模块顺序：灵神「如何科学刷题」方法 A（专题训练）。基础工具 → 二维与搜索 → 回溯 → 动态规划 → 其余；树已经学了一半，先学完。
+# 哈希 → 树 → 双指针 → 前缀和与滑窗 → 二分 → 栈与队列 → 链表 → 堆 → 矩阵 → 图与网格 → 回溯 → DP → 贪心 → 区间 → 字符串 → 位运算
+ORDER = [0, 1, 10, 12, 11, 2, 4, 3, 9, 7, 8, 13, 5, 14, 15, 16, 17, 18, 19, 20, 21, 22, 6, 23]
+
+# 螺旋上升：困难题和灵神题单里难度分超过 1700 的题，放到所有模块的基础题做完以后（第二轮）
+ROUND2_RATED = {402: 1800, 417: 1900, 909: 2020, 875: 1766}
+
+# 学过一遍的线性结构：每个模块开头先花约 20 分钟重温教案里的这几小节（单元 → 教案锚点）
+RECAP = {
+    2: ["learn-array-two-pointers"], 4: ["learn-array-prefix", "learn-array-window"], 3: ["learn-array-binary"],
+    9: ["stack-parentheses", "video-monotonic-stack", "video-monotonic-deque"],
+    7: ["linked-reversal", "linked-fast-slow"], 8: ["linked-merge"],
+    5: ["learn-array-matrix", "learn-array-sort"], 6: ["learn-string-palindrome", "string-center-expansion"],
+}
+
+# 线性模块的周日复盘：编号接在 GROUPS 后面（打卡文件里的 K:编号），只影响复盘，不影响选题
+SIDE_TOPICS = {
+    9: {"units": [2, 4, 3], "en": "Two Pointers, Sliding Window & Binary Search", "chapter": "learn-array-practice",
+        "compare": ["子数组、子串问题：前缀和、滑动窗口、双指针分别在什么条件下用？", "二分的循环不变量是什么？结束时 left 和 right 各指向哪里？"]},
+    10: {"units": [9], "en": "Stack & Queue", "chapter": "learn-stack-practice",
+         "compare": ["什么题用栈，什么题用单调栈、单调队列？栈里存的是值还是下标？"]},
+    11: {"units": [7, 8], "en": "Linked List", "chapter": "learn-linked-practice",
+         "compare": ["反转、快慢指针、虚拟头节点各解决什么问题？"]},
+    12: {"units": [5], "en": "Sorting & Simulation", "chapter": "learn-array-practice",
+         "compare": ["二维数组怎么按行、按列、按圈遍历？怎么避免改错同一行？"]},
+    13: {"units": [6], "en": "String", "chapter": "learn-string-practice",
+         "compare": ["判断回文和找最长回文子串，指针的移动方向有什么不同？"]},
 }
 
 # 数据结构家族：一道题用到两个以上家族，才算「组合题」（T3）

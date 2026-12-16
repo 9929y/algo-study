@@ -20,7 +20,8 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from units import EXTRA_TOPICS, FAMILIES, GROUPS, KNOWN, NEEDS, UNITS  # noqa: E402
+from units import (EXTRA_TOPICS, FAMILIES, GROUPS, KNOWN, NEEDS, ORDER, RECAP, ROUND2_RATED, SIDE_TOPICS,
+                   UNITS)  # noqa: E402
 
 # ---------- 时间模型（分钟）----------
 WORK = 300              # 每天专注 5 小时；每 50 分钟休息 10 分钟，合计 6 小时
@@ -69,6 +70,8 @@ EASY_GAPS = [1, 6, 7]       # 简单题：做完后第 1、7、14 天
 TOPIC_REVIEW_MIN = 60       # 每周日：复盘这一周学完的知识点（翻笔记、教案小结，回答对比问题）
 TOPIC_DAY = 6               # 周日（Monday = 0）
 PASSES = {"简单": 3, "中等": 7, "困难": 7}   # 每道题一共做几遍（含第一次）：复习轮次不够的，用混合练习补。全部达标计划才结束，不设固定结束日期
+ROUND2_CAP = 3              # 第二轮（难题）一天最多 3 道
+RECAP_MIN = 20              # 线性模块开头重温知识点，每个单元约 20 分钟
 PASS_GAP = 3                # 补遍数时，离上一次做至少隔 3 天
 SPLIT_MIN = 80              # 教案一节超过 80 分钟就拆成几次读，避免一次读太久
 
@@ -131,8 +134,10 @@ for _ui, _u in enumerate(UNITS):
         TEACH.setdefault(_t, _ui)
 HOME = {pid: ui for ui, u in enumerate(UNITS) for pid in u["home"]}
 EPI_UNIT = {n: ui for ui, u in enumerate(UNITS) for n in u["episodes"] + u.get("ref_episodes", [])}
-ORDER = [0, 1, 10, 12, 11, 14, 15, 16, 17, 18, 19, 20, 21, 22, 2, 3, 4, 9, 13, 7, 8, 5, 6, 23]   # 共性链：哈希 → 递归链（树→图→回溯→DP→贪心）→ 线性扫描链 → 链表、字符串 → 位运算
 RANK = {ui: i for i, ui in enumerate(ORDER)}
+# 选题和归类固定用这个顺序：调整模块先后（ORDER）时，148 道题和它们所属的单元都不变
+PICK_ORDER = [0, 1, 10, 12, 11, 14, 15, 16, 17, 18, 19, 20, 21, 22, 2, 3, 4, 9, 13, 7, 8, 5, 6, 23]
+PICK_RANK = {ui: i for i, ui in enumerate(PICK_ORDER)}
 GROUP_UNITS = {g: [ui for ui, u in enumerate(UNITS) if u["group"] == g] for g in range(len(GROUPS))}
 
 
@@ -192,8 +197,8 @@ def classify(pid, topics):
     # 已学章节（数组、字符串、链表、栈与队列）早就会了，不决定题排在哪；只有它们时才排进它们自己的单元
     fresh = [u for u in units if not GROUPS[UNITS[u]["group"]].get("side")]
     units = fresh or units
-    ready = max(units, key=RANK.get) if units else 2          # 只用到数组/字符串基本操作的题，放在第一个算法单元
-    unit = max(ready, HOME.get(pid, ready), key=RANK.get)
+    ready = max(units, key=PICK_RANK.get) if units else 2          # 只用到数组/字符串基本操作的题，放在第一个算法单元
+    unit = max(ready, HOME.get(pid, ready), key=PICK_RANK.get)
     if diff(pid) == "困难":
         tier = "T4"
     elif len(families(topics)) >= 2:
@@ -322,6 +327,8 @@ def build_stream(core, group_end, assess):
     for ui in ORDER:
         u = UNITS[ui]
         g = u["group"]
+        for a in RECAP.get(ui, []):
+            queue.append({"kind": "L", "key": a, "unit": ui, "min": r5(RECAP_MIN / len(RECAP[ui])), "recap": True})
         for it in u["lessons"]:
             total = lesson_min(it)
             parts = max(1, math.ceil(total / SPLIT_MIN))
@@ -338,15 +345,21 @@ def build_stream(core, group_end, assess):
         for c in core[ui]:
             queue.append({"kind": "P", "key": str(c["pid"]), "unit": ui, "tier": c["tier"],
                           "min": SOLVE[diff(c["pid"])] + NOTE_MIN, "src": c["src"], "lab": c.get("lab", ui)})
-        if ui == last_of[g]:
-            if GROUPS[g].get("summary", True):
+        # 线性模块的综合题、检测题跟着自己的单元；其余大章节的放在整章最后
+        side = GROUPS[g].get("side")
+        if side or ui == last_of[g]:
+            if ui == last_of[g] and GROUPS[g].get("summary", True):
                 queue.append({"kind": "S", "key": str(g), "unit": ui, "min": SUMMARY_MIN, "group": g})
-            for c in group_end[g]:
+            for c in [c for c in group_end[g] if not side or c["unit"] == ui]:
                 queue.append({"kind": "P", "key": str(c["pid"]), "unit": ui, "tier": c["tier"],
                               "min": SOLVE[diff(c["pid"])] + NOTE_MIN, "src": c["src"], "group_end": True, "lab": c.get("lab", c["unit"])})
-            for c in assess[g]:
+            for c in [c for c in assess[g] if not side or c["unit"] == ui]:
                 queue.append({"kind": "A", "key": str(c["pid"]), "unit": ui, "min": ASSESS_MIN, "lab": c.get("lab", c["unit"])})
-    return place_after_needs(queue), []
+    queue = place_after_needs(queue)
+    for x in queue:
+        if x["kind"] in "PA" and (diff(int(x["key"])) == "困难" or int(x["key"]) in ROUND2_RATED):
+            x["round2"] = True
+    return [x for x in queue if not x.get("round2")] + [x for x in queue if x.get("round2")], []
 
 
 def place_after_needs(queue):
@@ -355,8 +368,11 @@ def place_after_needs(queue):
         i = next((i for i, x in enumerate(queue) if x["kind"] in "DPA" and x["key"] == str(pid)), None)
         if i is None:
             continue
-        s = queue.pop(i)
         j = next(j for j, x in enumerate(queue) if (x["kind"], x["key"]) == after)
+        if i > j:
+            continue                # 本来就排在前置后面
+        s = queue.pop(i)
+        j -= 1
         s = dict(s, kind="P", unit=queue[j]["unit"], tier=s.get("tier", "T2"), group_end=False)   # 标签 lab 不变，仍写它自己的知识点
         s["min"] = SOLVE[diff(pid)] + NOTE_MIN
         queue.insert(j + 1, s)
@@ -434,10 +450,12 @@ class Planner:
 
     def note_topics(self, d):
         """记下这天学完了哪些知识点（教案、视频、本章小结都做完；已学章节不算）。"""
-        for g, uis in GROUP_UNITS.items():
-            if g in self.topic_day or GROUPS[g].get("side"):
+        topics = [(g, uis, "LES") for g, uis in GROUP_UNITS.items() if not GROUPS[g].get("side")]
+        topics += [(g, t["units"], "LD") for g, t in SIDE_TOPICS.items()]      # 线性模块：重温和典型题都做完
+        for g, uis, kinds in topics:
+            if g in self.topic_day:
                 continue
-            items = [x for x in self.full_stream if x["unit"] in uis and x["kind"] in "LES"]
+            items = [x for x in self.full_stream if x["unit"] in uis and x["kind"] in kinds]
             if items and all((x["kind"], x["key"]) in self.done for x in items):
                 self.topic_day[g] = d
 
@@ -492,9 +510,11 @@ class Planner:
 
     def due(self, d):
         out = [p for p, s in self.rev.items() if s["next"] is not None and s["next"] <= d]
-        return sorted(out, key=lambda p: (self.rev[p]["next"], self.rev[p]["r"], p))
+        return sorted(out, key=lambda p: (self.rev[p]["r"] > 0, self.rev[p]["next"], self.rev[p]["r"], p))   # 第一次复习最优先：第二天最容易忘
 
     def questions_for(self, item):
+        if item.get("recap"):
+            return []
         if item["kind"] == "L" and item.get("part") and item["part"][0] < item["part"][1]:
             return []                       # 一节分几次读时，读完最后一部分再回答
         if item["kind"] == "L":
@@ -544,7 +564,7 @@ class Planner:
             used += t
 
         # 1. 先复习到期的题
-        cap = int(self.cap * REVIEW_SHARE["after" if consolidating else phase])   # 新题做完后，时间主要给复习
+        cap = int(self.cap * REVIEW_SHARE["after" if consolidating or all(x.get("round2") for x in self.stream) else phase])   # 新题做完后，时间主要给复习
         rv = 0
         for pid in self.due(d):
             st = self.rev[pid]
@@ -592,6 +612,9 @@ class Planner:
                 break
             if s["kind"] in "DPA" and cnt["new"] >= new_cap:
                 break
+            if s.get("round2") and cnt.get("round2", 0) >= ROUND2_CAP:
+                break
+            cnt["round2"] = cnt.get("round2", 0) + bool(s.get("round2"))
             t = r5(s["min"] * self.ramp()) if s["kind"] in "DPA" else s["min"]
             if used + t > cap:
                 break
@@ -1059,9 +1082,13 @@ def day_blocks(day):
     i = 0
     while i < len(seq):
         k, s = seq[i]
-        if k == "L":
+        if k == "L" and s.get("recap"):
+            _heads()
+            name = _clean(_HEADS[_AT[s["key"]]][2])
+            new.append(f"- [ ] [重温知识点：{TOPIC_EN[s['unit']]} · 重温「{name}」]({lesson_link(s['key'])}) <!-- L:{s['key']} -->")
+        elif k == "L":
             grp = [s]           # 同一单元连续几节教案合成一行：从哪儿学到哪儿
-            while (i + 1 < len(seq) and seq[i + 1][0] == "L" and seq[i + 1][1]["unit"] == s["unit"]
+            while (i + 1 < len(seq) and seq[i + 1][0] == "L" and not seq[i + 1][1].get("recap") and seq[i + 1][1]["unit"] == s["unit"]
                    and same_chapter(seq[i + 1][1]["item"]["anchor"], grp[-1]["item"]["anchor"])):
                 i += 1
                 grp.append(seq[i][1])
@@ -1091,10 +1118,12 @@ def day_blocks(day):
                        f"{struct_suffix(p, s.get('lab', s.get('unit')), day['n'])}{video_suffix(p)} <!-- {k}:{p} -->")
         elif k == "K":
             g = s["group"]
-            qs = " / ".join(GROUPS[g].get("compare", []))
+            side = SIDE_TOPICS.get(g)
+            en, info = (side["en"], side) if side else (GROUP_EN[g], GROUPS[g])
+            qs = " / ".join(info.get("compare", []))
             ask = f" · 翻笔记和本章小结，回答：{qs}" if qs else " · 翻笔记和本章小结"
-            review.append(f"- [ ] [复习 · 知识点复盘：{GROUP_EN[g]} · 约 {s['min']} 分钟{ask}]"
-                          f"({summary_link(GROUPS[g]['chapter'])}) <!-- K:{g} -->")
+            review.append(f"- [ ] [复习 · 知识点复盘：{en} · 约 {s['min']} 分钟{ask}]"
+                          f"({summary_link(info['chapter'])}) <!-- K:{g} -->")
         elif k in "RMI":
             p = s["pid"]
             tag = f"R:{p}-{s['round']}" if k == "R" else f"{k}:{p}"
@@ -1121,7 +1150,8 @@ def write_readme(days):
     L = ["# 算法学习计划", "",
          "打卡页：**https://9929y.github.io/algo-study/**", "",
          "每天从上往下做：先复习，再学知识点、做新题。勾一下就自动保存；每天凌晨 3 点（洛杉矶时间）按勾选自动重排后面的天。", "",
-         "分两个阶段：先学（新知识为主，每个知识点学完做 1 道典型题型，复习为辅），全部学完后刷题（一类一类集中做，同一类先简单后中等；复习按第 1、3、7、14、30 天到期才做，简单题只在第 1、7、14 天）。每周日留 1 小时复盘这一周学完的知识点：翻笔记和本章小结，回答对比问题。刷题阶段过半后，复习只写题名，自己判断用什么方法。", "",
+         "按模块学（灵神「如何科学刷题」方法 A）：哈希 → 树 → 双指针 → 前缀和与滑动窗口 → 二分 → 栈与队列 → 链表 → 堆 → 矩阵 → 图与网格 → 回溯 → 动态规划 → 贪心 → 区间 → 字符串 → 位运算与数学。每个模块先看知识点（学过的重温 20 分钟），再做典型题，然后同类练习由易到难。", "",
+         "分两轮：第一轮把所有模块的基础题做完，第二轮再做难题（一天最多 3 道），最后是混合练习和模拟面试。复习按第 1、3、7、14、30 天到期，简单题第 1、7、14 天，昨天的新题今天优先复习。每周日复盘这一周学完的模块。后半段的复习只写题名，自己判断用什么方法。", "",
          "遍数：每道题至少 3 遍，中等题和难题至少 5 遍、目标 7 遍（含第一次；复习轮次不够的用混合练习和模拟面试补）。不设固定结束日期，全部达标才结束。", "",
          "时间：12/8 到 1/17 每天 10 小时（含休息），1/18 6 小时，1/19 搬家不排，1/20 起每天 8 小时。前几十道新题按更慢的速度排；复习按做过的题算得更快（第二天复习按 2/3 时间），复习省下的时间自动多排新知识；最近 3 天没做完的多，后面每天就自动少排一些（最低 60%）；每天都做完、或者提前做了后面几天的内容，后面每天就自动多排（最高 130%）。", "",
          "刷题链接要先在 Mac 上启动 LocalCode（双击 `~/Developer/leetcode-offline/start.command`）。", "",

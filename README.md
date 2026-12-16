@@ -4,7 +4,9 @@
 
 每天从上往下做：先复习，再学知识点、做新题。勾一下就自动保存；每天凌晨 3 点（洛杉矶时间）按勾选自动重排后面的天。
 
-分两个阶段：先学（新知识为主，每个知识点学完做 1 道典型题型，复习为辅），全部学完后刷题（一类一类集中做，同一类先简单后中等；复习按第 1、3、7、14、30 天到期才做，简单题只在第 1、7、14 天）。每周日留 1 小时复盘这一周学完的知识点：翻笔记和本章小结，回答对比问题。刷题阶段过半后，复习只写题名，自己判断用什么方法。
+按模块学（灵神「如何科学刷题」方法 A）：哈希 → 树 → 双指针 → 前缀和与滑动窗口 → 二分 → 栈与队列 → 链表 → 堆 → 矩阵 → 图与网格 → 回溯 → 动态规划 → 贪心 → 区间 → 字符串 → 位运算与数学。每个模块先看知识点（学过的重温 20 分钟），再做典型题，然后同类练习由易到难。
+
+分两轮：第一轮把所有模块的基础题做完，第二轮再做难题（一天最多 3 道），最后是混合练习和模拟面试。复习按第 1、3、7、14、30 天到期，简单题第 1、7、14 天，昨天的新题今天优先复习。每周日复盘这一周学完的模块。后半段的复习只写题名，自己判断用什么方法。
 
 遍数：每道题至少 3 遍，中等题和难题至少 5 遍、目标 7 遍（含第一次；复习轮次不够的用混合练习和模拟面试补）。不设固定结束日期，全部达标才结束。
 
@@ -24,30 +26,30 @@
 | 12 月 14 日 周一 | [第 8 天](days/D08.md) | Binary Tree | 部分完成 |
 | 12 月 15 日 周二 | [第 9 天](days/D09.md) | Binary Tree | 部分完成 |
 | 12 月 16 日 周三 | [第 10 天](days/D10.md) | Binary Tree |  |
-| 12 月 17 日 周四 | [第 11 天](days/D11.md) | Binary Tree · Graph |  |
-| 12 月 18 日 周五 | [第 12 天](days/D12.md) | Graph |  |
-| 12 月 19 日 周六 | [第 13 天](days/D13.md) | Graph · Backtracking |  |
-| 12 月 20 日 周日 | [第 14 天](days/D14.md) | Backtracking · 周日复盘 |  |
-| 12 月 21 日 周一 | [第 15 天](days/D15.md) | Dynamic Programming |  |
-| 12 月 22 日 周二 | [第 16 天](days/D16.md) | Dynamic Programming |  |
-| 12 月 23 日 周三 | [第 17 天](days/D17.md) | Dynamic Programming |  |
-| 12 月 24 日 周四 | [第 18 天](days/D18.md) | Dynamic Programming |  |
-| 12 月 25 日 周五 | [第 19 天](days/D19.md) | Greedy |  |
-| 12 月 26 日 周六 | [第 20 天](days/D20.md) | Intervals |  |
-| 12 月 27 日 周日 | [第 21 天](days/D21.md) | 周日复盘 |  |
-| 12 月 28 日 周一 | [第 22 天](days/D22.md) | Two Pointers 练习 |  |
-| 12 月 29 日 周二 | [第 23 天](days/D23.md) | Binary Search 练习 |  |
-| 12 月 30 日 周三 | [第 24 天](days/D24.md) | Prefix Sum & Sliding Window 练习 |  |
-| 12 月 31 日 周四 | [第 25 天](days/D25.md) | Heap |  |
-| 1 月 1 日 周五 | [第 26 天](days/D26.md) | Heap 练习 |  |
-| 1 月 2 日 周六 | [第 27 天](days/D27.md) | Linked List 练习 |  |
-| 1 月 3 日 周日 | [第 28 天](days/D28.md) | 周日复盘 |  |
-| 1 月 4 日 周一 | [第 29 天](days/D29.md) | Sorting & Simulation 练习 |  |
-| 1 月 5 日 周二 | [第 30 天](days/D30.md) | Bit & Math |  |
-| 1 月 6 日 周三 | [第 31 天](days/D31.md) | Bit & Math |  |
-| 1 月 7 日 周四 | [第 32 天](days/D32.md) | Bit & Math 练习 |  |
-| 1 月 8 日 周五 | [第 33 天](days/D33.md) | 混合复习 |  |
-| 1 月 9 日 周六 | [第 34 天](days/D34.md) | 模拟面试 |  |
+| 12 月 17 日 周四 | [第 11 天](days/D11.md) | Binary Tree · Two Pointers |  |
+| 12 月 18 日 周五 | [第 12 天](days/D12.md) | Prefix Sum & Sliding Window |  |
+| 12 月 19 日 周六 | [第 13 天](days/D13.md) | Binary Search |  |
+| 12 月 20 日 周日 | [第 14 天](days/D14.md) | Stack & Queue · 周日复盘 |  |
+| 12 月 21 日 周一 | [第 15 天](days/D15.md) | Linked List |  |
+| 12 月 22 日 周二 | [第 16 天](days/D16.md) | Linked List |  |
+| 12 月 23 日 周三 | [第 17 天](days/D17.md) | Heap |  |
+| 12 月 24 日 周四 | [第 18 天](days/D18.md) | Heap · Sorting & Simulation |  |
+| 12 月 25 日 周五 | [第 19 天](days/D19.md) | Graph |  |
+| 12 月 26 日 周六 | [第 20 天](days/D20.md) | Graph |  |
+| 12 月 27 日 周日 | [第 21 天](days/D21.md) | Graph · Backtracking · 周日复盘 |  |
+| 12 月 28 日 周一 | [第 22 天](days/D22.md) | Backtracking |  |
+| 12 月 29 日 周二 | [第 23 天](days/D23.md) | Dynamic Programming |  |
+| 12 月 30 日 周三 | [第 24 天](days/D24.md) | Dynamic Programming |  |
+| 12 月 31 日 周四 | [第 25 天](days/D25.md) | Dynamic Programming |  |
+| 1 月 1 日 周五 | [第 26 天](days/D26.md) | Greedy |  |
+| 1 月 2 日 周六 | [第 27 天](days/D27.md) | Intervals · String |  |
+| 1 月 3 日 周日 | [第 28 天](days/D28.md) | Bit & Math · 周日复盘 |  |
+| 1 月 4 日 周一 | [第 29 天](days/D29.md) | Bit & Math 练习 |  |
+| 1 月 5 日 周二 | [第 30 天](days/D30.md) | Stack & Queue 练习 |  |
+| 1 月 6 日 周三 | [第 31 天](days/D31.md) | Stack & Queue 练习 |  |
+| 1 月 7 日 周四 | [第 32 天](days/D32.md) | Heap 练习 |  |
+| 1 月 8 日 周五 | [第 33 天](days/D33.md) | Sorting & Simulation 练习 |  |
+| 1 月 9 日 周六 | [第 34 天](days/D34.md) | Dynamic Programming 练习 |  |
 | 1 月 10 日 周日 | [第 35 天](days/D35.md) | 周日复盘 |  |
 | 1 月 11 日 周一 | [第 36 天](days/D36.md) | 模拟面试 |  |
 | 1 月 12 日 周二 | [第 37 天](days/D37.md) | 混合复习 |  |
@@ -68,7 +70,7 @@
 | 1 月 27 日 周三 | [第 52 天](days/D52.md) | 模拟面试 |  |
 | 1 月 28 日 周四 | [第 53 天](days/D53.md) | 混合复习 |  |
 | 1 月 29 日 周五 | [第 54 天](days/D54.md) | 模拟面试 |  |
-| 1 月 30 日 周六 | [第 55 天](days/D55.md) | 没有到期的题 · 休息 |  |
+| 1 月 30 日 周六 | [第 55 天](days/D55.md) | 混合复习 |  |
 | 1 月 31 日 周日 | [第 56 天](days/D56.md) | 模拟面试 |  |
 | 2 月 1 日 周一 | [第 57 天](days/D57.md) | 复习 |  |
 | 2 月 2 日 周二 | [第 58 天](days/D58.md) | 模拟面试 |  |
@@ -78,3 +80,4 @@
 | 2 月 6 日 周六 | [第 62 天](days/D62.md) | 模拟面试 |  |
 | 2 月 7 日 周日 | [第 63 天](days/D63.md) | 复习 |  |
 | 2 月 8 日 周一 | [第 64 天](days/D64.md) | 模拟面试 |  |
+| 2 月 9 日 周二 | [第 65 天](days/D65.md) | 复习 |  |
