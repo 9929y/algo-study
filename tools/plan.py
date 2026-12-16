@@ -21,7 +21,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from units import (COMBO, EXTERNAL, EXTRA_TOPICS, FAMILIES, GROUPS, KNOWN, LESSON_PAIRS, NEEDS, OPTIONAL, ORDER, PAIRS, RECAP, ROUND2_RATED, SIDE_TOPICS,
-                   TOOLS, TOOLS_BEFORE,
+                   TOOLS, TOOLS_BEFORE, TREE_DP, TREE_DP_BEFORE,
                    UNITS)  # noqa: E402
 
 # ---------- 时间模型（分钟）----------
@@ -365,6 +365,11 @@ def build_stream(core, group_end, assess):
             for c in [c for c in assess[g] if not side or c["unit"] == ui]:
                 queue.append({"kind": "A", "key": str(c["pid"]), "unit": ui, "min": ASSESS_MIN, "lab": c.get("lab", c["unit"])})
     queue = pair_videos(queue)
+    tag = lambda x: f"{x['kind']}:{x['key']}"
+    own = [dict(next(x for x in queue if tag(x) == t), unit=20) for t in TREE_DP]
+    queue = [x for x in queue if tag(x) not in TREE_DP]
+    i = next(i for i, x in enumerate(queue) if tag(x) == TREE_DP_BEFORE)
+    queue[i:i] = own
     have = {x["key"] for x in queue if x["kind"] in "DPA"}
     for p in EXTERNAL:                  # 不再配视频的补充题：放回它自己的单元（1039 → 区间动态规划，第二轮做）
         if str(p) not in have:

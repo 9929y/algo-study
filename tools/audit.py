@@ -204,6 +204,12 @@ for k, (day, i) in when.items():
         if p not in paired and at < (day, i) and at[0] >= _today and any(int(e["number"]) == n for _, e in plan.videos_of(p)):
             errs.append(f"D{at[0]:02d} 第 {p} 题排在它的视频（第 {n} 集，D{day:02d}）前面")
 
+# 视频按灵神的集数顺序出现：后面的集要用前面的知识（第 12 集在第 11 集之前已经看完，不算）
+eps = sorted((at, int(k[2:])) for k, at in when.items() if k[0] == "E" and at[0] >= _today)
+for (_, a), (at, b) in zip(eps, eps[1:]):
+    if b < a:
+        errs.append(f"D{at[0]:02d} 第 {b} 集排在第 {a} 集后面")
+
 # 多知识点的题：今天起的每一天，前置没学完之前不能出现（同一天里前置要排在上面）
 today = json.load(open(os.path.join(ROOT, "days", "index.json"), encoding="utf-8"))["today"]
 seen = set()
