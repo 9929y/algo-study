@@ -1,5 +1,5 @@
 {
- "today": 10,
+ "today": 11,
  "days": [
   {
    "n": 1,
@@ -59,7 +59,7 @@
    "n": 10,
    "date": "2026-12-16",
    "title": "Binary Tree",
-   "status": "部分完成"
+   "status": "✅"
   },
   {
    "n": 11,
@@ -272,6 +272,7 @@
    "title": "搬家 · 休息",
    "status": "",
    "mock": [
+    "Prefix Sum & Sliding Window + Sorting & Simulation + String",
     "Linked List + Stack & Queue"
    ]
   },
@@ -285,10 +286,7 @@
    "n": 46,
    "date": "2027-01-21",
    "title": "模拟面试",
-   "status": "",
-   "mock": [
-    "Prefix Sum & Sliding Window + Sorting & Simulation + String"
-   ]
+   "status": ""
   },
   {
    "n": 47,
