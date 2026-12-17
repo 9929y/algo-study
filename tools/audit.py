@@ -166,23 +166,21 @@ for f in files:
                     if e["videoTitle"].split(" · ")[1] != lab.split("：", 1)[1]:
                         errs.append(f"{where} 视频「{lab}」名字和链接对不上")
 
-# 模块安排：题目一道不多一道不少；第二轮难题都在基础题之后，一天最多 ROUND2_CAP 道
+# 模块安排：题目一道不多一道不少；难题都在 1/1 以后，一天最多 ROUND2_CAP 道
 ids = [x["key"] for x in _pl.full_stream if x["kind"] in "DPA"]
 if len(ids) != 157 or len(set(ids)) != 157 or not plan.HOT <= {int(i) for i in ids}:
     errs.append(f"计划应有 157 道不同的题并包含热题 100，现在是 {len(ids)} 道")
 hard = {x["key"] for x in _pl.full_stream if x.get("round2")}
-base_days, hard_days = [], []
+hard_days = []
 for f in files:
     day = int(re.search(r"D(\d+)", f).group(1))
-    if day < _today:
-        continue
-    for k, key in re.findall(r"<!-- ([DPA]):(\d+) -->", open(f, encoding="utf-8").read()):
-        (hard_days if key in hard else base_days).append(day)
-if base_days and hard_days and min(hard_days) < max(base_days):
-    errs.append(f"第二轮难题第 {min(hard_days)} 天就出现，基础题到第 {max(base_days)} 天才做完")
+    if day >= _today:
+        hard_days += [day for k, key in re.findall(r"<!-- ([DPA]):(\d+) -->", open(f, encoding="utf-8").read()) if key in hard]
+if hard_days and min(hard_days) < plan.ROUND_DAY:
+    errs.append(f"难题第 {min(hard_days)} 天就出现，应在第 {plan.ROUND_DAY} 天（1/1）以后")
 for day in set(hard_days):
     if hard_days.count(day) > plan.ROUND2_CAP:
-        errs.append(f"D{day:02d} 第二轮难题有 {hard_days.count(day)} 道，超过 {plan.ROUND2_CAP}")
+        errs.append(f"D{day:02d} 难题有 {hard_days.count(day)} 道，超过 {plan.ROUND2_CAP}")
 
 # 视频和新题对应：今天起，每个视频当天至少有 2 道它自己的新题；有视频的题不能排在视频前面
 when, vday = {}, {}
@@ -199,7 +197,7 @@ for k, (day, i) in when.items():
         continue
     n = int(k[2:])
     same = [p for p in plan.PAIRS[n] if pday.get(p, (0, 0))[0] == day]
-    if len(same) < 2:
+    if len(same) < min(2, sum(str(p) not in hard for p in plan.PAIRS[n])):      # 难题留到第二轮
         errs.append(f"D{day:02d} 第 {n} 集当天只有 {len(same)} 道对应的新题")
     paired = {q for m, qs in plan.PAIRS.items() if m != n for q in qs}      # 已经配给另一集的题不算
     for p, at in pday.items():
