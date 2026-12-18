@@ -659,7 +659,12 @@ class Planner:
         return out
 
     def theme(self, pid):
-        """这道题属于第几个复习主题（units.THEMES）。"""
+        """这道题属于第几个复习主题（units.THEMES）。基础模块同一题组的题跟着组里第一题，复习时不拆开。"""
+        if pid in FAMILY:
+            mi, fi, k, _ = FAMILY[pid]
+            first = BASIC[mi][2][fi][2][0]
+            if first != pid:
+                return self.theme(first)
         if pid in THEME_OF:
             return THEME_OF[pid]
         t = self.topic(pid)

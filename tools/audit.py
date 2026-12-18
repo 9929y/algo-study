@@ -286,10 +286,12 @@ for day, f in ((int(re.search(r"D(\d+)", f).group(1)), f) for f in files):
         if day >= _today or ln.startswith("- [x]"):
             for t in re.findall(r"<!-- ([LEDPA]:[\w\-~]+) -->", ln):
                 place.setdefault(t, (day, i))
-for name, tags, before in plan.TOOL_LINE:       # 工具线：主线要用之前先重温
-    for b in before:
-        if b in place and place[b][0] >= _today and any(place.get(t, (999, 0)) > place[b] for t in tags):
-            errs.append(f"工具「{name}」没有排在 {b} 前面")
+for mod, _, fams in plan.BASIC:                 # 基础模块：题组里的题按定好的顺序出现，模块按顺序一个接一个
+    for name, _, pids in fams:
+        at = [(place.get(f"D:{p}") or place.get(f"P:{p}"), p) for p in pids]
+        at = [(w, p) for w, p in at if w and w[0] >= _today]
+        if at != sorted(at):
+            errs.append(f"题组「{name}」的顺序乱了：{[p for _, p in at]}")
 for k, needs in plan.BEFORE.items():
     for n in needs:
         if not part(k):
