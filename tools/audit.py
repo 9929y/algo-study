@@ -166,10 +166,11 @@ for f in files:
                     if e["videoTitle"].split(" · ")[1] != lab.split("：", 1)[1]:
                         errs.append(f"{where} 视频「{lab}」名字和链接对不上")
 
+N_PROBLEMS = 171     # 原来 157 道 + 12/18 加的 8 道姊妹题和 6 道灵神视频例题
 # 模块安排：题目一道不多一道不少；难题都在 1/1 以后，一天最多 ROUND2_CAP 道
 ids = [x["key"] for x in _pl.full_stream if x["kind"] in "DPA"]
-if len(ids) != 157 or len(set(ids)) != 157 or not plan.HOT <= {int(i) for i in ids}:
-    errs.append(f"计划应有 157 道不同的题并包含热题 100，现在是 {len(ids)} 道")
+if len(ids) != N_PROBLEMS or len(set(ids)) != N_PROBLEMS or not plan.HOT <= {int(i) for i in ids}:
+    errs.append(f"计划应有 {N_PROBLEMS} 道不同的题并包含热题 100，现在是 {len(ids)} 道")
 hard = {x["key"] for x in _pl.full_stream if x.get("round2")}
 hard_days = []
 for f in files:
