@@ -167,6 +167,12 @@
     let sec = "";
     for (const ln of (text || "").split("\n")) {
       if (ln.startsWith("## ")) sec = ln.slice(3).trim();
+      // 「  - 🔗 同类已做（选看）：[题](链接) · 上次 12/17」：挂在上一项下面，不打勾、不算时间
+      const ref = ln.match(/^\s+- 🔗[^[]*\[([^\]]+)\]\(([^)]+)\)(?: · (.*))?$/);
+      if (ref && out.length) {
+        out[out.length - 1].refs.push({ label: ref[1], href: ref[2], when: (ref[3] || "").trim() });
+        continue;
+      }
       const m = ln.match(ITEM);
       if (!m) continue;
       const links = [...m[2].matchAll(/\[([^\]]+)\]\(([^)]+)\)/g)];
@@ -177,7 +183,9 @@
       const label = link ? link[1] : "";
       const need = [...m[2].matchAll(/ · ((?:需要|可选解法)：[^\[<·]+)/g)].map((x) => x[1].trim()); // 混合题要先会什么
       const kind = sec === "复习" ? "review" : /· 视频：/.test(label) ? "video" : /<!-- [LS]:/.test(tags[0] || "") ? "lesson" : "problem";
-      out.push({ tag: tags.join(""), done: m[1].toLowerCase() === "x", label, href: link ? link[2] : "", kind, vid, need });
+      const c = m[2].match(/ · 类别「([^」]+)」(?: 第 (\d+)\/(\d+) 道)?/); // 同一个思路的一类题：视频、知识点或题组
+      out.push({ tag: tags.join(""), done: m[1].toLowerCase() === "x", label, href: link ? link[2] : "", kind, vid, need, refs: [],
+        cat: c ? c[1] : "", pos: c && c[2] ? `第 ${c[2]}/${c[3]} 道` : "", eg: /灵神第 \d+ 集例题/.test(m[2]) });
     }
     return out;
   }
@@ -206,7 +214,9 @@
     return `<label class="ev ${it.kind}${it.done ? " done" : ""}">
       <input type="checkbox" data-n="${n}" data-tag="${esc(it.tag)}" ${it.done ? "checked" : ""} aria-label="完成：${esc(it.label)}">
       <div class="txt"><a href="${esc(resolve(it.href))}" target="_blank" rel="noopener"><b>${esc(main)}</b>${sub ? `<span>${esc(sub)}</span>` : ""}</a>${it.need.map((t) => `<span class="need">${esc(t)}</span>`).join("")}${
-        it.vid.map((v) => `<a class="vid${v.kind === "sol" ? " sol" : ""}" href="${esc(resolve(v.href))}" target="_blank" rel="noopener">${v.kind === "doc" ? "" : v.kind === "sol" ? "✎ " : "▶ "}${esc(v.label)}</a>`).join("")}</div>
+        (it.cat && (it.kind === "review" || it.pos || it.eg) ? `<span class="cat">${esc(it.kind === "review" ? it.cat + (it.pos ? " · " : "") : "")}${esc(it.pos)}${it.eg ? " · 灵神例题" : ""}</span>` : "")}${
+        it.vid.map((v) => `<a class="vid${v.kind === "sol" ? " sol" : ""}" href="${esc(resolve(v.href))}" target="_blank" rel="noopener">${v.kind === "doc" ? "" : v.kind === "sol" ? "✎ " : "▶ "}${esc(v.label)}</a>`).join("")}${
+        it.refs.length ? `<div class="refs"><span class="refs-h">同类已做 · 选看</span>${it.refs.map((r) => `<a class="ref" href="${esc(resolve(r.href))}" target="_blank" rel="noopener">🔗 ${esc(r.label)}${r.when ? `<small>${esc(r.when)}</small>` : ""}</a>`).join("")}</div>` : ""}</div>
     </label>`;
   }
 
@@ -232,6 +242,34 @@
     </details>`;
   }
 
+  // 新内容按类别分组：一个视频（或一个知识点、一个题组）和它的题放在一起；知识点小节归到后面紧接着的那一类
+  function newGroupsHTML(n, list) {
+    const groups = [];
+    let pending = [];
+    for (const it of list) {
+      if (!it.cat) {
+        if (it.kind === "lesson") { pending.push(it); continue; }
+        const g = GROUPS.find((x) => x.key === it.kind) || GROUPS[4];
+        groups.push({ key: g.key, name: g.name, dot: g.dot, items: [...pending, it] });
+        pending = [];
+        continue;
+      }
+      let g = groups.find((x) => x.cat === it.cat);
+      if (!g) groups.push((g = { key: `cat:${it.cat}`, name: it.cat, cat: it.cat, dot: "problem", items: [] }));
+      if (it.kind === "video") g.dot = "video";
+      g.items.push(...pending, it);
+      pending = [];
+    }
+    if (pending.length) groups.push({ key: "lesson", name: "知识点", dot: "lesson", items: pending });
+    // 同名的普通分组（知识点、新题）合成一组
+    const merged = [];
+    for (const g of groups) {
+      const same = !g.cat && merged.find((x) => !x.cat && x.key === g.key);
+      same ? same.items.push(...g.items) : merged.push(g);
+    }
+    return merged.map((g) => groupHTML(n, g, g.items)).join("");
+  }
+
   function render() {
     const byDate = Object.fromEntries(index.days.map((d) => [d.date, d]));
     const days = [...Array(7)].map((_, i) => addDays(weekStart, i));
@@ -255,7 +293,7 @@
           ${items.length ? `<span class="pg${doneN === items.length ? " full" : ""}">${doneN}/${items.length}</span>` : ""}
         </button>`;
       const mock = d && d.mock ? d.mock.map((m) => `<div class="mock"><span>可约 mock</span><b>${esc(m)}</b></div>`).join("") : "";
-      const body = d ? `${mock}${GROUPS.map((g) => groupHTML(d.n, g, items.filter((x) => groupOf(x) === g.key))).join("")}` : '<p class="off">不在计划内</p>';
+      const body = d ? `${mock}${GROUPS.slice(0, 2).map((g) => groupHTML(d.n, g, items.filter((x) => groupOf(x) === g.key))).join("")}${newGroupsHTML(d.n, items.filter((x) => x.kind !== "review"))}` : '<p class="off">不在计划内</p>';
       const rest = d && !items.length ? `<p class="off">${esc(d.title)}</p>` : "";
       return `<section class="col${isToday ? " today" : ""}${iso(dt) < todayISO ? " past" : ""}${i === selDay ? " sel" : ""}" aria-label="${dt.getMonth() + 1} 月 ${dt.getDate()} 日 ${WEEK[dt.getDay()]}">
         ${head}<div class="col-body">${body}${rest}</div></section>`;
