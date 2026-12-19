@@ -1,5 +1,5 @@
 {
- "today": 12,
+ "today": 13,
  "days": [
   {
    "n": 1,
@@ -70,13 +70,13 @@
   {
    "n": 12,
    "date": "2026-12-18",
-   "title": "Stack & Queue · Heap · Graph",
-   "status": "部分完成"
+   "title": "Stack & Queue",
+   "status": "✅"
   },
   {
    "n": 13,
    "date": "2026-12-19",
-   "title": "Stack & Queue · Graph",
+   "title": "Stack & Queue · Heap",
    "status": ""
   },
   {
@@ -88,25 +88,25 @@
   {
    "n": 15,
    "date": "2026-12-21",
-   "title": "Two Pointers · Graph · Backtracking",
+   "title": "Two Pointers · Graph",
    "status": ""
   },
   {
    "n": 16,
    "date": "2026-12-22",
-   "title": "Stack & Queue · Two Pointers · Backtracking",
+   "title": "Stack & Queue · Two Pointers · Graph · Backtracking",
    "status": ""
   },
   {
    "n": 17,
    "date": "2026-12-23",
-   "title": "Prefix Sum & Sliding Window · Backtracking · Dynamic Programming",
+   "title": "Prefix Sum & Sliding Window · Backtracking",
    "status": ""
   },
   {
    "n": 18,
    "date": "2026-12-24",
-   "title": "Two Pointers · Prefix Sum & Sliding Window",
+   "title": "Two Pointers · Backtracking",
    "status": ""
   },
   {
@@ -118,7 +118,7 @@
   {
    "n": 20,
    "date": "2026-12-26",
-   "title": "Prefix Sum & Sliding Window · Dynamic Programming · Binary Search",
+   "title": "Prefix Sum & Sliding Window · Binary Search · Dynamic Programming",
    "status": ""
   },
   {
@@ -142,25 +142,25 @@
   {
    "n": 24,
    "date": "2026-12-30",
-   "title": "Binary Search · Linked List · Dynamic Programming · Greedy",
+   "title": "Linked List · Dynamic Programming",
    "status": ""
   },
   {
    "n": 25,
    "date": "2026-12-31",
-   "title": "Linked List · Intervals · Bit & Math",
+   "title": "Linked List · Dynamic Programming · Greedy · Intervals",
    "status": ""
   },
   {
    "n": 26,
    "date": "2027-01-01",
-   "title": "第 2 轮 · 常用数据结构",
+   "title": "Linked List · Bit & Math",
    "status": ""
   },
   {
    "n": 27,
    "date": "2027-01-02",
-   "title": "第 2 轮 · 链表、树与回溯",
+   "title": "第 2 轮 · 常用数据结构",
    "status": ""
   },
   {
@@ -172,19 +172,19 @@
   {
    "n": 29,
    "date": "2027-01-04",
-   "title": "第 2 轮 · 滑动窗口、双指针与字符串",
+   "title": "第 2 轮 · 链表、树与回溯",
    "status": ""
   },
   {
    "n": 30,
    "date": "2027-01-05",
-   "title": "第 2 轮 · 动态规划",
+   "title": "第 2 轮 · 链表、树与回溯",
    "status": ""
   },
   {
    "n": 31,
    "date": "2027-01-06",
-   "title": "第 2 轮 · 动态规划",
+   "title": "第 2 轮 · 滑动窗口、双指针与字符串",
    "status": ""
   },
   {
@@ -196,67 +196,67 @@
   {
    "n": 33,
    "date": "2027-01-08",
-   "title": "第 2 轮 · 图与二分",
+   "title": "第 2 轮 · 动态规划",
    "status": ""
   },
   {
    "n": 34,
    "date": "2027-01-09",
-   "title": "第 2 轮 · 贪心、区间与单调栈",
+   "title": "第 2 轮 · 图与二分",
    "status": ""
   },
   {
    "n": 35,
    "date": "2027-01-10",
-   "title": "第 2 轮 · 位运算与数学",
+   "title": "第 2 轮 · 贪心、区间与单调栈",
    "status": ""
   },
   {
    "n": 36,
    "date": "2027-01-11",
-   "title": "第 3 轮 · 滑动窗口、双指针与字符串",
+   "title": "第 2 轮 · 贪心、区间与单调栈",
    "status": ""
   },
   {
    "n": 37,
    "date": "2027-01-12",
-   "title": "第 3 轮 · 动态规划",
+   "title": "第 3 轮 · 滑动窗口、双指针与字符串",
    "status": ""
   },
   {
    "n": 38,
    "date": "2027-01-13",
-   "title": "第 3 轮 · 图与二分",
+   "title": "第 3 轮 · 动态规划",
    "status": ""
   },
   {
    "n": 39,
    "date": "2027-01-14",
-   "title": "第 3 轮 · 贪心、区间与单调栈",
+   "title": "第 3 轮 · 图与二分",
    "status": ""
   },
   {
    "n": 40,
    "date": "2027-01-15",
-   "title": "第 3 轮 · 位运算与数学",
+   "title": "第 3 轮 · 贪心、区间与单调栈",
    "status": ""
   },
   {
    "n": 41,
    "date": "2027-01-16",
-   "title": "第 3 轮 · 位运算与数学",
+   "title": "第 3 轮 · 贪心、区间与单调栈",
    "status": ""
   },
   {
    "n": 42,
    "date": "2027-01-17",
-   "title": "第 4 轮 · 贪心、区间与单调栈",
+   "title": "第 3 轮 · 贪心、区间与单调栈",
    "status": ""
   },
   {
    "n": 43,
    "date": "2027-01-18",
-   "title": "混合练习",
+   "title": "第 4 轮 · 贪心、区间与单调栈",
    "status": ""
   },
   {
@@ -268,7 +268,7 @@
   {
    "n": 45,
    "date": "2027-01-20",
-   "title": "混合练习",
+   "title": "第 4 轮 · 贪心、区间与单调栈",
    "status": ""
   },
   {
@@ -281,7 +281,10 @@
    "n": 47,
    "date": "2027-01-22",
    "title": "混合练习",
-   "status": ""
+   "status": "",
+   "mock": [
+    "Heap + Graph"
+   ]
   },
   {
    "n": 48,
@@ -298,7 +301,7 @@
   {
    "n": 50,
    "date": "2027-01-25",
-   "title": "没有到期的题 · 休息",
+   "title": "模拟面试",
    "status": ""
   },
   {
@@ -340,13 +343,43 @@
   {
    "n": 57,
    "date": "2027-02-01",
-   "title": "没有到期的题 · 休息",
+   "title": "混合练习",
    "status": ""
   },
   {
    "n": 58,
    "date": "2027-02-02",
    "title": "模拟面试",
+   "status": ""
+  },
+  {
+   "n": 59,
+   "date": "2027-02-03",
+   "title": "没有到期的题 · 休息",
+   "status": ""
+  },
+  {
+   "n": 60,
+   "date": "2027-02-04",
+   "title": "模拟面试",
+   "status": ""
+  },
+  {
+   "n": 61,
+   "date": "2027-02-05",
+   "title": "没有到期的题 · 休息",
+   "status": ""
+  },
+  {
+   "n": 62,
+   "date": "2027-02-06",
+   "title": "没有到期的题 · 休息",
+   "status": ""
+  },
+  {
+   "n": 63,
+   "date": "2027-02-07",
+   "title": "混合练习",
    "status": ""
   }
  ]
