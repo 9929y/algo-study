@@ -29,7 +29,7 @@
 | 12 月 15 日 周二 | [第 9 天](days/D09.md) | Binary Tree | ✅ |
 | 12 月 16 日 周三 | [第 10 天](days/D10.md) | Binary Tree | ✅ |
 | 12 月 17 日 周四 | [第 11 天](days/D11.md) | Binary Tree · Heap | ✅ |
-| 12 月 18 日 周五 | [第 12 天](days/D12.md) | Stack & Queue · Heap · Graph |  |
+| 12 月 18 日 周五 | [第 12 天](days/D12.md) | Stack & Queue · Heap · Graph | 部分完成 |
 | 12 月 19 日 周六 | [第 13 天](days/D13.md) | Stack & Queue · Graph |  |
 | 12 月 20 日 周日 | [第 14 天](days/D14.md) | Stack & Queue · Graph · 周日复盘 |  |
 | 12 月 21 日 周一 | [第 15 天](days/D15.md) | Two Pointers · Graph · Backtracking |  |

@@ -128,12 +128,13 @@ def with_breaks(work):
 # ---------- 数据 ----------
 SRC = json.load(open(os.path.join(ROOT, "data", "source.json"), encoding="utf-8"))
 LC = {int(k): v for k, v in SRC["localcode"].items()}
+IN_LOCAL = set(LC)          # 刷题台里有的题（补充题后来也加进了刷题台）
 LC.update({pid: {"slug": s, "title": t, "difficulty": d, "tags": g, "lists": []} for pid, (s, t, d, g) in EXTERNAL.items()})
 
 
 def purl(pid):
-    """做题链接：刷题台有的去刷题台，没有的（EXTERNAL）去力扣。"""
-    return ("https://leetcode.cn/problems/" if pid in EXTERNAL else LOCAL) + LC[pid]["slug"]
+    """做题链接：刷题台有的去刷题台，没有的去力扣。"""
+    return (LOCAL if pid in IN_LOCAL else "https://leetcode.cn/problems/") + LC[pid]["slug"]
 
 
 try:        # 灵茶山艾府（endlesscheng）在力扣中国站的题解：tools/lingshen.py 抓取
