@@ -21,7 +21,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from units import (CAT_MERGE, COMBO, EXTERNAL, EXTRA_TOPICS, FAMILIES, GROUPS, KNOWN, LESSON_PAIRS, NEEDS, OPTIONAL, ORDER, PAIRS, RECAP, ROUND2_RATED, SIDE_TOPICS,
-                   BASIC, PLACE, BEFORE, POINTS, THEMES, THEME_OF,
+                   BASIC, PLACE, BEFORE, POINTS, THEMES, THEME_OF, BASIC_EARLY, BASIC_LATE, PATTERN_START,
                    UNITS)  # noqa: E402
 
 # ---------- 时间模型（分钟）----------
@@ -84,6 +84,7 @@ VARIANT_GAP = 2             # 一类题当天只做前 2 道（视频例题、�
 VARIANT_BATCH = 3           # 隔几天回来做变形时，一次最多 3 道
 BASIC_A_DAY = 2             # 主线（新知识）为主；基础模块每天先做 2 道（按题组），主线排完还有时间再多做；1/1 还没做完的放进第二轮
 RECAP_MIN = 20              # 线性模块开头重温知识点，每个单元约 20 分钟
+MAX_MODULES = 2             # 一天最多两个模块（新知识、新题），变形题不算
 PASS_GAP = 3                # 补遍数时，离上一次做至少隔 3 天
 SPLIT_MIN = 80              # 教案一节超过 80 分钟就拆成几次读，避免一次读太久
 
@@ -389,7 +390,7 @@ def build_stream(core, group_end, assess):
     for p in EXTERNAL:                  # 不再配视频的补充题：放回它自己的单元（1039 → 区间动态规划，第二轮做）
         if str(p) not in have:
             queue.append({"kind": "P", "key": str(p), "unit": 20, "tier": "T2", "min": SOLVE[diff(p)] + NOTE_MIN, "lab": 20})
-    queue = place_after_needs(place_tools(queue))
+    queue = place_patterns(place_after_needs(place_tools(queue)))
     for x in queue:
         if x["kind"] in "DPA" and (diff(int(x["key"])) == "困难" or int(x["key"]) in ROUND2_RATED):
             x["round2"] = True
@@ -436,7 +437,24 @@ def place_tools(queue):
     left = [x["key"] for x in rest if x["kind"] in "DPA" and x["unit"] in {ui for _, ui, _ in BASIC} | {8}
             and diff(int(x["key"])) != "困难" and int(x["key"]) not in ROUND2_RATED]
     assert not left, f"基础模块里还有题没分进题组：{left}"
-    return own + rest
+    # 一条线按灵神的顺序：栈与队列、双指针、滑窗、二分插在图前面；链表、字符串、矩阵放在最后（units.BASIC_EARLY / BASIC_LATE）
+    early = [x for x in own if x["tool"] in BASIC_EARLY]
+    late = [x for x in own if x["tool"] in BASIC_LATE]
+    i = next(i for i, x in enumerate(rest) if x["unit"] == 14)
+    return rest[:i] + early + rest[i:] + late
+
+
+def place_patterns(queue):
+    """每个模块开头先读教案「套路索引」里这个模块的表（units.PATTERN_START）。"""
+    for (kind, k), (anchor, mode, mins) in PATTERN_START.items():
+        if kind == "B":
+            i = next(i for i, x in enumerate(queue) if x.get("tool") == k)
+            ui = BASIC[k][1]
+        else:
+            i = next(i for i, x in enumerate(queue) if x["unit"] == k and x.get("tool") is None)
+            ui = k
+        queue.insert(i, {"kind": "L", "key": anchor, "unit": ui, "min": mins, "recap": True, "pat": mode})
+    return queue
 
 
 def place_after_needs(queue):
@@ -518,6 +536,9 @@ def cat_of(pid):
     return _CAT[pid]
 
 
+LESSON_CAT_NAME = {"heading-learn-bit-learn-bit-s4": "位运算的固定写法"}
+
+
 def cat_name(c):
     if c[0] == "B":
         return BASIC[c[1]][2][c[2]][0]
@@ -526,7 +547,10 @@ def cat_name(c):
     if c[0] == "E":
         return f"第 {c[1]} 集 · {EPI[c[1]]['videoTitle'].split(' · ')[1]}"
     if c[0] in "LK":
-        return _clean(_heads()[_AT[c[1]]][2])
+        _heads()
+        if c[1] not in _AT:            # 去掉了几个子节的整章（lesson_key 带 exclude），不是锚点
+            return LESSON_CAT_NAME[c[1]]
+        return _clean(_HEADS[_AT[c[1]]][2])
     return ptitle(c[1])
 
 
@@ -888,8 +912,8 @@ class Planner:
             new_cap = min(new_cap, SPRINT_NEW if SPRINT[0] <= day_of(d) <= SPRINT[1] else NEW_CAP)
         cnt = {"learn": 0, "new": 0}
         # 基础模块先做完（一个模块连续几天）；做完那天还有时间，接着学主线（堆 → 图 → 回溯 → 动态规划 …）
-        tools = [x for x in self.stream if x.get("tool") is not None and not x.get("round2")]
-        main = [x for x in self.stream if x.get("tool") is None and not x.get("round2")]
+        tools = []          # 2026-12-19 起一条线：基础模块已经按灵神的顺序插进主线（place_tools），不再每天穿插
+        main = [x for x in self.stream if not x.get("round2")]
         hard = [x for x in self.stream if x.get("round2")]       # 难题这一轮不排
         fresh = any(x["kind"] in "LE" and not x.get("recap") for x in main)
         if tools and d >= TOOL_FROM:
@@ -910,9 +934,12 @@ class Planner:
             if s["kind"] in "DPA" and self.held(s, d):
                 i += 1              # 变形题等几天再做；后面的照常往下排
                 continue
-            mods = {x.get("tool") for k, x in day["seq"] if k in "DPA" and x.get("tool") is not None}
-            if s.get("tool") is not None and s["tool"] not in mods and len(mods) >= 2:
-                break               # 基础题一天最多碰两个模块
+            # 一天最多两个模块（一个收尾、一个开头）；之前模块隔几天回来的变形题算那一类的复习，不占名额
+            var = s["kind"] in "DPA" and self.cat_last_new.get(cat_of(int(s["key"]))) not in (None, d)
+            if s["kind"] in "LESDPA" and not var:
+                mods = {TOPIC_EN[x["unit"]] for k, x in day["seq"] if k in "LESDPA" and not x.get("variant")}
+                if TOPIC_EN[s["unit"]] not in mods and len(mods) >= MAX_MODULES:
+                    break
             if s["kind"] in "LES" and cnt["learn"] + s["min"] > learn_limit and cnt["learn"] > 0:
                 break
             if s["kind"] in "DPA" and cnt["new"] >= new_cap:
@@ -929,7 +956,7 @@ class Planner:
                             and cnt["new"] + len(two) <= new_cap and cnt["learn"] + e["min"] <= learn_limit)
                 if not fits(s):
                     break               # 放不下就留到明天；不拿后面的视频来填，保证按灵神的集数顺序学
-            s = dict(s, min=t)
+            s = dict(s, min=t, variant=var)
             queue.pop(i)
             day["seq"].append((s["kind"], s))
             self.done.add((s["kind"], s["key"]))
@@ -1214,6 +1241,8 @@ def short_title(day):
         return "混合练习"
     names = []
     for k, s in day["seq"]:
+        if s.get("variant"):
+            continue                    # 变形题算复习，不写进当天的模块名
         if s.get("tool") is not None:
             if TOPIC_EN[s["unit"]] not in names:
                 names.append(TOPIC_EN[s["unit"]])
@@ -1222,6 +1251,9 @@ def short_title(day):
             names.append(TOPIC_EN[s["unit"]])
         if k == "S" and GROUP_EN[s["group"]] not in names:
             names.append(GROUP_EN[s["group"]])
+    for k, s in day["seq"]:             # 只做新题、没有新知识点的模块也写上（变形题除外）
+        if k in "DPA" and not s.get("variant") and TOPIC_EN[s["unit"]] not in names:
+            names.append(TOPIC_EN[s["unit"]])
     if day.get("topics"):
         names.append("周日复盘")
     if names:
@@ -1414,6 +1446,11 @@ def ref_lines(pid, n):
     return out
 
 
+# 周日复盘（K:编号）对应的套路索引表：GROUPS 和 SIDE_TOPICS 的编号
+K_PATTERN = {4: "pattern-heap", 5: "pattern-graph", 6: "pattern-backtrack", 7: "pattern-dp", 8: "pattern-greedy",
+             9: "pattern-twoptr", 10: "pattern-stack", 11: "pattern-linked", 12: "pattern-string", 13: "pattern-string"}
+
+
 def day_blocks(day):
     """复习在前（先回忆），新内容在后（学一段知识点，马上做它的题）。每行一件事，写清知识点和类型。"""
     review, new = [], []
@@ -1421,7 +1458,11 @@ def day_blocks(day):
     i = 0
     while i < len(seq):
         k, s = seq[i]
-        if k == "L" and s.get("recap"):
+        if k == "L" and s.get("pat"):
+            _heads()
+            name = _clean(_HEADS[_AT[s["key"]]][2])
+            new.append(f"- [ ] [套路索引 · 读「{name}」的表（{s['pat']}，约 {s['min']} 分钟），再做例题]({lesson_link(s['key'])}) <!-- L:{s['key']} -->")
+        elif k == "L" and s.get("recap"):
             _heads()
             name = _clean(_HEADS[_AT[s["key"]]][2])
             new.append(f"- [ ] [重温知识点：{TOPIC_EN[s['unit']]} · 重温「{name}」]({lesson_link(s['key'])}) <!-- L:{s['key']} -->")
@@ -1464,8 +1505,12 @@ def day_blocks(day):
             en, info = (side["en"], side) if side else (GROUP_EN[g], GROUPS[g])
             qs = " / ".join(info.get("compare", []))
             ask = f" · 翻笔记和本章小结，回答：{qs}" if qs else " · 翻笔记和本章小结"
+            pa = K_PATTERN.get(g)
+            if pa:
+                ask += "；再打开套路索引，遮住套路名，只看「怎么认出来」说出该用哪种套路"
+            more = f" · [知识点：套路索引]({lesson_link(pa)})" if pa else ""
             review.append(f"- [ ] [复习 · 知识点复盘：{en} · 约 {s['min']} 分钟{ask}]"
-                          f"({summary_link(info['chapter'])}) <!-- K:{g} -->")
+                          f"({summary_link(info['chapter'])}){more} <!-- K:{g} -->")
         elif k in "RMI":
             p = s["pid"]
             tag = f"R:{p}-{s['round']}" if k == "R" else f"{k}:{p}"
@@ -1493,9 +1538,9 @@ def write_readme(days):
     L = ["# 算法学习计划", "",
          "打卡页：**https://9929y.github.io/algo-study/**", "",
          "每天从上往下做：先复习，再学知识点、做新题。勾一下就自动保存；每天凌晨 3 点（洛杉矶时间）按勾选自动重排后面的天。", "",
-         "第一轮（到 12/31）以新知识为主：二叉树 → 堆 → 图 → 回溯 → 动态规划 → 贪心 → 区间 → 位运算与数学，先学知识点再做题。已经学过的基础模块（栈与队列 → 双指针 → 滑动窗口与前缀和 → 二分 → 链表 → 字符串 → 矩阵）每天做 2 道，主线排完还有时间再多做，一个模块连续做完再换下一个。基础模块按「题组」排：同一个思路和它的变形放在一起，题后写明「题组「…」第几题」；有灵神视频的题组先做视频里的例题，没有视频的先简单后中等。1/1 还没做到的基础题放进第二轮对应的模块。忘了就点题目后面的「知识点：章 › 节 › 小节」。这一轮不排难题。第二轮（1/1 起）按模块分类，同时做这个模块的难题；第三轮再按模块过一遍，之后打乱模块混合练习。", "",
+         "第一轮按灵神的顺序一个模块一个模块学（12/19 起）：栈与队列、堆 → 双指针 → 滑动窗口与前缀和 → 二分 → 图 → 回溯 → 动态规划 → 贪心、区间 → 位运算与数学 → 链表 → 字符串与矩阵。一天最多两个模块（一个收尾、一个开头），之前模块隔几天回来的变形题算复习，不占名额。每个模块第一条是「套路索引」：先读教案套路索引页里这个模块的表（每种套路怎么认出来、关键写法、例题、教案小节），标「学」的是新方法，标「重温」的是学过的基础。同一个思路和它的变形放在一起，题后写明「类别「…」第几道」；有灵神视频的先做视频里的例题，没有视频的先简单后中等。忘了就点题目后面的「知识点：章 › 节 › 小节」。这一轮不排难题；知识点学完后还没做到的基础题放进第二轮对应的模块。第二轮按模块分类，同时做这个模块的难题；第三轮再按模块过一遍，之后打乱模块混合练习。", "",
          "每个视频当天都配它自己的新题（难题除外）。混合题写明「需要：A + B」，几个知识点都学过、典型题做过之后才出现；没打勾的前置会先顺延，混合题跟着往后推。难题（包括第 16、23、24、25 集里的 51、124、1377、968）都留到第二轮，视频照常先看。", "",
-         "复习按「类别」：同一个思路的题算一类（一个灵神视频配的题、一个题组，或教案里同一个知识点）。看视频那天只做视频例题和最直接的变形，更难的变形隔 2–3 天再做，做变形就算这一类的复习。一类题在学完后第 1、3、7、14、30 天左右各回来一次（艾宾浩斯）；那天没有新变形，就从这一类做过的题里挑最久没做的一道。每道题下面「🔗 同类已做」列出这一类以前做过的题和上次做的日期，选看，不打勾、不算时间。遍数按类别算：同一类做过几天就算几遍。1/1 起按灵神「完整题单」的分类每天一个模块，7 天一轮，同一类只做一道；难题放在对应模块那天，一天最多 3 道。两轮以后改成混合练习，只写题名，自己判断用什么方法。每周日复盘学完的模块。", "",
+         "复习按「类别」：同一个思路的题算一类（一个灵神视频配的题、一个题组，或教案里同一个知识点）。看视频那天只做视频例题和最直接的变形，更难的变形隔 2–3 天再做，做变形就算这一类的复习。一类题在学完后第 1、3、7、14、30 天左右各回来一次（艾宾浩斯）；那天没有新变形，就从这一类做过的题里挑最久没做的一道。每道题下面「🔗 同类已做」列出这一类以前做过的题和上次做的日期，选看，不打勾、不算时间。遍数按类别算：同一类做过几天就算几遍。1/1 起按灵神「完整题单」的分类每天一个模块，7 天一轮，同一类只做一道；难题放在对应模块那天，一天最多 3 道。两轮以后改成混合练习，只写题名，自己判断用什么方法。复习时先说出这道题属于哪种套路、为什么，再动手写。每周日复盘学完的模块：回答对比问题，再打开套路索引，遮住套路名，只看「怎么认出来」说出该用哪种套路。", "",
          "遍数：每一类至少 3 遍，有中等题或难题的类别目标 7 遍（含第一次）。不设固定结束日期，全部达标才结束。", "",
          "时间：12/17 到 12/31 每天约 11 小时（含休息），其余到 1/17 每天 10 小时，1/18 6 小时，1/19 搬家不排，1/20 起每天 8 小时。前几十道新题按更慢的速度排；复习省下的时间自动多排新知识；最近 3 天没做完的多，后面每天就自动少排一些（最低 60%）；每天都做完、或者提前做了后面几天的内容，后面每天就自动多排（最高 130%）。", "",
          "刷题链接要先在 Mac 上启动 LocalCode（双击 `~/Developer/leetcode-offline/start.command`）。", "",

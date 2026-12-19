@@ -87,7 +87,7 @@ for f in files:
         if kind == "L":
             a = main_href.split("#", 1)[1]
             k, h = heading(a)
-            m = re.search(r"(?:从|学|温)「([^」]+)」", main_lab)
+            m = re.search(r"(?:从|学|温|读)「([^」]+)」", main_lab)
             if not h or plan._clean(h[2]) != m.group(1):
                 errs.append(f"{where} 知识点链接落在「{h and h[2]}」，文字写的是「{m.group(1)}」")
             mb = re.search(r"学到「([^」]+)」", main_lab)
@@ -166,7 +166,7 @@ for f in files:
                     if e["videoTitle"].split(" · ")[1] != lab.split("：", 1)[1]:
                         errs.append(f"{where} 视频「{lab}」名字和链接对不上")
 
-N_PROBLEMS = 171     # 原来 157 道 + 12/18 加的 8 道姊妹题和 6 道灵神视频例题
+N_PROBLEMS = 174     # 原来 157 道 + 12/18 加的 8 道姊妹题和 6 道灵神视频例题 + 12/19 补的 3 道位运算题（191、338、190）
 # 模块安排：题目一道不多一道不少；难题都在 1/1 以后，一天最多 ROUND2_CAP 道
 ids = [x["key"] for x in _pl.full_stream if x["kind"] in "DPA"]
 if len(ids) != N_PROBLEMS or len(set(ids)) != N_PROBLEMS or not plan.HOT <= {int(i) for i in ids}:

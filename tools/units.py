@@ -30,7 +30,7 @@ EXTRA_TOPICS = {
 NEEDS = {
     36: ([("L", "learn-graph-intro"), ("L", "heading-learn-bfsdfs"), ("D", "200")], ("P", "130")),   # 有效的数独：哈希 + 二维数组
     525: ([("P", "560")], ("P", "238")),    # 连续数组：哈希 + 前缀和，先做「和为 K 的子数组」
-    437: ([("P", "560")], ("P", "238")),    # 路径总和 III：树 + 前缀和 + 哈希，先做「和为 K 的子数组」
+    437: ([("P", "560"), ("L", "tree-backtrack")], ("L", "tree-backtrack")),    # 路径总和 III：树 + 前缀和 + 哈希，先做「和为 K 的子数组」；回溯时要撤销计数，排在「树上回溯」之后
     33: ([("P", "153")], ("P", "162")),     # 搜索旋转排序数组：先会找峰值、找旋转点
     2: ([("P", "206"), ("D", "21")], ("D", "21")),   # 两数相加：链表，不用等数学那一节
     402: ([("D", "739")], ("P", "150")),    # 移掉 K 位数字：贪心 + 单调栈
@@ -116,18 +116,20 @@ PLACE = [
     (["L:video-dp-state"], "E:21", 19),
     # 教案「层序遍历」紧接着第 13 集
     (["L:tree-level-order"], "E:13", 11),
+    # 教案新补的「两个序列」「状态机」两节：分别紧接在第 19 集（最长公共子序列）、第 21 集（股票）前
+    (["L:dp-two-seq"], "E:19", 19),
+    (["L:dp-state-machine"], "E:21", 19),
 ]
 # 学这一项之前必须先学过的（audit.py 每次检查）。视频另外还必须按灵神的集数顺序
 BEFORE = {
     "L:heading-learn-backtrack": ["E:9"], "E:14": ["L:heading-learn-backtrack"],
     "E:13": ["L:tree-level-order"], "L:learn-graph-intro": ["E:13"], "L:learn-heap-intro": ["L:learn-tree-intro"],
-    "E:17": ["L:learn-array-dp-learn-knapsack-learn-dpadvanced-learn-algo-dp-s3", "E:14"],
+    "E:17": ["L:learn-array-dp-learn-knapsack-learn-dpadvanced-learn-algo-dp-s3-learn-dppatterns", "E:14"],
     "L:learn-knapsack-video-dp-interval": ["E:17"], "E:18": ["L:learn-knapsack-video-dp-interval"],
     "L:learn-algo-dp-s3-video-dp-state": ["E:17"], "E:20": ["L:learn-algo-dp-s3-video-dp-state"],
     "L:video-dp-state": ["E:17"], "E:21": ["L:video-dp-state"],
     "L:video-dp-interval": ["E:17", "E:18"], "E:22": ["L:video-dp-interval"],
     "L:video-tree-dp": ["E:17", "E:12"], "E:23": ["L:video-tree-dp", "E:17", "E:12"], "E:24": ["E:23"], "E:25": ["E:24"],
-    "L:learn-dpadvanced": ["L:heading-learn-bit", "E:18", "E:25"],
     "L:heading-learn-greedy": ["L:learn-heap-methods", "E:17"],
     "L:heading-learn-interval": ["L:heading-learn-greedy"],
 }
@@ -155,6 +157,8 @@ LESSON_PAIRS = {
     "heading-learn-bfsdfs": [200, 994, 130],          # 网格和图的搜索
     "graph-topological": [207, 210],                  # 拓扑排序
     "learn-ranges": [547, 399],                       # 并查集
+    # 位运算：讲完马上做。191、338、190 是 2026-12-19 补的位运算题（教案本章加练里的题，刷题台有）
+    "heading-learn-bit-learn-bit-s4": [136, 191, 338, 190, 67],
 }
 
 # 为了凑够每个视频 2 道题补的题（都是灵神视频的例题或课后作业）。2026-12-18 起刷题台里也有了，链接去刷题台；
@@ -179,7 +183,19 @@ EXTERNAL = {
 ROUND2_RATED = {1039: 2130, 402: 1800, 417: 1900, 909: 2020, 875: 1766}
 
 # 学过一遍的线性结构：每个模块开头先花约 20 分钟重温教案里的这几小节（单元 → 教案锚点）
-RECAP = {}              # 基础知识点都学过了，不再单独排重温
+RECAP = {}              # 基础知识点都学过了，不再单独排重温；改成每个模块开头读「套路索引」（PATTERN_START）
+
+# 2026-12-19 起按灵神的顺序一个模块一个模块学：栈与队列、堆（进行中）→ 双指针 → 滑窗与前缀和 → 二分 → 图 → 回溯 → 动态规划
+# → 贪心、区间 → 位运算与数学 → 链表 → 字符串与矩阵。基础模块（units.BASIC 的序号）分成两段插进主线
+BASIC_EARLY = [0, 1, 2, 3]      # 栈与队列、双指针、滑窗与前缀和、二分：插在图前面
+BASIC_LATE = [4, 5, 6]          # 链表、字符串、矩阵：放在位运算后面（灵神的方法 A 里，链表不在前面的工具线上）
+# 每个模块开头先读教案「套路索引」里这个模块的表：(基础模块序号 或 主线单元序号) → (锚点, 学/重温, 分钟)
+PATTERN_START = {
+    ("B", 1): ("pattern-twoptr", "重温", 20), ("B", 2): ("pattern-window", "学", 30), ("B", 3): ("pattern-binary", "学", 25),
+    ("U", 14): ("pattern-graph", "学", 10), ("U", 15): ("pattern-backtrack", "学", 10), ("U", 17): ("pattern-dp", "学", 15),
+    ("U", 21): ("pattern-greedy", "学", 10), ("U", 23): ("pattern-bit", "学", 10),
+    ("B", 4): ("pattern-linked", "重温", 20), ("B", 5): ("pattern-string", "重温", 15),
+}
 
 # 线性模块的周日复盘：编号接在 GROUPS 后面（打卡文件里的 K:编号），只影响复盘，不影响选题
 SIDE_TOPICS = {
@@ -235,13 +251,13 @@ UNITS = [
     {'group': 5, 'name': '图：搜索与拓扑排序', 'lessons': [{'anchor': 'learn-graph-intro'}, {'anchor': 'heading-learn-bfsdfs'}, {'anchor': 'graph-topological'}, {'anchor': 'learn-ranges'}], 'episodes': [], 'ref_episodes': [], 'demo': 200, 'home': [200, 994, 207], 'teaches': ['learn-graph', 'learn-graphalgo', 'learn-ranges'], 'signals': ['网格里数连通的块 → DFS/BFS 染色', '最少几步、同时扩散 → BFS（多源时一开始全部入队）', '有先后依赖、能不能全部完成 → 拓扑排序', '不断合并、问是否连通 → 并查集']},
     {'group': 6, 'name': '回溯：子集与组合', 'lessons': [{'anchor': 'heading-learn-backtrack'}, {'anchor': 'tree-backtrack'}], 'episodes': [14, 15], 'ref_episodes': [], 'demo': 78, 'home': [17, 78, 22, 39, 131], 'teaches': ['learn-backtrack'], 'signals': ['要列出「所有」方案，而不是数个数或求最值 → 回溯', '每个元素选或不选 → 子集型', '从中选 k 个、凑出目标和 → 组合型，可以剪枝']},
     {'group': 6, 'name': '回溯：排列与 N 皇后', 'lessons': [], 'episodes': [16], 'ref_episodes': [], 'demo': 46, 'home': [46, 79, 51], 'teaches': [], 'signals': ['所有顺序都要 → 排列型，用 used 标记', '在棋盘或网格上逐格试探 → 回溯 + 撤销标记']},
-    {'group': 7, 'name': '动态规划：从记忆化到递推', 'lessons': [{'anchor': 'learn-array-dp', 'exclude': ['learn-knapsack', 'learn-dpadvanced', 'learn-algo-dp-s3']}], 'episodes': [17], 'ref_episodes': [], 'demo': 70, 'home': [70, 118, 198, 62, 64, 53, 152], 'teaches': ['learn-dp'], 'signals': ['求方案数或最优值，并且大问题能拆成重叠的小问题 → 动态规划', '先写暴力递归，发现重复计算 → 记忆化 → 改成递推', '网格只能向右/向下 → 二维 dp']},
-    {'group': 7, 'name': '动态规划：背包', 'lessons': [{'anchor': 'learn-knapsack', 'exclude': ['video-dp-interval']}], 'episodes': [18], 'ref_episodes': [], 'demo': 322, 'home': [322, 279, 416, 139], 'teaches': ['learn-knapsack'], 'signals': ['每样东西选或不选，凑出容量 → 0/1 背包', '每样东西可以用无限次 → 完全背包', '「能不能凑出」「最少几个」「有几种凑法」→ 背包的三种问法']},
-    {'group': 7, 'name': '动态规划：双前缀、递增子序列与状态机', 'lessons': [{'anchor': 'learn-algo-dp-s3', 'exclude': ['video-dp-state']}, {'anchor': 'video-dp-state'}], 'episodes': [19, 20, 21], 'ref_episodes': [], 'demo': 1143, 'home': [1143, 72, 300, 32], 'teaches': ['learn-dpadvanced'], 'signals': ['两个字符串比较 → dp[i][j] 看两个前缀', '最长递增子序列 → dp 或贪心 + 二分', '每天有几种状态（持有/不持有/冷冻）→ 状态机 dp']},
+    {'group': 7, 'name': '动态规划：从记忆化到递推', 'lessons': [{'anchor': 'learn-array-dp', 'exclude': ['learn-knapsack', 'learn-dpadvanced', 'learn-algo-dp-s3', 'learn-dppatterns']}, {'anchor': 'dp-grid'}], 'episodes': [17], 'ref_episodes': [], 'demo': 70, 'home': [70, 118, 198, 62, 64, 53, 152], 'teaches': ['learn-dp'], 'signals': ['求方案数或最优值，并且大问题能拆成重叠的小问题 → 动态规划', '先写暴力递归，发现重复计算 → 记忆化 → 改成递推', '网格只能向右/向下 → 二维 dp']},
+    {'group': 7, 'name': '动态规划：背包', 'lessons': [{'anchor': 'learn-knapsack', 'exclude': ['video-dp-interval']}, {'anchor': 'dp-partition'}], 'episodes': [18], 'ref_episodes': [], 'demo': 322, 'home': [322, 279, 416, 139], 'teaches': ['learn-knapsack'], 'signals': ['每样东西选或不选，凑出容量 → 0/1 背包', '每样东西可以用无限次 → 完全背包', '「能不能凑出」「最少几个」「有几种凑法」→ 背包的三种问法']},
+    {'group': 7, 'name': '动态规划：双前缀、递增子序列与状态机', 'lessons': [{'anchor': 'learn-algo-dp-s3', 'exclude': ['video-dp-state']}, {'anchor': 'video-dp-state'}, {'anchor': 'dp-two-seq'}, {'anchor': 'dp-state-machine'}], 'episodes': [19, 20, 21], 'ref_episodes': [], 'demo': 1143, 'home': [1143, 72, 300, 32], 'teaches': ['learn-dpadvanced'], 'signals': ['两个字符串比较 → dp[i][j] 看两个前缀', '最长递增子序列 → dp 或贪心 + 二分', '每天有几种状态（持有/不持有/冷冻）→ 状态机 dp']},
     {'group': 7, 'name': '区间动态规划与树形动态规划', 'lessons': [{'anchor': 'video-dp-interval'}, {'anchor': 'video-tree-dp'}], 'episodes': [22, 24, 25], 'ref_episodes': [], 'demo': None, 'home': [], 'teaches': [], 'signals': ['答案由一段区间 [i, j] 决定 → 区间 dp，按长度从小到大算', '树上每个节点「选或不选」→ 树形 dp，返回两个值']},
     {'group': 8, 'name': '贪心', 'lessons': [{'anchor': 'heading-learn-greedy'}], 'episodes': [], 'ref_episodes': [], 'demo': 55, 'home': [121, 55, 45, 763], 'teaches': ['learn-greedy'], 'signals': ['每一步选当前最好的，并且能说清为什么不会后悔 → 贪心', '能不能到达、最少几步 → 维护最远能到的位置', '成对抵消、只出现一次 → 异或']},
     {'group': 8, 'name': '区间问题', 'lessons': [{'anchor': 'heading-learn-interval'}], 'episodes': [], 'ref_episodes': [], 'demo': 56, 'home': [56], 'teaches': ['learn-interval'], 'signals': ['一堆区间要合并、求重叠 → 先按起点排序', '安排最多不重叠的活动 → 按结束时间排序再贪心']},
-    {'group': 8, 'name': '位运算与数论', 'lessons': [{'anchor': 'heading-learn-bit'}, {'anchor': 'learn-dpadvanced'}, {'anchor': 'heading-learn-math'}], 'episodes': [], 'ref_episodes': [], 'demo': 136, 'home': [136, 169], 'teaches': ['learn-bit', 'learn-math'], 'signals': ['成对抵消、只出现一次 → 异或', '大数取模、最大公约数 → 数论小技巧']},
+    {'group': 8, 'name': '位运算与数论', 'lessons': [{'anchor': 'heading-learn-bit', 'exclude': ['learn-bit-s4']}, {'anchor': 'heading-learn-math', 'exclude': ['learn-math-s5', 'learn-math-s6']}], 'episodes': [], 'ref_episodes': [], 'demo': 136, 'home': [136, 169], 'teaches': ['learn-bit', 'learn-math'], 'signals': ['成对抵消、只出现一次 → 异或', '大数取模、最大公约数 → 数论小技巧']},
 ]
 
 
@@ -276,8 +292,8 @@ POINTS = {
     55: ["learn-greedy-s3"], 45: ["learn-greedy-s3"], 763: ["learn-greedy-s3", _H + "key-value-mapping"], 12: ["learn-greedy-s1"],
     134: ["learn-greedy-s3"], 56: ["learn-interval-s1", _W + "in-place-sorting"], 228: ["learn-interval-s1"], 57: ["learn-interval-s1"],
     452: ["learn-interval-s4", _W + "in-place-sorting"], 435: ["learn-interval-s3", "learn-greedy-s2"],
-    136: ["learn-bit-s2"], 118: [_A + "climbing-stairs"], 169: ["learn-hash-choose"], 9: ["learn-math-s1"], 66: ["linked-arithmetic"],
-    67: ["linked-arithmetic"], 69: [_W + "binary-search-on-answer"], 50: ["learn-math-s3"],
+    136: ["learn-bit-s2"], 191: ["bit-lowbit"], 338: ["bit-lowbit"], 190: ["bit-count"], 118: [_A + "climbing-stairs"], 169: ["learn-hash-choose"], 9: ["learn-math-s1"], 66: ["linked-arithmetic"],
+    67: ["bit-count"], 69: [_W + "binary-search-on-answer"], 50: ["learn-math-s3"],
     167: [_W + "opposite-end-pairing"], 283: [_W + "read-write-pointers"], 26: [_W + "read-write-pointers"], 27: [_W + "read-write-pointers"],
     80: [_W + "read-write-pointers"], 14: ["learn-string--search-traversal-and-join"], 58: ["learn-string--search-traversal-and-join"],
     11: [_W + "pointer-movement-rules"], 15: [_W + "opposite-end-pairing", _W + "in-place-sorting"],
