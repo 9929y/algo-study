@@ -166,11 +166,11 @@ for f in files:
                     if e["videoTitle"].split(" · ")[1] != lab.split("：", 1)[1]:
                         errs.append(f"{where} 视频「{lab}」名字和链接对不上")
 
-N_PROBLEMS = 174     # 原来 157 道 + 12/18 加的 8 道姊妹题和 6 道灵神视频例题 + 12/19 补的 3 道位运算题（191、338、190）
+N_PROBLEMS = 150     # 174 道（原来 157 + 8 道姊妹题 + 6 道视频例题 + 3 道位运算题）减去 12/20 删掉的 14 道难题和 10 道灵神题单外的题
 # 模块安排：题目一道不多一道不少；难题都在 1/1 以后，一天最多 ROUND2_CAP 道
 ids = [x["key"] for x in _pl.full_stream if x["kind"] in "DPA"]
-if len(ids) != N_PROBLEMS or len(set(ids)) != N_PROBLEMS or not plan.HOT <= {int(i) for i in ids}:
-    errs.append(f"计划应有 {N_PROBLEMS} 道不同的题并包含热题 100，现在是 {len(ids)} 道")
+if len(ids) != N_PROBLEMS or len(set(ids)) != N_PROBLEMS or not plan.HOT - plan.DROP <= {int(i) for i in ids}:
+    errs.append(f"计划应有 {N_PROBLEMS} 道不同的题并包含热题 100 里的全部简单题和中等题，现在是 {len(ids)} 道")
 hard = {x["key"] for x in _pl.full_stream if x.get("round2")}
 hard_days = []
 for f in files:
@@ -193,20 +193,24 @@ for f in files:
     for i, k in enumerate(re.findall(r"<!-- ([LEDPA]:[\w\-~]+) -->", open(f, encoding="utf-8").read())):
         when.setdefault(k, (day, i))
 pday = {int(k[2:]): v for k, v in when.items() if k[0] in "DPA"}
+BASIC_EPS = {ep for _, _, fams in plan.BASIC for _, ep, _ in fams if ep} | {n for v in plan.BASIC_EXTRA_EP.values() for n in v}   # 线性结构的 10 集
 for k, (day, i) in when.items():
     if k[0] != "E" or day < _today:
         continue
     n = int(k[2:])
-    same = [p for p in plan.PAIRS[n] if pday.get(p, (0, 0))[0] == day]
-    if len(same) < min(2, sum(str(p) not in hard for p in plan.PAIRS[n])):      # 难题留到第二轮
+    same = [p for p in plan.PAIRS.get(n, []) if pday.get(p, (0, 0))[0] == day]
+    if len(same) < min(2, sum(str(p) not in hard and p not in plan.DROP for p in plan.PAIRS.get(n, []))):      # 难题留到第二轮
         errs.append(f"D{day:02d} 第 {n} 集当天只有 {len(same)} 道对应的新题")
     paired = {q for m, qs in plan.PAIRS.items() if m != n for q in qs}      # 已经配给另一集的题不算
     for p, at in pday.items():
+        own_ep = p in plan.EPI[n]["examples"] + [h["id"] for h in plan.EPI[n]["homework"]]
+        if n in BASIC_EPS and not own_ep:   # 线性结构的视频按模块排（12/20 起）：只管这一集自己的例题和作业
+            continue
         if p not in paired and at < (day, i) and at[0] >= _today and any(int(e["number"]) == n for _, e in plan.videos_of(p)):
             errs.append(f"D{at[0]:02d} 第 {p} 题排在它的视频（第 {n} 集，D{day:02d}）前面")
 
 # 视频按灵神的集数顺序出现：后面的集要用前面的知识（第 12 集在第 11 集之前已经看完，不算）
-eps = sorted((at, int(k[2:])) for k, at in when.items() if k[0] == "E" and at[0] >= _today)
+eps = sorted((at, int(k[2:])) for k, at in when.items() if k[0] == "E" and at[0] >= _today and int(k[2:]) not in BASIC_EPS)
 for (_, a), (at, b) in zip(eps, eps[1:]):
     if b < a:
         errs.append(f"D{at[0]:02d} 第 {b} 集排在第 {a} 集后面")

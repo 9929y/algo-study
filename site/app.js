@@ -178,7 +178,7 @@
       const links = [...m[2].matchAll(/\[([^\]]+)\]\(([^)]+)\)/g)];
       const link = links[0];
       // 主链接后面的小链接：「知识点：…」去教案里讲这个方法的小节，「视频：…」去 B 站
-      const vid = links.slice(1).map((l) => ({ label: l[1].replace(/^(视频|推演)：/, ""), href: l[2], kind: /^(推演|知识点)：/.test(l[1]) ? "doc" : /^灵神题解/.test(l[1]) ? "sol" : "vid" }));
+      const vid = links.slice(1).map((l) => ({ label: l[1].replace(/^(视频|推演)：/, ""), href: l[2], kind: /^(推演|知识点)：/.test(l[1]) ? "doc" : /^灵神题解/.test(l[1]) ? "sol" : /^灵神题单/.test(l[1]) ? "list" : "vid" }));
       const tags = m[2].match(TAGS) || [];
       const label = link ? link[1] : "";
       const need = [...m[2].matchAll(/ · ((?:需要|可选解法)：[^\[<·]+)/g)].map((x) => x[1].trim()); // 混合题要先会什么
@@ -215,7 +215,7 @@
       <input type="checkbox" data-n="${n}" data-tag="${esc(it.tag)}" ${it.done ? "checked" : ""} aria-label="完成：${esc(it.label)}">
       <div class="txt"><a href="${esc(resolve(it.href))}" target="_blank" rel="noopener"><b>${esc(main)}</b>${sub ? `<span>${esc(sub)}</span>` : ""}</a>${it.need.map((t) => `<span class="need">${esc(t)}</span>`).join("")}${
         (it.cat && (it.kind === "review" || it.pos || it.eg) ? `<span class="cat">${esc(it.kind === "review" ? it.cat + (it.pos ? " · " : "") : "")}${esc(it.pos)}${it.eg ? " · 灵神例题" : ""}</span>` : "")}${
-        it.vid.map((v) => `<a class="vid${v.kind === "sol" ? " sol" : ""}" href="${esc(resolve(v.href))}" target="_blank" rel="noopener">${v.kind === "doc" ? "" : v.kind === "sol" ? "✎ " : "▶ "}${esc(v.label)}</a>`).join("")}${
+        it.vid.map((v) => `<a class="vid${v.kind === "sol" || v.kind === "list" ? " sol" : ""}" href="${esc(resolve(v.href))}" target="_blank" rel="noopener">${v.kind === "doc" ? "" : v.kind === "sol" ? "✎ " : v.kind === "list" ? "☰ " : "▶ "}${esc(v.label)}</a>`).join("")}${
         it.refs.length ? `<div class="refs"><span class="refs-h">同类已做 · 选看</span>${it.refs.map((r) => `<a class="ref" href="${esc(resolve(r.href))}" target="_blank" rel="noopener">🔗 ${esc(r.label)}${r.when ? `<small>${esc(r.when)}</small>` : ""}</a>`).join("")}</div>` : ""}</div>
     </label>`;
   }
