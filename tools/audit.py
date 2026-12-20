@@ -115,7 +115,7 @@ for f in files:
             dn = plan.DIFF_NAME[plan.diff(pid)]
             if not main_lab.endswith(dn):
                 errs.append(f"{where} 难度写错：{main_lab}，应为 {dn}")
-            topic = main_lab.replace("复习 · ", "").split(" · ")[0]
+            topic = main_lab.replace("复习 · ", "").replace(plan.HOT_ICON, "").split(" · ")[0]
             if topic in TAGS and meta(pid) and not (TAGS[topic] & set(meta(pid)["tags"])):
                 warns.append(f"{where} 第 {pid} 题「{plan.LC[pid]['title']}」标成 {topic}，刷题台标签是 {meta(pid)['tags']}")
             if kind in "DPA":
@@ -156,14 +156,14 @@ for f in files:
                         if ta and ta != art_of(a):
                             errs.append(f"{where} 典型题在 {ta} 章，知识点链接却在 {art_of(a)} 章")
             # 有对应视频的题，每次出现都要带全部链接，一个不多一个不少
-            got = [(lab.split("：")[0], href) for lab, href in links[1:] if "bilibili.com" in href]
+            got = [(lab.split("：")[0], href.split("?t=")[0]) for lab, href in links[1:] if "bilibili.com" in href]
             want = [(k, e["video"]) for k, e in plan.videos_of(pid) if day < _today or ep_day.get(int(e["number"]), 0) <= day]   # 还没学到的集不附
             if got != want:
                 errs.append(f"{where} 第 {pid} 题视频链接不对：有 {got}，应为 {want}")
             for lab, href in links[1:]:
                 if "：" in lab and "bilibili.com" in href:
-                    e = next(x for x in plan.EPI.values() if x["video"] == href)
-                    if e["videoTitle"].split(" · ")[1] != lab.split("：", 1)[1]:
+                    e = next(x for x in plan.EPI.values() if x["video"] == href.split("?t=")[0])     # ?t=秒：跳到讲这道题的那一段
+                    if e["videoTitle"].split(" · ")[1] != re.sub(r"（\d+:\d\d 起）$", "", lab.split("：", 1)[1]):
                         errs.append(f"{where} 视频「{lab}」名字和链接对不上")
 
 N_PROBLEMS = 150     # 174 道（原来 157 + 8 道姊妹题 + 6 道视频例题 + 3 道位运算题）减去 12/20 删掉的 14 道难题和 10 道灵神题单外的题

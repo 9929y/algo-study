@@ -163,6 +163,7 @@ LISTS, LIST_AT = _load_lists()
 def ling_suffix(p, blind=False):
     """题后的「灵神题单」链接：打开题单并直接定位到这一题（文字定位，Chrome/Edge 支持）。
     要自己判断方法的那些天（blind）不写小节名，免得剧透。"""
+    return ""   # 12/20：用户不要题单链接（增加阅读负担），题单只用来选题和分组，位置表留在 data/lingshen_lists.txt
     if p not in LIST_AT:
         return ""
     k, sec, text = LIST_AT[p]
@@ -174,6 +175,7 @@ for _pid, _extra in EXTRA_TOPICS.items():
     EX[_pid]["topics"] = sorted(set(EX[_pid]["topics"]) | set(_extra))
 EPI = {e["number"]: e for e in SRC["course"]["episodes"]}
 HOT = {e["id"] for e in SRC["exercises"] if "hot" in e["plans"]}
+HOT_ICON = "🔥 "      # 热题 100 的题在标题前加这个图标
 
 TEACH = {}
 for _ui, _u in enumerate(UNITS):
@@ -1358,10 +1360,31 @@ def videos_of(pid):
     return [("本题视频", e) for e in exact] + [("同方法视频", e) for e in method]
 
 
+CHAPTER = {}     # 题号 → (第几集, 视频里从第几秒开始讲这道题)，来自 B 站视频自带的章节
+for _ln in open(os.path.join(ROOT, "data", "video_chapters.txt"), encoding="utf-8"):
+    if _ln[:1].isdigit():
+        _p, _n, _s = map(int, _ln.split("|"))
+        CHAPTER[_p] = (_n, _s)
+
+
+def video_at(pid, e):
+    """视频链接：如果这一集里有讲这道题的章节，直接跳到那一段（?t=秒），标签后面写从几分几秒开始。"""
+    n, s = CHAPTER.get(pid, (None, 0))
+    if n != int(e["number"]) or s == 0:
+        return e["video"], ""
+    return f"{e['video']}?t={s}", f"（{s // 60}:{s % 60:02d} 起）"
+
+
 def video_suffix(pid, blind=False, later=()):
-    """题后的视频链接；later 里的集当天还没学到，先不附。要自己判断方法的那些天（blind）只写「本题视频」，不写方法名，免得剧透。"""
-    return "".join(f" · [{kind}{'' if blind else '：' + e['videoTitle'].split(' · ')[1]}]({e['video']})"
-                   for kind, e in videos_of(pid) if int(e['number']) not in later)
+    """题后的视频链接；later 里的集当天还没学到，先不附。要自己判断方法的那些天（blind）只写「本题视频」，不写方法名，免得剧透。
+    本题视频直接跳到视频里讲这道题的那一段。"""
+    out = ""
+    for kind, e in videos_of(pid):
+        if int(e["number"]) in later:
+            continue
+        url, at = video_at(pid, e) if kind == "本题视频" else (e["video"], "")
+        out += f" · [{kind}{'' if blind else '：' + e['videoTitle'].split(' · ')[1]}{at}]({url})"
+    return out
 
 
 VIDEO_LINK = re.compile(r" · \[(?:本题|同方法)?视频(?:：[^\]]*)?\]\(https://www\.bilibili\.com/[^)]*\)")
@@ -1396,9 +1419,9 @@ def problem_label(pid):
     if tier == "T3":
         fam = [FAMILY_EN[f] for f in FAMILY_EN if f in families(EX[pid]["topics"])]
         if len(fam) >= 2:
-            return f"综合题 · {' + '.join(fam)} · {DIFF_NAME[diff(pid)]}"
+            return f"{HOT_ICON if pid in HOT else ''}综合题 · {' + '.join(fam)} · {DIFF_NAME[diff(pid)]}"
     topic = TOPIC_EN[unit] if unit is not None else "综合"
-    return f"{topic} · {DIFF_NAME[diff(pid)]}"
+    return f"{HOT_ICON if pid in HOT else ''}{topic} · {DIFF_NAME[diff(pid)]}"
 
 
 # 前两周做线性结构的题时，题后附上这道题用到的数据结构在教案里的「核心定义」（含核心性质、核心实现），忘了能马上翻回去
@@ -1549,7 +1572,7 @@ def day_blocks(day):
             p = s["pid"]
             tag = f"R:{p}-{s['round']}" if k == "R" else f"{k}:{p}"
             if day.get("blind"):        # 不写知识点：看题名自己判断用什么方法；视频链接留着，但不写方法名
-                review.append(f"- [ ] [复习 · {LC[p]['title']} · {DIFF_NAME[diff(p)]}]({purl(p)}){ling_suffix(p, blind=True)}{video_suffix(p, blind=True)} <!-- {tag} -->")
+                review.append(f"- [ ] [复习 · {HOT_ICON if p in HOT else ''}{LC[p]['title']} · {DIFF_NAME[diff(p)]}]({purl(p)}){ling_suffix(p, blind=True)}{video_suffix(p, blind=True)} <!-- {tag} -->")
             else:
                 review.append(f"- [ ] [复习 · {problem_label(p)}]({purl(p)}){fam_suffix(p)}{ling_suffix(p)}{need_text(p)}{point_suffix(p)}"
                               f"{struct_suffix(p, PROB_INFO.get(p, (UNIT_OF.get(p),))[0], day['n'])}{video_suffix(p)} <!-- {tag} -->")
