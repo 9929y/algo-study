@@ -182,7 +182,7 @@
       const tags = m[2].match(TAGS) || [];
       const label = link ? link[1] : "";
       const need = [...m[2].matchAll(/ · ((?:需要|可选解法)：[^\[<·]+)/g)].map((x) => x[1].trim()); // 混合题要先会什么
-      const kind = sec === "复习" ? "review" : /· 视频：/.test(label) ? "video" : /<!-- [LS]:/.test(tags[0] || "") ? "lesson" : "problem";
+      const kind = sec === "复习" ? "review" : /· 视频：/.test(label) ? "video" : /<!-- [LSC]:/.test(tags[0] || "") ? "lesson" : "problem";
       const c = m[2].match(/ · 类别「([^」]+)」(?: 第 (\d+)\/(\d+) 道)?/); // 同一个思路的一类题：视频、知识点或题组
       out.push({ tag: tags.join(""), done: m[1].toLowerCase() === "x", label, href: link ? link[2] : "", kind, vid, need, refs: [],
         cat: c ? c[1] : "", pos: c && c[2] ? `第 ${c[2]}/${c[3]} 道` : "", eg: /灵神第 \d+ 集例题/.test(m[2]) });

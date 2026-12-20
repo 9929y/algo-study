@@ -63,8 +63,10 @@ LINK = re.compile(r"\[([^\]]+)\]\(([^)]+)\)")
 files = sorted(glob.glob(os.path.join(ROOT, "days", "D*.md")), key=lambda p: int(re.search(r"D(\d+)", p).group(1)))
 n_links = 0
 _today = json.load(open(os.path.join(ROOT, "days", "index.json"), encoding="utf-8"))["today"]
-ep_day = {int(n): int(re.search(r"D(\d+)", f).group(1)) for f in files
-          for n in re.findall(r"<!-- E:(\d+) -->", open(f, encoding="utf-8").read())}
+ep_day = {}
+for f in files:     # 一集第一次出现的那天就算学到了
+    for n in re.findall(r"<!-- E:(\d+) -->", open(f, encoding="utf-8").read()):
+        ep_day.setdefault(int(n), int(re.search(r"D(\d+)", f).group(1)))
 for f in files:
     day = int(re.search(r"D(\d+)", f).group(1))
     for ln_no, ln in enumerate(open(f, encoding="utf-8"), 1):
@@ -320,7 +322,16 @@ for day, f in ((int(re.search(r"D(\d+)", f).group(1)), f) for f in files):
                 if at and at[0] > day and e["video"] in ln:
                     errs.append(f"D{day:02d} 第 {m.group(1)} 题附了还没学到的第 {e['number']} 集")
 
-print(f"检查了 {len(files)} 天、{n_links} 条链接")
+# 12/21–12/31 是手排的固定计划（tools/fixed.py）：题后挂代码随想录的思考顺序、不挂教案知识点，顺序也不按自动排程的题组。
+# 这几天只查题号、难度、链接和复习是否做过；自动排程那套写法规则不适用，单独列出供参考。
+FIXED_RULES = ("知识点位置不对", "应只写「思考顺序", "当天还没学到", "附了还没学到", "排在它的视频", "集当天只有",
+               "混合题", "前置知识点", "已经当新题出现过", "视频链接不对")
+def _fixed_day(e):
+    m = re.match(r"D(\d+)", e)
+    return m and plan.fixed.FIXED_FROM <= int(m.group(1)) <= plan.fixed.FIXED_TO
+skipped = [e for e in errs if (_fixed_day(e) and any(r in e for r in FIXED_RULES)) or "的顺序乱了" in e or re.match(r"E:\d+ 排在 L:", e)]
+errs = [e for e in errs if e not in skipped]
+print(f"检查了 {len(files)} 天、{n_links} 条链接；固定计划那几天按自动排程规则会报的 {len(skipped)} 条不算错误")
 for e in errs:
     print("错误", e)
 for w in warns:

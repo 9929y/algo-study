@@ -19,6 +19,8 @@ import re
 import sys
 from urllib.parse import quote
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import fixed  # noqa: E402  12/21–12/31 的固定计划
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from units import (BASIC_EXTRA_EP, CAT_MERGE, COMBO, DROP, EXTERNAL, EXTRA_TOPICS, FAMILIES, GROUPS, KNOWN, LESSON_PAIRS, NEEDS, OPTIONAL, ORDER, PAIRS, RECAP, ROUND2_RATED, SIDE_TOPICS,
@@ -1063,9 +1065,10 @@ class Planner:
                 if k in "LEDPAWS":
                     if not r["done"]:
                         continue
-                    self.done.add((k, key))
-                    self.stream = [s for s in self.stream if not (s["kind"] == k and s["key"] == key)]
-                    self.side = [s for s in self.side if not (s["kind"] == k and s["key"] == key)]
+                    same = lambda s: s["key"] == key and (s["kind"] == k or (k in "DP" and s["kind"] in "DP"))   # 固定计划里新题都写 P
+                    self.done.update({(x, key) for x in "DP"} if k in "DP" else {(k, key)})
+                    self.stream = [s for s in self.stream if not same(s)]
+                    self.side = [s for s in self.side if not same(s)]
                     if k in "DPA":
                         pid = int(key)
                         s = self._item(k, key)
@@ -1399,9 +1402,11 @@ def video_backfill(today=0):
     paths = sorted(glob.glob(os.path.join(ROOT, "days", "D*.md")), key=num)
     for path in paths:
         for n in re.findall(r"<!-- E:(\d+) -->", open(path, encoding="utf-8").read()):
-            ep_day[int(n)] = num(path)
+            ep_day.setdefault(int(n), num(path))      # 第一次出现的那天就算学到了（之后可能再出现一次，比如固定计划里重看）
     for path in paths:
         later = {n for n, d in ep_day.items() if d > num(path) >= today}
+        if fixed.FIXED_FROM <= num(path) <= fixed.FIXED_TO:
+            later = set()       # 固定计划那几天：题后的视频全部挂上（旧模块先做题，卡住了再看）
         text = open(path, encoding="utf-8").read()
         out = []
         for line in text.split("\n"):
@@ -1615,6 +1620,7 @@ def write_day(day):
 def write_readme(days):
     L = ["# 算法学习计划", "",
          "打卡页：**https://9929y.github.io/algo-study/**", "",
+         "**12/21–12/31 是固定计划**：每天一个新模块、一个旧模块，只做热题 100（不含困难题），12/31 前把剩下的 68 道全部做完。新模块先看灵神视频和代码随想录（从零学这个方法要读的页面），再做题；旧模块只列题目，题后挂灵神视频，先自己做，卡住了再看。二分统一用灵神的开区间写法。这 11 天不参与自动重排，1/1 以后的计划按「这几天都做完」接着排。", "",
          "每天从上往下做：先复习，再学知识点、做新题。勾一下就自动保存；每天凌晨 3 点（洛杉矶时间）按勾选自动重排后面的天。", "",
          "12/20 起：题目以热题 100 为主（全部简单题和中等题），另外的题都来自灵神的 12 份算法题单或他视频的课后题，计划里不再有难题，一共 150 道。每道题后面的「☰ 灵神题单：…」点开会直接定位到这道题在灵神题单里的位置（用 Chrome 或 Edge 打开）；灵神视频讲过的题，后面附「本题视频」或「同方法视频」。", "",
          "第一轮按灵神的顺序一个模块一个模块学：栈与队列、堆 → 双指针 → 滑动窗口与前缀和 → 二分 → 链表 → 图 → 回溯 → 动态规划 → 贪心、区间 → 位运算与数学 → 字符串与矩阵。每个线性结构模块开头先看灵神讲这个模块的视频（单调栈第 26 集、单调队列第 27 集、双指针第 1–2 集、滑动窗口第 3 集、二分第 4–5 集、链表第 6–8 集），再做配套的题。一天最多两个模块（一个收尾、一个开头），之前模块隔几天回来的变形题算复习，不占名额。每个模块第一条是「套路索引」：先读教案套路索引页里这个模块的表，标「学」的是新方法，标「重温」的是学过的基础。同一个思路和它的变形放在一起，题后写明「类别「…」第几道」；有灵神视频的先做视频里的例题。忘了就点题目后面的「知识点：章 › 节 › 小节」。第二轮按模块分类再过一遍；第三轮再按模块过一遍，之后打乱模块混合练习。", "",
@@ -1732,6 +1738,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--today", default="1", help="接下来要做第几天；auto = 按今天的日期算。之前的天按文件里的勾读回")
     ap.add_argument("--keep-today", action="store_true", help="白天改计划时用：今天的文件不动，从明天开始重排")
+    ap.add_argument("--write-fixed", action="store_true", help="重写 12/21–12/31 的固定计划文件（会清掉这几天的勾，只在改 tools/fixed.py 后用）")
     a = ap.parse_args()
     if a.today == "auto":
         os.environ.setdefault("TZ", "America/Los_Angeles")
@@ -1745,14 +1752,24 @@ def main():
     frozen = read_frozen(a.today - 1) if a.today > 1 else {}
     start, plan_frozen = a.today, frozen
     cur = os.path.join(ROOT, "days", f"D{a.today:02d}.md")
-    if (a.keep_today or a.today == 1) and os.path.exists(cur):
+    pace_src = None
+    if a.today <= fixed.FIXED_TO:
+        # 12/21–12/31 是固定计划（tools/fixed.py）：文件和勾都保留，不重排；1/1 起按「这几天都做完」接着排
+        if a.write_fixed:
+            fixed.write_days(sys.modules[__name__], a.today + 1 if a.keep_today else a.today)
+        frozen = read_frozen(fixed.FIXED_TO)
+        plan_frozen = {d: (v if d < a.today else dict(v, rows=[dict(r, done=True) for r in v["rows"]])) for d, v in frozen.items()}
+        pace_src = {d: v for d, v in frozen.items() if d < a.today}
+        start = fixed.FIXED_TO + 1
+    elif (a.keep_today or a.today == 1) and os.path.exists(cur):
         # 白天手动重排：今天的文件（和已经打的勾）不动，后面按「今天全部做完」接着排；凌晨重排时再按实际勾选修正
         frozen = read_frozen(a.today)
         plan_frozen = dict(frozen)
         plan_frozen[a.today] = dict(frozen[a.today], rows=[dict(r, done=True) for r in frozen[a.today]["rows"]])
         start = a.today + 1
     # 提前做的：后面几天文件里已经勾掉的项（重排会重写这些文件），算作最后一个已过去的天做的
-    pace_src = {d: v for d, v in frozen.items() if d < a.today or not (a.keep_today or a.today == 1)}   # 今天还没做完，不算节奏
+    if pace_src is None:
+        pace_src = {d: v for d, v in frozen.items() if d < a.today or not (a.keep_today or a.today == 1)}   # 今天还没做完，不算节奏
     if plan_frozen:
         last = max(plan_frozen)
         ahead = [dict(r, ahead=True) for n, fz in read_frozen(200).items() if n > last
