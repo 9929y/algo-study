@@ -86,7 +86,9 @@ for f in files:
                 if a not in ID2K and f'id="{a}"' not in RAW:
                     errs.append(f"{where} 教案里没有这个编号：{a}")
         main_lab, main_href = links[0]
-        if kind == "L":
+        if kind == "L" and day < _today:
+            pass        # 过去的天：教案缩减后，指向已删小节的链接改到了所在章节，标题文字不再逐字核对
+        elif kind == "L":
             a = main_href.split("#", 1)[1]
             k, h = heading(a)
             m = re.search(r"(?:从|学|温|读)「([^」]+)」", main_lab)
@@ -249,7 +251,7 @@ for day, f in ((int(re.search(r"D(\d+)", f).group(1)), f) for f in files):
         if day >= _today or ln.startswith("- [x]"):
             for key in re.findall(r"<!-- L:([\w\-~]+) -->", ln):
                 it = next((x for x in _pl.full_stream if x["kind"] == "L" and x["key"] == key and not x.get("recap")), None)
-                for a in [x[2] for x in plan.lesson_range(it)[0]] + [it["item"]["anchor"]] if it else []:
+                for a in [x[2] for x in plan.lesson_range(it)[0]] + [it["item"]["anchor"]] if it and plan.has_anchor(it["item"]["anchor"]) else []:
                     k = plan._AT[a]
                     if a == it["item"]["anchor"]:       # 这一节自己的标题（下面的小节只算真正排到的）
                         learned.setdefault(k, day)
@@ -259,7 +261,8 @@ for day, f in ((int(re.search(r"D(\d+)", f).group(1)), f) for f in files):
                         learned.setdefault(j, day)
                         j += 1
 new_ch = {plan.point_path(a).split(" › ")[0] for a in ("learn-graph-intro", "learn-heap-intro", "video-backtrack-subsets", "heading-learn-dp",
-                                                       "learn-greedy-s1", "learn-interval-s1", "learn-bit-s1", "learn-math-s1", "tree-max-depth")}
+                                                       "learn-greedy-s1", "learn-interval-s1", "learn-bit-s1", "learn-math-s1", "tree-max-depth")
+          if plan.has_anchor(a)}     # 教案缩减后算法章节已删
 for day, f in ((int(re.search(r"D(\d+)", f).group(1)), f) for f in files):
     if day < _today:
         continue
@@ -275,11 +278,11 @@ for day, f in ((int(re.search(r"D(\d+)", f).group(1)), f) for f in files):
             continue
         if pid in plan.THINK:                   # 改写成思考顺序的题：只写一个「思考顺序：…」链接
             anchor, name = plan.THINK[pid]
-            think = re.findall(r"\[思考顺序：([^\]]+)\]\(\.\./lessons/[^#)]+#([^)]+)\)", ln)
-            if got or think != [(name, anchor)]:
+            think = re.findall(r"\[思考顺序：代码随想录 · ([^\]]+)\]\((https://programmercarl\.com/[^)]+)\)", ln)
+            if got or think != [(name, plan.THINK_CARL[anchor])]:
                 errs.append(f"D{day:02d}:{no} 第 {pid} 题应只写「思考顺序：{name}」：知识点 {got}，思考顺序 {think}")
             continue
-        want = [(plan.point_path(a), a) for a in plan.POINTS.get(pid, [])]
+        want = [(plan.point_path(a), a) for a in plan.POINTS.get(pid, []) if plan.has_anchor(a)]   # 教案里已删的小节不附
         if got != want:
             errs.append(f"D{day:02d}:{no} 第 {pid} 题知识点位置不对：{got}，应为 {want}")
         for t, a in want:

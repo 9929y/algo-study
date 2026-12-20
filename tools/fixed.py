@@ -66,10 +66,11 @@ DAYS = {
                 ("代码随想录：双指针总结", C + "two-pointers/two-pointers-summary.html")], [11, 15, 75]),
             ("滑动窗口", "Prefix Sum & Sliding Window", [3], [
                 ("代码随想录：滑动窗口三问（长度最小的子数组）", frag(C + "array/0209-minimum-size-subarray-sum.html", "窗口内是什么"))], [3, 438]),
+            ("位运算 · 异或", "Bit & Math", [], [
+                ("教案：位运算 · 按位异或与抵消（先用字典做一遍，再改写成异或）", L + "learn-bit-s2")], [136]),
         ],
         "review": [(1, "哈希 · 查表找配对", "Hash Table", False), (49, "哈希 · 按键分组", "Hash Table", False),
-                   (128, "哈希 · 集合查找", "Hash Table", False), (169, "哈希 · 计数", "Hash Table", True),
-                   (136, "位运算 · 异或", "Bit & Math", True)],
+                   (128, "哈希 · 集合查找", "Hash Table", False), (169, "哈希 · 计数", "Hash Table", True)],
     },
     15: {
         "new": "二分（灵神开区间写法）", "old": "栈与堆",

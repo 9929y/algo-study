@@ -570,6 +570,8 @@ def cat_of(pid):
     return _CAT[pid]
 
 
+# 教案缩成「数据结构核心定义 + 算法基础」时删掉的小节：编号 → 原标题。类别名还沿用原来的叫法
+REMOVED_TITLES = json.load(open(os.path.join(ROOT, "data", "removed_lesson_titles.json"), encoding="utf-8"))
 LESSON_CAT_NAME = {"heading-learn-bit-learn-bit-s4": "位运算的固定写法"}
 
 
@@ -582,8 +584,8 @@ def cat_name(c):
         return f"第 {c[1]} 集 · {EPI[c[1]]['videoTitle'].split(' · ')[1]}"
     if c[0] in "LK":
         _heads()
-        if c[1] not in _AT:            # 去掉了几个子节的整章（lesson_key 带 exclude），不是锚点
-            return LESSON_CAT_NAME[c[1]]
+        if c[1] not in _AT:            # 去掉了几个子节的整章（lesson_key 带 exclude），或教案缩减时删掉的小节：用原来的标题
+            return LESSON_CAT_NAME.get(c[1]) or REMOVED_TITLES[c[1]]
         return _clean(_HEADS[_AT[c[1]]][2])
     return ptitle(c[1])
 
@@ -594,6 +596,9 @@ class Planner:
         self.cat = build_catalog()
         self.core, self.group_end, self.assess, self.extras = select(self.cat)
         self.stream, self.side = build_stream(self.core, self.group_end, self.assess)   # 学、刷两条队列
+        gone = lambda x: x["kind"] == "L" and not (has_anchor(x["key"]) and has_anchor(x.get("item", {}).get("anchor", x["key"])))
+        self.stream = [x for x in self.stream if not gone(x)]      # 教案里已经删掉的小节不再排
+        self.side = [x for x in self.side if not gone(x)]
         self.full_stream = self.stream + self.side
         self.order = {}             # 题号 → 在学习流里的位置：复习按这个顺序排
         self.members = {}           # 类别 → 这一类的题（按学习顺序）
@@ -1222,6 +1227,12 @@ def lesson_range(s):
     return [(h[2], _clean(h[2]), h[1] or item["anchor"]) for h in kids], H[k][2]
 
 
+def has_anchor(anchor):
+    """教案里还有没有这个编号（教案缩成「数据结构核心定义 + 算法基础」以后，算法章节都删了）。"""
+    _heads()
+    return anchor in _AT
+
+
 def lesson_link(anchor):
     """教案是单页应用，只认 #编号：每个小标题都有自己的 id，直接跳过去。"""
     assert anchor in _AT, anchor
@@ -1242,10 +1253,11 @@ def summary_link(anchor):
     """「本章小结」：跳到这一章自己的小结小标题（id = 章节编号-summary）。"""
     raw = _lesson_raw()
     i = raw.find(f'id="{anchor}"')
+    if i < 0:
+        return f"{LESSON}#structures"       # 这一章已经从教案里删掉了
     art = re.search(r'id="([^"]+)"', raw[raw.rfind("<article", 0, i):]).group(1)
     sid = f"{art}-summary"
-    assert f'id="{sid}"' in raw, sid
-    return f"{LESSON}#{sid}"
+    return f"{LESSON}#{sid}" if f'id="{sid}"' in raw else f"{LESSON}#{art}"
 
 
 _RAW = None
@@ -1450,7 +1462,7 @@ def struct_suffix(pid, unit, n):
         return ""
     tags = lc_tags(pid)
     hit = [i for i, (t, _, _) in enumerate(STRUCTS) if t & tags] or [UNIT_STRUCT.get(TOPIC_EN[unit], 0)]
-    return "".join(f" · [知识点：{STRUCTS[i][1]} · 核心定义]({lesson_link(STRUCTS[i][2])})" for i in hit)
+    return "".join(f" · [知识点：{STRUCTS[i][1]} · 核心定义]({lesson_link(STRUCTS[i][2])})" for i in hit if has_anchor(STRUCTS[i][2]))
 
 
 def point_path(anchor):
@@ -1482,12 +1494,21 @@ for _ps, _anchor, _name in [((739, 402), "steps-monostack", "单调栈"),
         THINK[_p] = (_anchor, _name)
 
 
+# 教案里的「思考顺序」页已经删掉，改链代码随想录里讲这套步骤的那一句
+THINK_CARL = {
+    "steps-monostack": fixed.frag(fixed.C + "monotonic-stack/0739-daily-temperatures.html", "单调栈里存放的元素是什么"),
+    "steps-twoptr-rw": fixed.frag(fixed.C + "array/0027-remove-element.html", "快指针：寻找新数组的元素"),
+    "steps-twoptr-ends": fixed.C + "hash-table/0015-3sum.html",
+    "steps-tree": fixed.frag(fixed.C + "binary-tree/recursive-binary-tree-traversal.html", "确定递归函数的参数和返回值"),
+}
+
+
 def point_suffix(pid, blind=False):
     """题目要用的知识点在教案里的具体位置。打乱模块的混合练习不写，自己判断用什么方法。
-    改写成思考顺序的题只写「思考顺序：…」。"""
+    改写成思考顺序的题只写「思考顺序：…」（链到代码随想录）。教案里已经删掉的小节不写。"""
     if pid in THINK:
-        return "" if blind else f" · [思考顺序：{THINK[pid][1]}]({lesson_link(THINK[pid][0])})"
-    return "" if blind else "".join(f" · [知识点：{point_path(a)}]({lesson_link(a)})" for a in POINTS.get(pid, []))
+        return "" if blind else f" · [思考顺序：代码随想录 · {THINK[pid][1]}]({THINK_CARL[THINK[pid][0]]})"
+    return "" if blind else "".join(f" · [知识点：{point_path(a)}]({lesson_link(a)})" for a in POINTS.get(pid, []) if has_anchor(a))
 
 
 def need_text(pid):
@@ -1573,8 +1594,9 @@ def day_blocks(day):
         elif k == "D" and int(s["key"]) in TYPICAL:
             p = int(s["key"])
             lab = problem_label(p).replace(" · ", " · 典型题型 · ", 1)
-            kn, kh = know_link(p)
-            new.append(f"- [ ] [{lab}]({purl(p)}){fam_suffix(p)}{ling_suffix(p)}{need_text(p)}{point_suffix(p) or f' · [知识点：{kn}]({kh})'}"
+            ka = KNOW[p][0] if isinstance(KNOW[p], tuple) else KNOW[p]
+            kn, kh = know_link(p) if has_anchor(ka) else (None, None)
+            new.append(f"- [ ] [{lab}]({purl(p)}){fam_suffix(p)}{ling_suffix(p)}{need_text(p)}{point_suffix(p) or (f' · [知识点：{kn}]({kh})' if kh else '')}"
                        f"{struct_suffix(p, PROB_INFO.get(p, (s['unit'],))[0], day['n'])}{video_suffix(p)} <!-- {k}:{p} -->")
             new += ref_lines(p, day["n"])
         elif k in "DPA":
@@ -1589,6 +1611,7 @@ def day_blocks(day):
             qs = " / ".join(info.get("compare", []))
             ask = f" · 翻笔记和本章小结，回答：{qs}" if qs else " · 翻笔记和本章小结"
             pa = K_PATTERN.get(g)
+            pa = pa if pa and has_anchor(pa) else None
             if pa:
                 ask += "；再打开套路索引，遮住套路名，只看「怎么认出来」说出该用哪种套路"
             more = f" · [知识点：套路索引]({lesson_link(pa)})" if pa else ""
