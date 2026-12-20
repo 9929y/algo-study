@@ -82,37 +82,37 @@
   {
    "n": 14,
    "date": "2026-12-20",
-   "title": "Stack & Queue · Two Pointers · 周日复盘",
+   "title": "新：双指针 + 滑动窗口 · 旧：哈希",
    "status": "部分完成"
   },
   {
    "n": 15,
    "date": "2026-12-21",
-   "title": "新：双指针 + 滑动窗口 · 旧：哈希",
+   "title": "新：二分（灵神开区间写法） · 旧：栈与堆",
    "status": "部分完成"
   },
   {
    "n": 16,
    "date": "2026-12-22",
-   "title": "新：二分（灵神开区间写法） · 旧：栈与堆",
+   "title": "新：链表 · 反转、删除、合并 · 旧：双指针 + 滑动窗口",
    "status": "部分完成"
   },
   {
    "n": 17,
    "date": "2026-12-23",
-   "title": "新：链表 · 反转、删除、合并 · 旧：双指针 + 滑动窗口",
+   "title": "新：链表 · 快慢指针与综合 · 旧：二分",
    "status": "部分完成"
   },
   {
    "n": 18,
    "date": "2026-12-24",
-   "title": "新：链表 · 快慢指针与综合 · 旧：二分",
+   "title": "新：前缀和 · 旧：树（全部复习）",
    "status": "部分完成"
   },
   {
    "n": 19,
    "date": "2026-12-25",
-   "title": "新：前缀和 · 旧：树（全部复习）",
+   "title": "复习日 · 学过的每个模块抽 2 道",
    "status": "部分完成"
   },
   {
@@ -154,37 +154,37 @@
   {
    "n": 26,
    "date": "2027-01-01",
-   "title": "Prefix Sum & Sliding Window · Binary Search",
+   "title": "Stack & Queue · Two Pointers · 周日复盘",
    "status": ""
   },
   {
    "n": 27,
    "date": "2027-01-02",
-   "title": "Linked List · Graph",
+   "title": "Prefix Sum & Sliding Window · Binary Search",
    "status": ""
   },
   {
    "n": 28,
    "date": "2027-01-03",
-   "title": "Two Pointers · Prefix Sum & Sliding Window · 周日复盘",
+   "title": "Two Pointers · Linked List · 周日复盘",
    "status": ""
   },
   {
    "n": 29,
    "date": "2027-01-04",
-   "title": "Linked List · Graph",
+   "title": "Prefix Sum & Sliding Window · Graph",
    "status": ""
   },
   {
    "n": 30,
    "date": "2027-01-05",
-   "title": "Graph · Backtracking",
+   "title": "Linked List · Graph",
    "status": ""
   },
   {
    "n": 31,
    "date": "2027-01-06",
-   "title": "Dynamic Programming",
+   "title": "Backtracking · Dynamic Programming",
    "status": ""
   },
   {
@@ -238,7 +238,7 @@
   {
    "n": 40,
    "date": "2027-01-15",
-   "title": "第 2 轮 · 滑动窗口、双指针与字符串",
+   "title": "第 2 轮 · 动态规划",
    "status": ""
   },
   {
@@ -250,7 +250,7 @@
   {
    "n": 42,
    "date": "2027-01-17",
-   "title": "第 2 轮 · 动态规划",
+   "title": "第 2 轮 · 图与二分",
    "status": ""
   },
   {
@@ -292,7 +292,7 @@
   {
    "n": 49,
    "date": "2027-01-24",
-   "title": "第 3 轮 · 图与二分",
+   "title": "第 3 轮 · 贪心、区间与单调栈",
    "status": ""
   },
   {
@@ -365,6 +365,24 @@
    "n": 61,
    "date": "2027-02-05",
    "title": "混合练习",
+   "status": ""
+  },
+  {
+   "n": 62,
+   "date": "2027-02-06",
+   "title": "没有到期的题 · 休息",
+   "status": ""
+  },
+  {
+   "n": 63,
+   "date": "2027-02-07",
+   "title": "没有到期的题 · 休息",
+   "status": ""
+  },
+  {
+   "n": 64,
+   "date": "2027-02-08",
+   "title": "模拟面试",
    "status": ""
   }
  ]

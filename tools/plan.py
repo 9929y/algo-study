@@ -20,7 +20,7 @@ import sys
 from urllib.parse import quote
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import fixed  # noqa: E402  12/21–12/31 的固定计划
+import fixed  # noqa: E402  12/20–12/31 的固定计划
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from units import (BASIC_EXTRA_EP, CAT_MERGE, COMBO, DROP, EXTERNAL, EXTRA_TOPICS, FAMILIES, GROUPS, KNOWN, LESSON_PAIRS, NEEDS, OPTIONAL, ORDER, PAIRS, RECAP, ROUND2_RATED, SIDE_TOPICS,
@@ -1620,7 +1620,7 @@ def write_day(day):
 def write_readme(days):
     L = ["# 算法学习计划", "",
          "打卡页：**https://9929y.github.io/algo-study/**", "",
-         "**12/21–12/31 是固定计划**：每天一个新模块、一个旧模块，只做热题 100（不含困难题），12/31 前把剩下的 68 道全部做完。新模块先看灵神视频和代码随想录（从零学这个方法要读的页面），再做题；旧模块只列题目，题后挂灵神视频，先自己做，卡住了再看。二分统一用灵神的开区间写法。这 11 天不参与自动重排，1/1 以后的计划按「这几天都做完」接着排。", "",
+         "**12/20–12/31 是固定计划**：每天一个新模块、一个旧模块，12/25 是复习日（学过的每个模块抽 2 道），只做热题 100（不含困难题），12/31 前把剩下的 68 道全部做完。新模块先看灵神视频和代码随想录（从零学这个方法要读的页面），再做题；旧模块只列题目，题后挂灵神视频，先自己做，卡住了再看。二分统一用灵神的开区间写法。这 12 天不参与自动重排，1/1 以后的计划按「这几天都做完」接着排。", "",
          "每天从上往下做：先复习，再学知识点、做新题。勾一下就自动保存；每天凌晨 3 点（洛杉矶时间）按勾选自动重排后面的天。", "",
          "12/20 起：题目以热题 100 为主（全部简单题和中等题），另外的题都来自灵神的 12 份算法题单或他视频的课后题，计划里不再有难题，一共 150 道。每道题后面的「☰ 灵神题单：…」点开会直接定位到这道题在灵神题单里的位置（用 Chrome 或 Edge 打开）；灵神视频讲过的题，后面附「本题视频」或「同方法视频」。", "",
          "第一轮按灵神的顺序一个模块一个模块学：栈与队列、堆 → 双指针 → 滑动窗口与前缀和 → 二分 → 链表 → 图 → 回溯 → 动态规划 → 贪心、区间 → 位运算与数学 → 字符串与矩阵。每个线性结构模块开头先看灵神讲这个模块的视频（单调栈第 26 集、单调队列第 27 集、双指针第 1–2 集、滑动窗口第 3 集、二分第 4–5 集、链表第 6–8 集），再做配套的题。一天最多两个模块（一个收尾、一个开头），之前模块隔几天回来的变形题算复习，不占名额。每个模块第一条是「套路索引」：先读教案套路索引页里这个模块的表，标「学」的是新方法，标「重温」的是学过的基础。同一个思路和它的变形放在一起，题后写明「类别「…」第几道」；有灵神视频的先做视频里的例题。忘了就点题目后面的「知识点：章 › 节 › 小节」。第二轮按模块分类再过一遍；第三轮再按模块过一遍，之后打乱模块混合练习。", "",
@@ -1738,7 +1738,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--today", default="1", help="接下来要做第几天；auto = 按今天的日期算。之前的天按文件里的勾读回")
     ap.add_argument("--keep-today", action="store_true", help="白天改计划时用：今天的文件不动，从明天开始重排")
-    ap.add_argument("--write-fixed", action="store_true", help="重写 12/21–12/31 的固定计划文件（会清掉这几天的勾，只在改 tools/fixed.py 后用）")
+    ap.add_argument("--write-fixed", action="store_true", help="重写 12/20–12/31 的固定计划文件（会清掉这几天的勾，只在改 tools/fixed.py 后用）")
     a = ap.parse_args()
     if a.today == "auto":
         os.environ.setdefault("TZ", "America/Los_Angeles")
@@ -1754,7 +1754,7 @@ def main():
     cur = os.path.join(ROOT, "days", f"D{a.today:02d}.md")
     pace_src = None
     if a.today <= fixed.FIXED_TO:
-        # 12/21–12/31 是固定计划（tools/fixed.py）：文件和勾都保留，不重排；1/1 起按「这几天都做完」接着排
+        # 12/20–12/31 是固定计划（tools/fixed.py）：文件和勾都保留，不重排；1/1 起按「这几天都做完」接着排
         if a.write_fixed:
             fixed.write_days(sys.modules[__name__], a.today + 1 if a.keep_today else a.today)
         frozen = read_frozen(fixed.FIXED_TO)

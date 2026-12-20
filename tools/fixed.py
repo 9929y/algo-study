@@ -1,4 +1,4 @@
-"""12/21–12/31（第 15–25 天）的固定计划：每天一个新模块、一个旧模块，只做热题 100。
+"""12/20–12/31（第 14–25 天）的固定计划：每天一个新模块、一个旧模块，只做热题 100；12/25 是复习日。
 
 新模块：先看灵神视频和代码随想录（从零学这个方法要读的页面），再看教案，最后做题。
 旧模块：只列题目，题后挂灵神视频；先自己做，卡住了再看。
@@ -9,7 +9,7 @@ import os
 import re
 from urllib.parse import quote
 
-FIXED_FROM, FIXED_TO = 15, 25
+FIXED_FROM, FIXED_TO = 14, 25
 C = "https://programmercarl.com/algo/"
 L = "../lessons/算法知识.html#"
 
@@ -58,7 +58,7 @@ CARL_PAGE = {
 # 组：(类别名, 题标签用的英文模块名, [灵神集数], [(入门材料标题, 链接)], [题号])
 # 旧模块题：(题号, 类别名, 英文模块名, 是否还没做过)
 DAYS = {
-    15: {
+    14: {
         "new": "双指针 + 滑动窗口", "old": "哈希",
         "groups": [
             ("相向双指针", "Two Pointers", [1, 2], [
@@ -71,7 +71,7 @@ DAYS = {
                    (128, "哈希 · 集合查找", "Hash Table", False), (169, "哈希 · 计数", "Hash Table", True),
                    (136, "位运算 · 异或", "Bit & Math", True)],
     },
-    16: {
+    15: {
         "new": "二分（灵神开区间写法）", "old": "栈与堆",
         "groups": [
             ("二分边界", "Binary Search", [4], [
@@ -82,7 +82,7 @@ DAYS = {
                    (394, "栈 · 嵌套解析", "Stack & Queue", False), (215, "堆 · 前 k 大", "Heap", False),
                    (347, "堆 · 前 k 高频", "Heap", False)],
     },
-    17: {
+    16: {
         "new": "链表 · 反转、删除、合并", "old": "双指针 + 滑动窗口",
         "groups": [
             ("反转链表", "Linked List", [6], [
@@ -96,7 +96,7 @@ DAYS = {
                    (3, "滑动窗口", "Prefix Sum & Sliding Window", False), (438, "滑动窗口", "Prefix Sum & Sliding Window", False),
                    (189, "数组 · 三次反转", "Sorting & Simulation", True)],
     },
-    18: {
+    17: {
         "new": "链表 · 快慢指针与综合", "old": "二分",
         "groups": [
             ("快慢指针", "Linked List", [7], [
@@ -107,7 +107,7 @@ DAYS = {
         "review": [(34, "二分边界", "Binary Search", False), (33, "二分变式 · 旋转数组", "Binary Search", False),
                    (153, "二分变式 · 旋转数组", "Binary Search", False), (240, "二分边界", "Binary Search", False)],
     },
-    19: {
+    18: {
         "new": "前缀和", "old": "树（全部复习）",
         "groups": [
             ("前缀和", "Prefix Sum & Sliding Window", [], [
@@ -120,6 +120,19 @@ DAYS = {
                    (230, "中序遍历与 BST", "Binary Tree", False), (108, "中序遍历与 BST", "Binary Tree", False),
                    (102, "BFS · 层序遍历", "Binary Tree", False), (199, "BFS · 层序遍历", "Binary Tree", False),
                    (105, "构造二叉树", "Binary Tree", False), (437, "DFS + 前缀和", "Binary Tree", True)],
+    },
+    19: {
+        "new": None, "old": "复习日 · 学过的每个模块抽 2 道",
+        "groups": [],
+        "review": [(128, "哈希", "Hash Table", False), (169, "哈希", "Hash Table", False),
+                   (155, "栈", "Stack & Queue", False), (394, "栈", "Stack & Queue", False),
+                   (215, "堆", "Heap", False), (347, "堆", "Heap", False),
+                   (543, "树", "Binary Tree", False), (114, "树", "Binary Tree", False),
+                   (75, "双指针", "Two Pointers", False), (283, "双指针", "Two Pointers", False),
+                   (3, "滑动窗口", "Prefix Sum & Sliding Window", False), (438, "滑动窗口", "Prefix Sum & Sliding Window", False),
+                   (35, "二分", "Binary Search", False), (74, "二分", "Binary Search", False),
+                   (234, "链表", "Linked List", False), (138, "链表", "Linked List", False),
+                   (560, "前缀和", "Prefix Sum & Sliding Window", False), (238, "前缀和", "Prefix Sum & Sliding Window", False)],
     },
     20: {
         "new": "回溯", "old": "链表",
@@ -202,9 +215,10 @@ DAYS = {
 def day_lines(n, plan, rounds):
     """生成第 n 天的 Markdown。rounds：题号 → 之前复习过几次（写 R:题号-第几次）。"""
     spec = DAYS[n]
-    title = f"新：{spec['new']} · 旧：{spec['old']}"
-    out = [f"# {plan.day_date(n)} · 第 {n} 天 · {title}", "", "## 复习", "",
-           f"旧模块：{spec['old']}。先自己做，卡住了再点题后的灵神视频。", ""]
+    title = f"新：{spec['new']} · 旧：{spec['old']}" if spec["new"] else spec["old"]
+    head = (f"旧模块：{spec['old']}。先自己做，卡住了再点题后的灵神视频。" if spec["new"] else
+            "复习日：学过的每个模块各抽 2 道，不学新内容。先自己做，卡住了再点题后的灵神视频。")
+    out = [f"# {plan.day_date(n)} · 第 {n} 天 · {title}", "", "## 复习", "", head, ""]
     for pid, cat, en, fresh in spec["review"]:
         lab = f"复习 · {plan.HOT_ICON if pid in plan.HOT else ''}{en} · {'还没做过 · ' if fresh else ''}{plan.DIFF_NAME[plan.diff(pid)]}"
         if fresh:
@@ -213,6 +227,9 @@ def day_lines(n, plan, rounds):
             rounds[pid] = rounds.get(pid, 0) + 1
             tag = f"R:{pid}-{rounds[pid]}"
         out.append(f"- [ ] [{lab}]({plan.purl(pid)}) · 类别「{cat}」{plan.video_suffix(pid)} <!-- {tag} -->")
+    if not spec["new"]:
+        out.append("")
+        return "\n".join(out)
     out += ["", "## 新内容", "",
             f"新模块：{spec['new']}。每组按顺序：先看灵神视频和代码随想录，再做题。", ""]
     k = 0
