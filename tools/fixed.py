@@ -21,6 +21,19 @@ def frag(url, text):
 
 # 代码随想录逐题页面：题后的「思考顺序」链接
 CARL_PAGE = {
+    1: ("两数之和", C + "hash-table/0001-two-sum.html"),
+    20: ("有效的括号", C + "stack-queue/0020-valid-parentheses.html"),
+    347: ("前 K 个高频元素", C + "stack-queue/0347-top-k-frequent-elements.html"),
+    94: ("二叉树的递归遍历", C + "binary-tree/recursive-binary-tree-traversal.html"),
+    104: ("二叉树的最大深度", C + "binary-tree/0104-maximum-depth-of-binary-tree.html"),
+    226: ("翻转二叉树", C + "binary-tree/0226-invert-binary-tree.html"),
+    101: ("对称二叉树", C + "binary-tree/0101-symmetric-tree.html"),
+    236: ("二叉树的最近公共祖先", C + "binary-tree/0236-lowest-common-ancestor-of-a-binary-tree.html"),
+    98: ("验证二叉搜索树", C + "binary-tree/0098-validate-binary-search-tree.html"),
+    108: ("将有序数组转换为二叉搜索树", C + "binary-tree/0108-convert-sorted-array-to-binary-search-tree.html"),
+    102: ("二叉树的层序遍历", C + "binary-tree/0102-binary-tree-level-order-traversal.html"),
+    199: ("二叉树的层序遍历（里面有右视图）", C + "binary-tree/0102-binary-tree-level-order-traversal.html"),
+    105: ("从中序与后序遍历序列构造二叉树（里面有前序 + 中序）", C + "binary-tree/0106-construct-binary-tree-from-inorder-and-postorder-traversal.html"),
     15: ("三数之和", C + "hash-table/0015-3sum.html"),
     206: ("翻转链表", C + "linked-list/0206-reverse-linked-list.html"),
     19: ("删除链表的倒数第 N 个节点", C + "linked-list/0019-remove-nth-node-from-end-of-list.html"),
@@ -61,9 +74,9 @@ DAYS = {
     14: {
         "new": "双指针 + 滑动窗口", "old": "哈希",
         "groups": [
-            ("相向双指针", "Two Pointers", [1, 2], [
-                ("代码随想录：三数之和（看「双指针」解法）", C + "hash-table/0015-3sum.html"),
-                ("代码随想录：双指针总结", C + "two-pointers/two-pointers-summary.html")], [11, 15, 75]),
+            ("相向双指针", "Two Pointers", [1], [
+                ("代码随想录：三数之和（看「双指针」解法）", C + "hash-table/0015-3sum.html")], [15, 75]),
+            ("盛水容器", "Two Pointers", [2], [], [11]),
             ("滑动窗口", "Prefix Sum & Sliding Window", [3], [
                 ("代码随想录：滑动窗口三问（长度最小的子数组）", frag(C + "array/0209-minimum-size-subarray-sum.html", "窗口内是什么"))], [3, 438]),
             ("位运算 · 异或", "Bit & Math", [], [
@@ -76,8 +89,8 @@ DAYS = {
         "new": "二分（灵神开区间写法）", "old": "栈与堆",
         "groups": [
             ("二分边界", "Binary Search", [4], [
-                ("代码随想录：二分查找（只看怎么拆题；边界按灵神第 4 集的开区间写）", C + "array/0704-binary-search.html")], [35, 34, 74, 240]),
-            ("二分变式 · 旋转数组", "Binary Search", [5], [], [153, 33]),
+                ("代码随想录：二分查找（只看怎么拆题；边界按灵神第 4 集的开区间写）", C + "array/0704-binary-search.html")], [34, 35, 240]),
+            ("二分变式 · 旋转数组", "Binary Search", [5], [], [153, 33, 74]),
         ],
         "review": [(20, "栈 · 括号匹配", "Stack & Queue", False), (155, "栈 · 设计", "Stack & Queue", False),
                    (394, "栈 · 嵌套解析", "Stack & Queue", False), (215, "堆 · 前 k 大", "Heap", False),
@@ -89,7 +102,7 @@ DAYS = {
             ("反转链表", "Linked List", [6], [
                 ("代码随想录：链表理论基础", C + "linked-list/linked-list-basics.html"),
                 ("教案：链表 · 核心定义", L + "learn-linked"),
-                ("代码随想录：翻转链表", C + "linked-list/0206-reverse-linked-list.html")], [206, 24, 234]),
+                ("代码随想录：翻转链表", C + "linked-list/0206-reverse-linked-list.html")], [206, 24]),
             ("删除与合并", "Linked List", [8], [
                 ("代码随想录：虚拟头结点（移除链表元素）", frag(C + "linked-list/0203-remove-linked-list-elements.html", "设置一个虚拟头结点在进行删除操作"))], [19, 21, 2]),
         ],
@@ -101,7 +114,7 @@ DAYS = {
         "new": "链表 · 快慢指针与综合", "old": "二分",
         "groups": [
             ("快慢指针", "Linked List", [7], [
-                ("代码随想录：环形链表 II", C + "linked-list/0142-linked-list-cycle-ii.html")], [141, 142, 287]),
+                ("代码随想录：环形链表 II", C + "linked-list/0142-linked-list-cycle-ii.html")], [141, 142, 234, 287]),
             ("链表综合", "Linked List", [], [
                 ("代码随想录：链表总结篇", C + "linked-list/linked-list-summary.html")], [160, 148, 138, 146]),
         ],
@@ -153,7 +166,7 @@ DAYS = {
             ("动态规划入门", "Dynamic Programming", [17], [
                 ("代码随想录：动态规划理论基础（动规五部曲）", frag(C + "dynamic-programming/dynamic-programming-basics.html", "确定dp数组（dp table）以及下标的含义")),
                 ("代码随想录：做不出来时怎么排错", frag(C + "dynamic-programming/dynamic-programming-basics.html", "这道题目我举例推导状态转移公式了么"))],
-             [70, 118, 198, 62, 64, 53]),
+             [198, 70, 64, 118, 62, 53]),
         ],
         "review": [(560, "前缀和", "Prefix Sum & Sliding Window", False), (238, "前缀和", "Prefix Sum & Sliding Window", False),
                    (437, "DFS + 前缀和", "Binary Tree", False), (31, "数组 · 下一个排列", "Sorting & Simulation", True)],
@@ -166,7 +179,7 @@ DAYS = {
                 ("代码随想录：0-1 背包理论基础（二）· 一维数组", C + "dynamic-programming/zero-one-knapsack-basics-part-2.html"),
                 ("代码随想录：完全背包理论基础", C + "dynamic-programming/complete-knapsack-basics.html"),
                 ("代码随想录：背包的遍历顺序", frag(C + "dynamic-programming/knapsack-summary.html", "如果求组合数就是外层for循环遍历物品"))],
-             [416, 322, 279, 139, 152]),
+             [322, 416, 279, 139, 152]),
         ],
         "review": [(78, "子集型回溯", "Backtracking", False), (39, "组合型回溯", "Backtracking", False),
                    (46, "排列型回溯", "Backtracking", False), (131, "子集型回溯", "Backtracking", False),
@@ -227,7 +240,8 @@ def day_lines(n, plan, rounds):
         else:
             rounds[pid] = rounds.get(pid, 0) + 1
             tag = f"R:{pid}-{rounds[pid]}"
-        out.append(f"- [ ] [{lab}]({plan.purl(pid)}) · 类别「{cat}」{plan.video_suffix(pid)} <!-- {tag} -->")
+        step = f" · [思考顺序：代码随想录 · {CARL_PAGE[pid][0]}]({CARL_PAGE[pid][1]})" if pid in CARL_PAGE else ""
+        out.append(f"- [ ] [{lab}]({plan.purl(pid)}) · 类别「{cat}」{step}{plan.video_suffix(pid)} <!-- {tag} -->")
     if not spec["new"]:
         out.append("")
         return "\n".join(out)
@@ -242,10 +256,12 @@ def day_lines(n, plan, rounds):
         for i, (lab, href) in enumerate(reads):
             k += 1
             out.append(f"- [ ] [{lab}]({href}) · 类别「{cat}」 <!-- C:d{n}-{k} -->")
+        ex = {e: {x["id"] if isinstance(x, dict) else x for x in plan.EPI[e]["examples"]} for e in eps}
         for i, pid in enumerate(pids, 1):
             lab = f"{plan.HOT_ICON if pid in plan.HOT else ''}{en} · {plan.DIFF_NAME[plan.diff(pid)]}"
+            eg = next((f" · 灵神第 {e} 集例题" for e in eps if pid in ex[e]), " · 同方法练习" if eps else "")
             step = f" · [思考顺序：代码随想录 · {CARL_PAGE[pid][0]}]({CARL_PAGE[pid][1]})" if pid in CARL_PAGE else ""
-            out.append(f"- [ ] [{lab}]({plan.purl(pid)}) · 类别「{cat}」 第 {i}/{len(pids)} 道{step}{plan.video_suffix(pid)} <!-- P:{pid} -->")
+            out.append(f"- [ ] [{lab}]({plan.purl(pid)}) · 类别「{cat}」 第 {i}/{len(pids)} 道{eg}{step}{plan.video_suffix(pid)} <!-- P:{pid} -->")
     out.append("")
     return "\n".join(out)
 
