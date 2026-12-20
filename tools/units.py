@@ -192,7 +192,7 @@ BASIC_LATE = [5, 6]             # 字符串、矩阵：放在位运算后面
 BASIC_EXTRA_EP = {(0, 3): [27]}   # 第 27 集（单调队列）没有自己的题组：跟在第 26 集（单调栈）后面看
 # 每个模块开头先读教案「套路索引」里这个模块的表：(基础模块序号 或 主线单元序号) → (锚点, 学/重温, 分钟)
 PATTERN_START = {
-    ("B", 1): ("pattern-twoptr", "重温", 20), ("B", 2): ("pattern-window", "学", 30), ("B", 3): ("pattern-binary", "学", 25),
+    ("B", 1): ("steps-twoptr", "学", 30), ("B", 2): ("pattern-window", "学", 30), ("B", 3): ("pattern-binary", "学", 25),
     ("U", 14): ("pattern-graph", "学", 10), ("U", 15): ("pattern-backtrack", "学", 10), ("U", 17): ("pattern-dp", "学", 15),
     ("U", 21): ("pattern-greedy", "学", 10), ("U", 23): ("pattern-bit", "学", 10),
     ("B", 4): ("pattern-linked", "重温", 20), ("B", 5): ("pattern-string", "重温", 15),

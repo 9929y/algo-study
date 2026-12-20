@@ -88,6 +88,9 @@ for f in files:
             a = main_href.split("#", 1)[1]
             k, h = heading(a)
             m = re.search(r"(?:从|学|温|读)「([^」]+)」", main_lab)
+            if a.startswith("steps-") or a == "algo-basics":   # 思考顺序页、算法基础页的章节
+                hm = re.search(rf'id="{a}"[^>]*>\s*<h2[^>]*>([^<]+)</h2>', RAW)
+                h = hm and (None, None, hm.group(1))
             if not h or plan._clean(h[2]) != m.group(1):
                 errs.append(f"{where} 知识点链接落在「{h and h[2]}」，文字写的是「{m.group(1)}」")
             mb = re.search(r"学到「([^」]+)」", main_lab)
@@ -267,6 +270,12 @@ for day, f in ((int(re.search(r"D(\d+)", f).group(1)), f) for f in files):
         if plan.LC[pid]["title"] in ln.split("](")[0]:
             if got:
                 errs.append(f"D{day:02d}:{no} 混合练习不该写知识点：{pid}")
+            continue
+        if pid in plan.THINK:                   # 改写成思考顺序的题：只写一个「思考顺序：…」链接
+            anchor, name = plan.THINK[pid]
+            think = re.findall(r"\[思考顺序：([^\]]+)\]\(\.\./lessons/[^#)]+#([^)]+)\)", ln)
+            if got or think != [(name, anchor)]:
+                errs.append(f"D{day:02d}:{no} 第 {pid} 题应只写「思考顺序：{name}」：知识点 {got}，思考顺序 {think}")
             continue
         want = [(plan.point_path(a), a) for a in plan.POINTS.get(pid, [])]
         if got != want:

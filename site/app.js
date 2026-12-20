@@ -178,7 +178,7 @@
       const links = [...m[2].matchAll(/\[([^\]]+)\]\(([^)]+)\)/g)];
       const link = links[0];
       // 主链接后面的小链接：「知识点：…」去教案里讲这个方法的小节，「视频：…」去 B 站
-      const vid = links.slice(1).map((l) => ({ label: l[1].replace(/^(视频|推演)：/, ""), href: l[2], kind: /^(推演|知识点)：/.test(l[1]) ? "doc" : /^灵神题解/.test(l[1]) ? "sol" : /^灵神题单/.test(l[1]) ? "list" : "vid" }));
+      const vid = links.slice(1).map((l) => ({ label: l[1].replace(/^(视频|推演)：/, ""), href: l[2], kind: /^(推演|知识点|思考顺序)：/.test(l[1]) ? "doc" : /^灵神题解/.test(l[1]) ? "sol" : /^灵神题单/.test(l[1]) ? "list" : "vid" }));
       const tags = m[2].match(TAGS) || [];
       const label = link ? link[1] : "";
       const need = [...m[2].matchAll(/ · ((?:需要|可选解法)：[^\[<·]+)/g)].map((x) => x[1].trim()); // 混合题要先会什么

@@ -483,6 +483,9 @@ def place_patterns(queue):
             i = next(i for i, x in enumerate(queue) if x["unit"] == k and x.get("tool") is None)
             ui = k
         queue.insert(i, {"kind": "L", "key": anchor, "unit": ui, "min": mins, "recap": True, "pat": mode})
+    # 12/20 加的「算法基础 · 复杂度分析」：12/21 学，排在滑动窗口模块开头前面
+    i = next(i for i, x in enumerate(queue) if x["kind"] == "L" and x["key"] == "pattern-window")
+    queue.insert(i, {"kind": "L", "key": "algo-basics", "unit": queue[i]["unit"], "min": 30, "recap": True, "pat": "学"})
     return queue
 
 
@@ -1438,7 +1441,7 @@ UNIT_STRUCT = {"String": 1, "Linked List": 2, "Stack & Queue": 3, "Hash Table": 
 
 
 def struct_suffix(pid, unit, n):
-    if n > STRUCT_DAYS or unit not in LINEAR_UNITS or pid in POINTS:      # 已经写了具体小节，就不再附整章的核心定义
+    if n > STRUCT_DAYS or unit not in LINEAR_UNITS or pid in POINTS or pid in THINK:      # 已经写了具体小节，就不再附整章的核心定义
         return ""
     tags = lc_tags(pid)
     hit = [i for i, (t, _, _) in enumerate(STRUCTS) if t & tags] or [UNIT_STRUCT.get(TOPIC_EN[unit], 0)]
@@ -1464,8 +1467,21 @@ def point_path(anchor):
     return " › ".join(reversed(path))
 
 
+# 已经改写成「思考顺序」的题：题后只写一个链接，指向它所属的那套思考顺序（教案 #thinking 页），不再写知识点小节
+THINK = {}
+for _ps, _anchor, _name in [((739, 402), "steps-monostack", "单调栈"),
+                            ((26, 27, 80, 283), "steps-twoptr-rw", "读写指针"),
+                            ((167, 15, 11, 125, 240), "steps-twoptr-ends", "相向双指针"),
+                            ((94, 98, 101, 104, 105, 108, 112, 113, 114, 226, 230, 235, 236, 437, 543), "steps-tree", "二叉树递归三部曲")]:
+    for _p in _ps:
+        THINK[_p] = (_anchor, _name)
+
+
 def point_suffix(pid, blind=False):
-    """题目要用的知识点在教案里的具体位置。打乱模块的混合练习不写，自己判断用什么方法。"""
+    """题目要用的知识点在教案里的具体位置。打乱模块的混合练习不写，自己判断用什么方法。
+    改写成思考顺序的题只写「思考顺序：…」。"""
+    if pid in THINK:
+        return "" if blind else f" · [思考顺序：{THINK[pid][1]}]({lesson_link(THINK[pid][0])})"
     return "" if blind else "".join(f" · [知识点：{point_path(a)}]({lesson_link(a)})" for a in POINTS.get(pid, []))
 
 
@@ -1518,7 +1534,12 @@ def day_blocks(day):
         if k == "L" and s.get("pat"):
             _heads()
             name = _clean(_HEADS[_AT[s["key"]]][2])
-            new.append(f"- [ ] [套路索引 · 读「{name}」的表（{s['pat']}，约 {s['min']} 分钟），再做例题]({lesson_link(s['key'])}) <!-- L:{s['key']} -->")
+            if s["key"] == "algo-basics":
+                new.append(f"- [ ] [算法基础 · 读「{name}」（约 {s['min']} 分钟），之后每道题写完都估一下时间和空间复杂度]({lesson_link(s['key'])}) <!-- L:{s['key']} -->")
+            elif s["key"].startswith("steps-"):
+                new.append(f"- [ ] [思考顺序 · 先学「{name}」的思考顺序和例题（约 {s['min']} 分钟），这个模块的题都按这几步写]({lesson_link(s['key'])}) <!-- L:{s['key']} -->")
+            else:
+                new.append(f"- [ ] [套路索引 · 读「{name}」的表（{s['pat']}，约 {s['min']} 分钟），再做例题]({lesson_link(s['key'])}) <!-- L:{s['key']} -->")
         elif k == "L" and s.get("recap"):
             _heads()
             name = _clean(_HEADS[_AT[s["key"]]][2])
