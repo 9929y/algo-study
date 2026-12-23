@@ -47,13 +47,13 @@
 | 12 月 29 日 周二 | [第 23 天](days/D23.md) | 新：子序列 · 旧：动态规划入门 | 部分完成 |
 | 12 月 30 日 周三 | [第 24 天](days/D24.md) | 新：贪心 + 单调栈 · 旧：背包 | 部分完成 |
 | 12 月 31 日 周四 | [第 25 天](days/D25.md) | 新：矩阵 + 图 · 旧：子序列 | 部分完成 |
-| 1 月 1 日 周五 | [第 26 天](days/D26.md) | Stack & Queue · Two Pointers · 周日复盘 |  |
-| 1 月 2 日 周六 | [第 27 天](days/D27.md) | Prefix Sum & Sliding Window · Binary Search |  |
-| 1 月 3 日 周日 | [第 28 天](days/D28.md) | Two Pointers · Binary Search · 周日复盘 |  |
-| 1 月 4 日 周一 | [第 29 天](days/D29.md) | Prefix Sum & Sliding Window · Binary Search |  |
-| 1 月 5 日 周二 | [第 30 天](days/D30.md) | Linked List 练习 |  |
-| 1 月 6 日 周三 | [第 31 天](days/D31.md) | Graph · Backtracking |  |
-| 1 月 7 日 周四 | [第 32 天](days/D32.md) | Linked List |  |
+| 1 月 1 日 周五 | [第 26 天](days/D26.md) | Stack & Queue · Prefix Sum & Sliding Window · 周日复盘 |  |
+| 1 月 2 日 周六 | [第 27 天](days/D27.md) | Binary Search |  |
+| 1 月 3 日 周日 | [第 28 天](days/D28.md) | Two Pointers · Prefix Sum & Sliding Window |  |
+| 1 月 4 日 周一 | [第 29 天](days/D29.md) | Linked List |  |
+| 1 月 5 日 周二 | [第 30 天](days/D30.md) | Linked List · Graph |  |
+| 1 月 6 日 周三 | [第 31 天](days/D31.md) | Linked List · Graph |  |
+| 1 月 7 日 周四 | [第 32 天](days/D32.md) | Dynamic Programming |  |
 | 1 月 8 日 周五 | [第 33 天](days/D33.md) | Dynamic Programming |  |
 | 1 月 9 日 周六 | [第 34 天](days/D34.md) | Dynamic Programming |  |
 | 1 月 10 日 周日 | [第 35 天](days/D35.md) | Dynamic Programming · Intervals · 周日复盘 |  |

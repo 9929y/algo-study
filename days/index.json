@@ -1,5 +1,5 @@
 {
- "today": 16,
+ "today": 17,
  "days": [
   {
    "n": 1,
@@ -154,43 +154,43 @@
   {
    "n": 26,
    "date": "2027-01-01",
-   "title": "Stack & Queue · Two Pointers · 周日复盘",
+   "title": "Stack & Queue · Prefix Sum & Sliding Window · 周日复盘",
    "status": ""
   },
   {
    "n": 27,
    "date": "2027-01-02",
-   "title": "Prefix Sum & Sliding Window · Binary Search",
+   "title": "Binary Search",
    "status": ""
   },
   {
    "n": 28,
    "date": "2027-01-03",
-   "title": "Two Pointers · Binary Search · 周日复盘",
+   "title": "Two Pointers · Prefix Sum & Sliding Window",
    "status": ""
   },
   {
    "n": 29,
    "date": "2027-01-04",
-   "title": "Prefix Sum & Sliding Window · Binary Search",
+   "title": "Linked List",
    "status": ""
   },
   {
    "n": 30,
    "date": "2027-01-05",
-   "title": "Linked List 练习",
+   "title": "Linked List · Graph",
    "status": ""
   },
   {
    "n": 31,
    "date": "2027-01-06",
-   "title": "Graph · Backtracking",
+   "title": "Linked List · Graph",
    "status": ""
   },
   {
    "n": 32,
    "date": "2027-01-07",
-   "title": "Linked List",
+   "title": "Dynamic Programming",
    "status": ""
   },
   {
