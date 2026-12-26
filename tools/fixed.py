@@ -67,6 +67,12 @@ CARL_PAGE = {
     207: ("拓扑排序（同一种方法，卡码网格式）", C + "graph/kamacoder-0117-software-build.html"),
 }
 
+# 题后直接挂教案小节：这道题用到的知识点当天没有单独的一组
+LESSON = {
+    136: ("位运算 · 按位异或与抵消", L + "learn-bit-s2"),
+    146: ("双向链表", L + "linked-doubly"),
+}
+
 # 每天：新内容分成几组（一组 = 一个方法：视频 + 入门材料 + 题），复习列题和分类
 # 组：(类别名, 题标签用的英文模块名, [灵神集数], [(入门材料标题, 链接)], [题号])
 # 复习题：(题号, 类别名, 英文模块名, 是否还没做过)；「还没做过」= 前几天学的方法换一道新题练
@@ -84,7 +90,8 @@ DAYS = {
                 ("代码随想录：二分查找（只看怎么拆题；边界按灵神第 4 集的开区间写）", C + "array/0704-binary-search.html")], [34, 35]),
             ("二分变式 · 旋转数组", BS, [5], [], [153, 33]),
             ("反转链表", LL, [6], [
-                ("代码随想录：链表理论基础", C + "linked-list/linked-list-basics.html")], [206, 24]),
+                ("代码随想录：链表理论基础", C + "linked-list/linked-list-basics.html"),
+                ("教案：链表 · 核心定义", L + "learn-linked")], [206, 24]),
             ("快慢指针", LL, [7], [], [141, 142, 234]),
             ("删除与合并", LL, [8], [
                 ("代码随想录：虚拟头结点（移除链表元素）", frag(C + "linked-list/0203-remove-linked-list-elements.html", "设置一个虚拟头结点在进行删除操作"))], [19, 21]),
@@ -94,7 +101,7 @@ DAYS = {
     21: {
         "title": "第 9–13、23 集 · 二叉树、前缀和",
         "groups": [
-            ("DFS · 递归求值", BT, [9], [], [104]),
+            ("DFS · 递归求值", BT, [9], [("教案：二叉树 · 核心定义", L + "learn-tree")], [104]),
             ("DFS · 对称与右视图", BT, [10], [], [101, 226, 199]),
             ("中序遍历与 BST", BT, [11], [], [98, 94, 230, 108]),
             ("最近公共祖先", BT, [12], [], [236]),
@@ -186,6 +193,8 @@ def day_lines(n, plan, rounds):
             rounds[pid] = rounds.get(pid, 0) + 1
             tag = f"R:{pid}-{rounds[pid]}"
         step = f" · [思考顺序：代码随想录 · {CARL_PAGE[pid][0]}]({CARL_PAGE[pid][1]})" if pid in CARL_PAGE else ""
+        if pid in LESSON:
+            step += f" · [知识点：{LESSON[pid][0]}]({LESSON[pid][1]})"
         out.append(f"- [ ] [{lab}]({plan.purl(pid)}) · 类别「{cat}」{step}{plan.video_suffix(pid)} <!-- {tag} -->")
     out += ["", "## 新内容", "", "每组按顺序：先看灵神视频和代码随想录，再做题。标「复习」的题以前做过，看完视频再做一遍。", ""]
     k = 0
@@ -206,6 +215,8 @@ def day_lines(n, plan, rounds):
             lab = f"{'复习 · ' if again else ''}{plan.HOT_ICON if pid in plan.HOT else ''}{en} · {plan.DIFF_NAME[plan.diff(pid)]}"
             eg = next((f" · 灵神第 {e} 集例题" for e in eps if pid in ex[e]), " · 同方法练习" if eps else "")
             step = f" · [思考顺序：代码随想录 · {CARL_PAGE[pid][0]}]({CARL_PAGE[pid][1]})" if pid in CARL_PAGE else ""
+            if pid in LESSON:
+                step += f" · [知识点：{LESSON[pid][0]}]({LESSON[pid][1]})"
             out.append(f"- [ ] [{lab}]({plan.purl(pid)}) · 类别「{cat}」 第 {i}/{len(pids)} 道{eg}{step}{plan.video_suffix(pid)} <!-- {tag} -->")
     out.append("")
     return "\n".join(out)
