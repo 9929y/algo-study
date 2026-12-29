@@ -1,4 +1,4 @@
-"""12/20–12/31（第 14–25 天）的固定计划，只做热题 100，12/31 前做完第一遍。12/21–12/25 没学，12/26 起重排。
+"""12/20–12/31（第 14–25 天）的固定计划，只做热题 100。12/28 重排：12/29–12/31 按灵神视频学新内容（第 6–8、14–20 集），不排复习，其余由 plan.py 排到 1 月。
 
 新内容：先看灵神视频和代码随想录（从零学这个方法要读的页面），再做题。
 复习：只列题目，题后挂灵神视频；先自己做，卡住了再看。「还没做过」的是前几天学的方法换一道新题练。
@@ -78,6 +78,10 @@ LESSON = {
     15: ("相向双指针", L + "algo-twoptr"),
 }
 
+# 视频讲到、但刷题台没有的题：链到力扣，用 C 标记，不进自动排程
+DAY_ONLY = {25, 51, 52}      # 视频讲到、但不在后续计划里的题：只在当天做，同样用 C 标记
+NOT_LOCAL = {216: ("组合总和 III", "combination-sum-iii"), 494: ("目标和", "target-sum")}
+
 # 每天：新内容分成几组（一组 = 一个方法：视频 + 入门材料 + 题），复习列题和分类
 # 组：(类别名, 题标签用的英文模块名, [灵神集数], [(入门材料标题, 链接)], [题号])
 # 复习题：(题号, 类别名, 英文模块名, 是否还没做过)；「还没做过」= 前几天学的方法换一道新题练
@@ -137,58 +141,44 @@ DAYS = {
         "review": [(33, "二分变式 · 旋转数组", BS, False), (142, "快慢指针", LL, False), (394, "栈 · 嵌套解析", SQ, False),
                    (240, "二分边界", BS, True), (2, "删除与合并", LL, True), (136, "位运算 · 异或", "Bit & Math", True)],
     },
+    # 12/29–12/31：不排复习，只学新的。一组 = 一个视频 + 视频里讲到的全部题（含难题和热题 100 以外的题），题名直接写出来
     23: {
-        "title": "第 18–20 集 · 动态规划：网格、背包、子序列",
+        "title": "第 6–8 集 · 链表",
+        "by_video": True,
         "groups": [
-            ("动态规划入门", DP, [], [], [118, 62, 64, 53]),
-            ("背包", DP, [18], [
-                ("教案：动态规划 · 0/1 背包与完全背包", L + "algo-dp-8"),
-                ("代码随想录：0-1 背包理论基础（一）", C + "dynamic-programming/zero-one-knapsack-basics-part-1.html"),
-                ("代码随想录：0-1 背包理论基础（二）· 一维数组", C + "dynamic-programming/zero-one-knapsack-basics-part-2.html"),
-                ("代码随想录：完全背包理论基础", C + "dynamic-programming/complete-knapsack-basics.html")],
-             [322, 416, 279, 139]),
-            ("双序列 · 最长公共子序列与编辑距离", DP, [19], [("教案：动态规划 · 两个序列", L + "algo-dp-13")], [1143, 72]),
-            ("最长递增子序列", DP, [20], [("教案：动态规划 · 最长递增子序列", L + "algo-dp-14")], [300]),
+            ("反转链表", LL, [6], [
+                ("代码随想录：链表理论基础", C + "linked-list/linked-list-basics.html"),
+                ("教案：链表的常用方法（反转、快慢指针、合并）", L + "algo-linked")], [206, 92, 25]),
+            ("快慢指针", LL, [7], [], [876, 141, 142, 143]),
+            ("删除链表节点", LL, [8], [
+                ("代码随想录：虚拟头结点（移除链表元素）", frag(C + "linked-list/0203-remove-linked-list-elements.html", "设置一个虚拟头结点在进行删除操作"))], [237, 19, 83, 82]),
         ],
-        "review": [(78, "子集型回溯", BK, False), (39, "组合型回溯", BK, False), (215, "堆 · 前 k 大", "Heap", False),
-                   (160, "链表综合", LL, True)],
+        "review": [],
     },
     24: {
-        "title": "第 21、22、24–27 集 · 股票、区间与树形动态规划、单调栈、贪心",
+        "title": "第 14–16 集 · 回溯",
+        "by_video": True,
         "groups": [
-            ("股票买卖", DP, [21], [("教案：动态规划 · 状态机", L + "algo-dp-15")], [121]),
-            ("区间动态规划", DP, [22], [("教案：动态规划 · 区间与最长回文子串", L + "algo-dp-16")], [5]),
-            ("树形动态规划", DP, [24, 25], [("教案：动态规划 · 树形", L + "algo-dp-18")], []),
-            ("单调栈", SQ, [26], [
-                ("教案：单调栈与单调队列", L + "algo-mono"),
-                ("代码随想录：单调栈两问（每日温度）", frag(C + "monotonic-stack/0739-daily-temperatures.html", "单调栈里存放的元素是什么"))], [739]),
-            ("单调队列", SQ, [27], [], []),
-            ("贪心", "Greedy", [], [
-                ("教案：贪心", L + "algo-greedy"),
-                ("教案：区间（56 合并区间）", L + "algo-interval"),
-                ("代码随想录：贪心算法理论基础（怎么判断能不能用贪心）", frag(C + "greedy/greedy-basics.html", "最好用的策略就是举反例"))],
-             [55, 45, 763, 56]),
+            ("子集型回溯", BK, [14], [
+                ("教案：回溯", L + "algo-backtrack"),
+                ("代码随想录：回溯算法理论基础（回溯三部曲）", frag(C + "backtracking/backtracking-basics.html", "回溯函数模板返回值以及参数"))], [17, 78, 131]),
+            ("组合型回溯", BK, [15], [], [77, 216, 22]),
+            ("排列型回溯", BK, [16], [], [46, 51, 52]),
         ],
-        "review": [(198, "动态规划入门", DP, False), (322, "背包", DP, False), (46, "排列型回溯", BK, False),
-                   (152, "动态规划入门", DP, True), (148, "链表综合", LL, True), (138, "链表综合", LL, True)],
+        "review": [],
     },
     25: {
-        "title": "矩阵、图 · 第一遍收尾",
+        "title": "第 17–20 集 · 动态规划：入门、背包、子序列",
+        "by_video": True,
         "groups": [
-            ("矩阵", SM, [], [
-                ("代码随想录：螺旋矩阵 II（按圈处理、边界左闭右开）", C + "array/0059-spiral-matrix-ii.html")], [48, 54, 73]),
-            ("网格图 · DFS 与 BFS", "Graph", [], [
-                ("教案：图 · 核心定义", L + "learn-graph"),
-                ("教案：图的搜索与拓扑排序", L + "algo-graph"),
-                ("代码随想录：深搜三部曲", frag(C + "graph/depth-first-search-basics.html", "确认递归函数，参数")),
-                ("代码随想录：广搜框架", frag(C + "graph/breadth-first-search-basics.html", "只要加入队列，立刻标记"))], [200, 994]),
-            ("拓扑排序与前缀树", "Graph", [], [
-                ("代码随想录：拓扑排序", C + "graph/kamacoder-0117-software-build.html")], [207, 208]),
+            ("动态规划入门", DP, [17], [
+                ("教案：动态规划", L + "algo-dp"),
+                ("代码随想录：动态规划理论基础（动规五部曲）", frag(C + "dynamic-programming/dynamic-programming-basics.html", "确定dp数组（dp table）以及下标的含义"))], [198]),
+            ("背包", DP, [18], [("教案：动态规划 · 0/1 背包与完全背包", L + "algo-dp-8")], [494, 322]),
+            ("最长公共子序列与编辑距离", DP, [19], [("教案：动态规划 · 两个序列", L + "algo-dp-13")], [1143, 72]),
+            ("最长递增子序列", DP, [20], [("教案：动态规划 · 最长递增子序列", L + "algo-dp-14")], [300]),
         ],
-        "review": [(15, "相向双指针", "Two Pointers", False), (19, "删除与合并", LL, False), (300, "最长递增子序列", DP, False),
-                   (1143, "双序列", DP, False), (739, "单调栈", SQ, False),
-                   (287, "快慢指针", LL, True), (146, "链表综合", LL, True), (189, "数组 · 三次反转", SM, True),
-                   (31, "数组 · 下一个排列", SM, True)],
+        "review": [],
     },
 }
 
@@ -210,7 +200,9 @@ def day_lines(n, plan, rounds):
         if pid in LESSON:
             step += f" · [知识点：{LESSON[pid][0]}]({LESSON[pid][1]})"
         out.append(f"- [ ] [{lab}]({plan.purl(pid)}) · 类别「{cat}」{step}{plan.video_suffix(pid)} <!-- {tag} -->")
-    out += ["", "## 新内容", "", "每组按顺序：先看灵神视频和代码随想录，再做题。标「复习」的题以前做过，看完视频再做一遍。", ""]
+    by_video = spec.get("by_video")
+    intro = "一组是一个视频和它讲到的全部题：先看视频，跟着把题学一遍，再自己解一遍。" if by_video else "每组按顺序：先看灵神视频和代码随想录，再做题。标「复习」的题以前做过，看完视频再做一遍。"
+    out += ["", "## 新内容", "", intro, ""]
     k = 0
     for cat, en, eps, reads, pids in spec["groups"]:
         for e in eps:
@@ -222,15 +214,30 @@ def day_lines(n, plan, rounds):
             out.append(f"- [ ] [{lab}]({href}) · 类别「{cat}」 <!-- C:d{n}-{k} -->")
         ex = {e: {x["id"] if isinstance(x, dict) else x for x in plan.EPI[e]["examples"]} for e in eps}
         for i, pid in enumerate(pids, 1):
+            if pid in NOT_LOCAL:
+                name, slug = NOT_LOCAL[pid]
+                k += 1
+                s, at = plan.CHAPTER.get(pid, (0, 0))[1], ""
+                if s:
+                    at = f"（{s // 60}:{s % 60:02d} 起）"
+                e = plan.EPI[eps[0]]
+                out.append(f"- [ ] [{pid}. {name} · {en} · 中等题 · 力扣](https://leetcode.cn/problems/{slug}) · 类别「{cat}」 第 {i}/{len(pids)} 道 · 灵神第 {eps[0]} 集例题"
+                           f" · [本题视频：{e['videoTitle'].split(' · ')[1]}{at}]({e['video']}{f'?t={s}' if s else ''}) <!-- C:d{n}-{k} -->")
+                continue
             again = pid in DONE_BEFORE
             if again:
                 rounds[pid] = rounds.get(pid, 0) + 1
             tag = f"R:{pid}-{rounds[pid]}" if again else f"P:{pid}"
             lab = f"{'复习 · ' if again else ''}{plan.HOT_ICON if pid in plan.HOT else ''}{en} · {plan.DIFF_NAME[plan.diff(pid)]}"
+            if by_video:
+                lab = f"{plan.HOT_ICON if pid in plan.HOT else ''}{plan.ptitle(pid)} · {en} · {plan.DIFF_NAME[plan.diff(pid)]}"
             eg = next((f" · 灵神第 {e} 集例题" for e in eps if pid in ex[e]), " · 同方法练习" if eps else "")
             step = f" · [思考顺序：代码随想录 · {CARL_PAGE[pid][0]}]({CARL_PAGE[pid][1]})" if pid in CARL_PAGE else ""
             if pid in LESSON:
                 step += f" · [知识点：{LESSON[pid][0]}]({LESSON[pid][1]})"
+            if pid in DAY_ONLY:
+                k += 1
+                tag = f"C:d{n}-{k}"
             out.append(f"- [ ] [{lab}]({plan.purl(pid)}) · 类别「{cat}」 第 {i}/{len(pids)} 道{eg}{step}{plan.video_suffix(pid)} <!-- {tag} -->")
     out.append("")
     return "\n".join(out)
@@ -245,5 +252,5 @@ def write_days(plan, start):
             with open(p, "w", encoding="utf-8") as f:
                 f.write(day_lines(d, plan, rounds))
         elif os.path.exists(p):
-            for pid, r in re.findall(r"<!-- R:(\d+)-(\d+) -->", open(p, encoding="utf-8").read()):
+            for pid, r in re.findall(r"- \[x\].*<!-- R:(\d+)-(\d+) -->", open(p, encoding="utf-8").read()):
                 rounds[int(pid)] = max(rounds.get(int(pid), 0), int(r))

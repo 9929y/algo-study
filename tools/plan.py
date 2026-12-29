@@ -1405,7 +1405,7 @@ def video_suffix(pid, blind=False, later=()):
     return out
 
 
-VIDEO_LINK = re.compile(r" · \[(?:本题|同方法)?视频(?:：[^\]]*)?\]\(https://www\.bilibili\.com/[^)]*\)")
+VIDEO_LINK = re.compile(r" · \[(?:本题|同方法)?视频(?:[：（][^\]]*)?\]\(https://www\.bilibili\.com/[^)]*\)")
 
 
 def video_backfill(today=0):
@@ -1424,7 +1424,7 @@ def video_backfill(today=0):
         for line in text.split("\n"):
             m = re.search(r" <!-- [DPARMI]:(\d+)(?:-\d+)? -->", line)
             if m and line.startswith("- ["):
-                blind = LC[int(m.group(1))]["title"] in line.split("](")[0]
+                blind = LC[int(m.group(1))]["title"] in line.split("](")[0] and not fixed.DAYS.get(num(path), {}).get("by_video")
                 body = VIDEO_LINK.sub("", line[:m.start()])
                 line = body + video_suffix(int(m.group(1)), blind, later) + line[m.start():]
             out.append(line)
