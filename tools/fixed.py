@@ -1,15 +1,15 @@
-"""12/20–12/31（第 14–25 天）的固定计划，只做热题 100。12/28 重排：12/29–12/31 按灵神视频学新内容（第 6–8、14–20 集），不排复习，其余由 plan.py 排到 1 月。
+"""12/20–1/2（第 14–27 天）的固定计划，只做热题 100。12/28 重排：12/29–12/31 按灵神视频学新内容（第 6–8、14–20 集），不排复习，1/1 学完第 21–25 集，1/2 做完数组剩下的热题（不排复习），1/3 起由 plan.py 排。
 
 新内容：先看灵神视频和代码随想录（从零学这个方法要读的页面），再做题。
 复习：只列题目，题后挂灵神视频；先自己做，卡住了再看。「还没做过」的是前几天学的方法换一道新题练。
-这几天不参与夜间自动重排：plan.py 会保留这些文件（和上面的勾），1/1 起的计划按「这几天都做完」接着排。
+这几天不参与夜间自动重排：plan.py 会保留这些文件（和上面的勾），1/3 起的计划按「这几天都做完」接着排。
 写入（会覆盖勾选，只在改这份计划时用）：python3 tools/plan.py --today auto --write-fixed
 """
 import os
 import re
 from urllib.parse import quote
 
-FIXED_FROM, FIXED_TO = 14, 25
+FIXED_FROM, FIXED_TO = 14, 27
 C = "https://programmercarl.com/algo/"
 L = "../lessons/算法知识.html#"
 
@@ -78,9 +78,13 @@ LESSON = {
     15: ("相向双指针", L + "algo-twoptr"),
 }
 
+FINISH = "把这一类剩下的热题 100 全部做完。每组先看教案或视频，再自己解；卡住了再点题后的视频。"
 # 视频讲到、但刷题台没有的题：链到力扣，用 C 标记，不进自动排程
-DAY_ONLY = {25, 51, 52}      # 视频讲到、但不在后续计划里的题：只在当天做，同样用 C 标记
-NOT_LOCAL = {216: ("组合总和 III", "combination-sum-iii"), 494: ("目标和", "target-sum")}
+DAY_ONLY = {25, 51, 52, 188, 124, 968}      # 视频讲到、但不在后续计划里的题：只在当天做，同样用 C 标记
+NOT_LOCAL = {216: ("组合总和 III", "combination-sum-iii"), 494: ("目标和", "target-sum"),
+             309: ("买卖股票的最佳时机含冷冻期", "best-time-to-buy-and-sell-stock-with-cooldown"),
+             2246: ("相邻字符不同的最长路径", "longest-path-with-different-adjacent-characters")}
+NOT_LOCAL_HARD = {2246}
 
 # 每天：新内容分成几组（一组 = 一个方法：视频 + 入门材料 + 题），复习列题和分类
 # 组：(类别名, 题标签用的英文模块名, [灵神集数], [(入门材料标题, 链接)], [题号])
@@ -180,6 +184,34 @@ DAYS = {
         ],
         "review": [],
     },
+    # 1/1 学完第 21–25 集（视频讲到的全部题；543 已做过不再列，121、5 是同方法的热题）
+    26: {
+        "title": "第 21–25 集 · 动态规划：股票、区间、树形",
+        "by_video": True,
+        "groups": [
+            ("股票买卖", DP, [21], [("教案：动态规划 · 状态机", L + "algo-dp-15")], [121, 122, 309, 188]),
+            ("区间动态规划", DP, [22], [
+                ("教案：动态规划 · 区间", L + "algo-dp-16"),
+                ("教案：动态规划 · 最长回文子串", L + "algo-dp-17")], [516, 1039, 5]),
+            ("树的直径与最大路径和", DP, [23], [("教案：二叉树 · 树的直径", L + "algo-tree-diameter")], [124, 2246]),
+            ("树上打家劫舍", DP, [24], [("教案：动态规划 · 树形", L + "algo-dp-18")], [337]),
+            ("监控二叉树", DP, [25], [], [968]),
+        ],
+        "review": [],
+    },
+    # 1/2 起按数据结构收第一遍，先排到 1/2；只排还没做的热题 100，不排复习
+    27: {
+        "title": "数组 · 剩下的热题全部做完",
+        "by_video": True, "intro": FINISH,
+        "groups": [
+            ("数组 · 矩阵", SM, [], [("代码随想录：螺旋矩阵 II（按圈处理）", C + "array/0059-spiral-matrix-ii.html")], [48, 54, 73]),
+            ("数组 · 原地操作", SM, [], [], [189, 31]),
+            ("数组 · 前缀和", PW, [], [("教案：前缀和", L + "algo-prefix")], [238, 560]),
+            ("数组 · 二分查找", BS, [], [("教案：二分查找（开区间写法）", L + "algo-binary")], [74, 153]),
+            ("数组 · 贪心与区间", "Greedy", [], [("教案：贪心", L + "algo-greedy"), ("教案：区间", L + "algo-interval")], [55, 45, 763, 56]),
+        ],
+        "review": [],
+    },
 }
 
 
@@ -201,7 +233,7 @@ def day_lines(n, plan, rounds):
             step += f" · [知识点：{LESSON[pid][0]}]({LESSON[pid][1]})"
         out.append(f"- [ ] [{lab}]({plan.purl(pid)}) · 类别「{cat}」{step}{plan.video_suffix(pid)} <!-- {tag} -->")
     by_video = spec.get("by_video")
-    intro = "一组是一个视频和它讲到的全部题：先看视频，跟着把题学一遍，再自己解一遍。" if by_video else "每组按顺序：先看灵神视频和代码随想录，再做题。标「复习」的题以前做过，看完视频再做一遍。"
+    intro = spec.get("intro") or "一组是一个视频和它讲到的全部题：先看视频，跟着把题学一遍，再自己解一遍。" if by_video else "每组按顺序：先看灵神视频和代码随想录，再做题。标「复习」的题以前做过，看完视频再做一遍。"
     out += ["", "## 新内容", "", intro, ""]
     k = 0
     for cat, en, eps, reads, pids in spec["groups"]:
@@ -221,7 +253,7 @@ def day_lines(n, plan, rounds):
                 if s:
                     at = f"（{s // 60}:{s % 60:02d} 起）"
                 e = plan.EPI[eps[0]]
-                out.append(f"- [ ] [{pid}. {name} · {en} · 中等题 · 力扣](https://leetcode.cn/problems/{slug}) · 类别「{cat}」 第 {i}/{len(pids)} 道 · 灵神第 {eps[0]} 集例题"
+                out.append(f"- [ ] [{pid}. {name} · {en} · {'难题' if pid in NOT_LOCAL_HARD else '中等题'} · 力扣](https://leetcode.cn/problems/{slug}) · 类别「{cat}」 第 {i}/{len(pids)} 道 · 灵神第 {eps[0]} 集例题"
                            f" · [本题视频：{e['videoTitle'].split(' · ')[1]}{at}]({e['video']}{f'?t={s}' if s else ''}) <!-- C:d{n}-{k} -->")
                 continue
             again = pid in DONE_BEFORE

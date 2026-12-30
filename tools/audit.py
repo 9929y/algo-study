@@ -163,7 +163,7 @@ for f in files:
                         if ta and ta != art_of(a):
                             errs.append(f"{where} 典型题在 {ta} 章，知识点链接却在 {art_of(a)} 章")
             # 有对应视频的题，每次出现都要带全部链接，一个不多一个不少
-            got = [(lab.split("：")[0], href.split("?t=")[0]) for lab, href in links[1:] if "bilibili.com" in href]
+            got = [(re.split("[：（]", lab)[0], href.split("?t=")[0]) for lab, href in links[1:] if "bilibili.com" in href]
             want = [(k, e["video"]) for k, e in plan.videos_of(pid) if day < _today or ep_day.get(int(e["number"]), 0) <= day]   # 还没学到的集不附
             if got != want:
                 errs.append(f"{where} 第 {pid} 题视频链接不对：有 {got}，应为 {want}")
@@ -325,10 +325,10 @@ for day, f in ((int(re.search(r"D(\d+)", f).group(1)), f) for f in files):
                 if at and at[0] > day and e["video"] in ln:
                     errs.append(f"D{day:02d} 第 {m.group(1)} 题附了还没学到的第 {e['number']} 集")
 
-# 12/20–12/31 是手排的固定计划（tools/fixed.py）：题后挂代码随想录的思考顺序、不挂教案知识点，顺序也不按自动排程的题组。
+# 12/20–1/2 是手排的固定计划（tools/fixed.py）：题后挂代码随想录的思考顺序、不挂教案知识点，顺序也不按自动排程的题组。
 # 这几天只查题号、难度、链接和复习是否做过；自动排程那套写法规则不适用，单独列出供参考。
 FIXED_RULES = ("知识点位置不对", "应只写「思考顺序", "当天还没学到", "附了还没学到", "排在它的视频", "集当天只有",
-               "混合题", "前置知识点", "已经当新题出现过", "视频链接不对")
+               "混合题", "前置知识点", "已经当新题出现过", "视频链接不对", "混合练习不该写知识点")
 def _fixed_day(e):
     m = re.match(r"D(\d+)", e)
     return m and plan.fixed.FIXED_FROM <= int(m.group(1)) <= plan.fixed.FIXED_TO
