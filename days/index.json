@@ -1,5 +1,5 @@
 {
- "today": 23,
+ "today": 24,
  "days": [
   {
    "n": 1,
@@ -47,7 +47,7 @@
    "n": 8,
    "date": "2026-12-14",
    "title": "Binary Tree",
-   "status": "部分完成"
+   "status": "✅"
   },
   {
    "n": 9,
@@ -184,25 +184,25 @@
   {
    "n": 31,
    "date": "2027-01-06",
-   "title": "Binary Search",
+   "title": "Prefix Sum & Sliding Window 练习",
    "status": ""
   },
   {
    "n": 32,
    "date": "2027-01-07",
-   "title": "Prefix Sum & Sliding Window 练习",
+   "title": "Linked List",
    "status": ""
   },
   {
    "n": 33,
    "date": "2027-01-08",
-   "title": "Linked List",
+   "title": "Linked List · Graph",
    "status": ""
   },
   {
    "n": 34,
    "date": "2027-01-09",
-   "title": "Graph",
+   "title": "Linked List · Graph",
    "status": ""
   },
   {
@@ -226,7 +226,7 @@
   {
    "n": 38,
    "date": "2027-01-13",
-   "title": "Backtracking",
+   "title": "Backtracking · Dynamic Programming",
    "status": ""
   },
   {
@@ -274,13 +274,13 @@
   {
    "n": 46,
    "date": "2027-01-21",
-   "title": "Dynamic Programming · Greedy",
+   "title": "第 2 轮 · 常用数据结构",
    "status": ""
   },
   {
    "n": 47,
    "date": "2027-01-22",
-   "title": "第 2 轮 · 常用数据结构",
+   "title": "第 2 轮 · 链表、树与回溯",
    "status": ""
   },
   {
@@ -292,7 +292,7 @@
   {
    "n": 49,
    "date": "2027-01-24",
-   "title": "第 2 轮 · 链表、树与回溯",
+   "title": "第 2 轮 · 滑动窗口、双指针与字符串",
    "status": ""
   },
   {
@@ -364,7 +364,7 @@
   {
    "n": 61,
    "date": "2027-02-05",
-   "title": "第 3 轮 · 图与二分",
+   "title": "第 3 轮 · 贪心、区间与单调栈",
    "status": ""
   },
   {
@@ -376,7 +376,7 @@
   {
    "n": 63,
    "date": "2027-02-07",
-   "title": "第 3 轮 · 贪心、区间与单调栈",
+   "title": "第 3 轮 · 位运算与数学",
    "status": ""
   },
   {
@@ -394,7 +394,7 @@
   {
    "n": 66,
    "date": "2027-02-10",
-   "title": "第 3 轮 · 位运算与数学",
+   "title": "第 4 轮 · 贪心、区间与单调栈",
    "status": ""
   },
   {
@@ -412,7 +412,7 @@
   {
    "n": 69,
    "date": "2027-02-13",
-   "title": "没有到期的题 · 休息",
+   "title": "混合练习",
    "status": ""
   },
   {
@@ -424,13 +424,13 @@
   {
    "n": 71,
    "date": "2027-02-15",
-   "title": "没有到期的题 · 休息",
+   "title": "混合练习",
    "status": ""
   },
   {
    "n": 72,
    "date": "2027-02-16",
-   "title": "没有到期的题 · 休息",
+   "title": "模拟面试",
    "status": ""
   },
   {
@@ -448,13 +448,13 @@
   {
    "n": 75,
    "date": "2027-02-19",
-   "title": "没有到期的题 · 休息",
+   "title": "混合练习",
    "status": ""
   },
   {
    "n": 76,
    "date": "2027-02-20",
-   "title": "模拟面试",
+   "title": "没有到期的题 · 休息",
    "status": ""
   },
   {
@@ -466,13 +466,7 @@
   {
    "n": 78,
    "date": "2027-02-22",
-   "title": "没有到期的题 · 休息",
-   "status": ""
-  },
-  {
-   "n": 79,
-   "date": "2027-02-23",
-   "title": "混合练习",
+   "title": "模拟面试",
    "status": ""
   }
  ]
